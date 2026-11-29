@@ -13,6 +13,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Round5Performance;
+using OpenRA.Mods.Common.ShroudPerformance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -61,30 +63,9 @@ namespace OpenRA.Mods.Common.Traits
 				footprint = new HashSet<PPos>();
 		}
 
-		PPos[] ProjectedCells(Actor self)
+		private PPos[] ProjectedCells(Actor self)
 		{
-			var map = self.World.Map;
-			var minRange = Info.MinRange;
-			var maxRange = Range;
-			if (maxRange <= minRange)
-				return NoCells;
-
-			if (Info.Type == VisibilityType.Footprint)
-			{
-				// PERF: Reuse collection to avoid allocations.
-				footprint.UnionWith(self.OccupiesSpace.OccupiedCells()
-					.SelectMany(kv => Shroud.ProjectedCellsInRange(map, map.CenterOfCell(kv.Cell), minRange, maxRange, Info.MaxHeightDelta)));
-				var cells = footprint.ToArray();
-				footprint.Clear();
-				return cells;
-			}
-
-			var pos = self.CenterPosition;
-			if (Info.Type == VisibilityType.GroundPosition)
-				pos -= new WVec(WDist.Zero, WDist.Zero, self.World.Map.DistanceAboveTerrain(pos));
-
-			return Shroud.ProjectedCellsInRange(map, pos, minRange, maxRange, Info.MaxHeightDelta)
-				.ToArray();
+			return ShroudProjectionPerformance.ProjectedCells(this, self, Info);
 		}
 
 		void INotifyCenterPositionChanged.CenterPositionChanged(Actor self, byte oldLayer, byte newLayer)
@@ -124,13 +105,29 @@ namespace OpenRA.Mods.Common.Traits
 			UpdateShroudCells(self);
 		}
 
-		void UpdateShroudCells(Actor self)
+		private void UpdateShroudCells(Actor self)
 		{
-			var cells = ProjectedCells(self);
-			foreach (var p in self.World.Players)
+			AffectsShroud trait = this;
+			if (Round14MovingVision.TryApply(trait, self, Info) || ShroudProjectionPerformance.CheckUpdateCoverage(trait, self, Info, out var coverage))
 			{
-				RemoveCellsFromPlayerShroud(self, p);
-				AddCellsToPlayerShroud(self, p, cells);
+				return;
+			}
+
+			PPos[] array = coverage ?? ProjectedCells(self);
+			bool flag = DeltaVision.IsUseful(trait, self, Info, array);
+			if (!flag || !DeltaVision.Update(trait, self, Info, array))
+			{
+				Player[] players = self.World.Players;
+				foreach (Player player in players)
+				{
+					RemoveCellsFromPlayerShroud(self, player);
+					AddCellsToPlayerShroud(self, player, array);
+				}
+
+				if (flag)
+				{
+					DeltaVision.Record(trait, self, Info, array);
+				}
 			}
 		}
 
@@ -149,8 +146,12 @@ namespace OpenRA.Mods.Common.Traits
 
 		void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)
 		{
-			foreach (var p in self.World.Players)
-				RemoveCellsFromPlayerShroud(self, p);
+			Round14MovingVision.Forget(this);
+			Player[] players = self.World.Players;
+			foreach (Player player in players)
+			{
+				RemoveCellsFromPlayerShroud(self, player);
+			}
 		}
 
 		public virtual WDist Range => CachedTraitDisabled ? WDist.Zero : Info.Range;

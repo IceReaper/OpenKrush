@@ -11,6 +11,7 @@
 
 using System;
 using OpenRA.Primitives;
+using System.Collections.Generic;
 
 namespace OpenRA.Graphics
 {
@@ -55,6 +56,14 @@ namespace OpenRA.Graphics
 		public static implicit operator AnimationWithOffset(Animation a)
 		{
 			return new AnimationWithOffset(a, null, null, null);
+		}
+
+		public void AppendRenderables(Actor self, PaletteReference palette, List<IRenderable> destination)
+		{
+			WPos a = self.CenterPosition;
+			WVec b = OffsetFunc?.Invoke() ?? WVec.Zero;
+			int zOffset = ZOffset?.Invoke(a + b) ?? 0;
+			Animation.AppendRenderables(a, ref b, zOffset, palette, destination);
 		}
 	}
 }

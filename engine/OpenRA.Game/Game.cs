@@ -719,127 +719,94 @@ namespace OpenRA
 			PerfHistory.Items["terrain_lighting"].Tick();
 		}
 
-		static void Loop()
+		private static void Loop()
 		{
-			// The game loop mainly does two things: logic updates and
-			// drawing on the screen.
-			// ---
-			// We ideally want the logic to run every 'Timestep' ms and
-			// rendering to be done at 'MaxFramerate', so 1000 / MaxFramerate ms.
-			// Any additional free time is used in 'Sleep' so we don't
-			// consume more CPU/GPU resources than necessary.
-			// ---
-			// In case logic or rendering takes more time than the ideal
-			// and we're getting behind, we can skip rendering some frames
-			// but there's a fail-safe minimum FPS to make sure the screen
-			// gets updated at least that often.
-			// ---
-			// TODO: Separate world/UI rendering
-			// It would be nice to separate the world rendering from the UI rendering
-			// so that we can update the UI more often than the world. This would
-			// help make the game playable (mouse/controls) even in low world
-			// framerates.
-			// It's not possible at the moment because the render buffer is cleared
-			// before rendering and we don't keep the last rendered world buffer.
-
-			// When the logic has fallen behind by this much, skip the pending
-			// updates and start fresh.
-			// For example, if we want to update logic every 10 ms but each loop
-			// temporarily takes 100 ms, the 'nextLogic' timestamp will be too low
-			// and the current timestamp ('now') will have moved on. Even if the
-			// update time returns to normal, it will take a long time to catch up
-			// (if ever).
-			// This also means that the 'logicInterval' cannot be longer than this
-			// value.
-			const int MaxLogicTicksBehind = 250;
-
-			// Try to maintain at least this many FPS during replays, even if it slows down logic.
-			// However, if the user has enabled a framerate limit that is even lower
-			// than this, then that limit will be used.
-			const int MinReplayFps = 10;
-
-			// Timestamps for when the next logic and rendering should run
-			var nextLogic = RunTime;
-			var nextRender = RunTime;
-			var forcedNextRender = RunTime;
-			var renderBeforeNextTick = false;
-
+			long num = RunTime;
+			long num2 = num;
+			long num3 = num;
+			long num4 = num;
+			long num5 = num;
+			bool flag = false;
 			while (state == RunStatus.Running)
 			{
-				var logicInterval = Ui.Timestep;
-				var logicWorld = worldRenderer?.World;
-
-				// ReplayTimestep = 0 means the replay is paused: we need to keep logicInterval as UI.Timestep to avoid breakage
-				if (logicWorld != null && !(logicWorld.IsReplay && logicWorld.ReplayTimestep == 0))
-					logicInterval = logicWorld == OrderManager.World ? OrderManager.SuggestedTimestep : logicWorld.Timestep;
-
-				// Ideal time between screen updates
-				var maxFramerate = Settings.Graphics.CapFramerate ? Settings.Graphics.MaxFramerate.Clamp(1, 1000) : 1000;
-				var renderInterval = 1000 / maxFramerate;
-
-				// Tick as fast as possible while restoring game saves, capping rendering at 5 FPS
-				if (OrderManager.World != null && OrderManager.World.IsLoadingGameSave)
+				World world = worldRenderer?.World;
+				OrderManager orderManager = OrderManager;
+				int num6 = 40;
+				if (world != null && (!world.IsReplay || world.ReplayTimestep != 0))
 				{
-					logicInterval = 1;
-					renderInterval = 200;
+					num6 = ((world == orderManager.World) ? orderManager.SuggestedTimestep : world.Timestep);
 				}
 
-				var now = RunTime;
-
-				// If the logic has fallen behind too much, skip it and catch up
-				if (now - nextLogic > MaxLogicTicksBehind)
-					nextLogic = now;
-
-				// When's the next update (logic or render)
-				var nextUpdate = Math.Min(nextLogic, nextRender);
-				if (now >= nextUpdate)
+				GraphicSettings graphics = Settings.Graphics;
+				int num7 = (graphics.CapFramerate ? graphics.MaxFramerate.Clamp(1, 1000) : 1000);
+				int num8 = 1000 / num7;
+				if (orderManager.World != null && orderManager.World.IsLoadingGameSave)
 				{
-					var forceRender = renderBeforeNextTick || now >= forcedNextRender;
+					num6 = 1;
+					num8 = 200;
+				}
 
-					if (now >= nextLogic && !renderBeforeNextTick)
+				long runTime = RunTime;
+				if (runTime - num > 250)
+				{
+					num = runTime;
+				}
+
+				long num9 = Math.Min(num, num2);
+				if (runTime < num9)
+				{
+					Thread.Sleep((int)(num9 - runTime));
+					continue;
+				}
+
+				bool flag2 = flag || runTime >= num3;
+				if (runTime >= num && !flag)
+				{
+					num += num6;
+					LogicTick();
+					World world2 = OrderManager.World;
+					if (world2 != null && !world2.IsLoadingGameSave && !world2.IsReplay)
 					{
-						nextLogic += logicInterval;
-
-						LogicTick();
-
-						// Force at least one render per tick during regular gameplay
-						if (OrderManager.World != null && !OrderManager.World.IsLoadingGameSave && !OrderManager.World.IsReplay)
-							renderBeforeNextTick = true;
+						flag = true;
 					}
+				}
 
-					var haveSomeTimeUntilNextLogic = now < nextLogic;
-					var isTimeToRender = now >= nextRender;
-					if (!Renderer.WindowIsSuspended && ((isTimeToRender && haveSomeTimeUntilNextLogic) || forceRender))
+				Renderer renderer = Renderer;
+				Renderer renderer2 = renderer;
+				bool flag3 = runTime >= num2;
+				if (!renderer.WindowIsSuspended && ((flag3 && runTime < num) | flag2))
+				{
+					World world3 = OrderManager.World;
+					if (world3 == null || world3.IsLoadingGameSave || renderer2.Round17TryBeginFrame())
 					{
-						nextRender = now + renderInterval;
-
-						// Pick the minimum allowed FPS (the lower between 'minReplayFPS'
-						// and the user's max frame rate) and convert it to maximum time
-						// allowed between screen updates.
-						// We do this before rendering to include the time rendering takes
-						// in this interval.
-						var maxRenderInterval = Math.Max(1000 / MinReplayFps, renderInterval);
-						forcedNextRender = now + maxRenderInterval;
-
+						num2 = runTime + num8;
+						num3 = runTime + Math.Max(100, num8);
 						RenderTick();
-						renderBeforeNextTick = false;
+						long num10 = Math.Clamp((runTime - num5) / 2, 1L, Math.Max(1, num6));
+						num5 = runTime;
+						num4 = RunTime + num10;
+						flag = false;
 					}
-
-					// Simulate a render tick if it was time to render but we skip actually rendering
-					if (Renderer.WindowIsSuspended && isTimeToRender)
+					else
 					{
-						// Make sure that nextUpdate is set to a proper minimum interval
-						nextRender = now + renderInterval;
+						if (runTime >= num4)
+						{
+							Round17PollIndependent(renderer2.Window, world3);
+							long num11 = Math.Clamp((runTime - num5) / 2, 1L, Math.Max(1, num6));
+							num4 = runTime + num11;
+							flag = false;
+						}
 
-						// Still process SDL events to allow a restore to come through
-						Renderer.Window.PumpInput(new NullInputHandler());
-
-						// Ensure that we still logic tick despite not rendering
-						renderBeforeNextTick = false;
+						Thread.Sleep(1);
 					}
 				}
-				else
-					Thread.Sleep((int)(nextUpdate - now));
+
+				if (Renderer.WindowIsSuspended & flag3)
+				{
+					num2 = runTime + num8;
+					Renderer.Window.PumpInput(new NullInputHandler());
+					flag = false;
+				}
 			}
 		}
 
@@ -967,6 +934,11 @@ namespace OpenRA
 				benchmark.Write();
 				Exit();
 			}
+		}
+
+		private static void Round17PollIndependent(IPlatformWindow window, World world)
+		{
+			window.PumpInput(new DefaultInputHandler(world));
 		}
 	}
 

@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Docking.Traits;
 
 using Activities;
@@ -57,21 +58,21 @@ public class Dockable : IIssueOrder, IResolveOrder, IOrderVoice
 
 	public void ResolveOrder(Actor self, Order order)
 	{
-		if (order.OrderString != DockOrderTargeter.Id)
-			return;
-
-		if (order.Target.Type != TargetType.Actor || order.Target.Actor == null)
-			return;
-
-		var dock = order.Target.Actor.TraitsImplementing<Dock>()
-			.Where(d => d.GetDockAction(order.Target.Actor, self) != null)
-			.OrderBy(d => d.QueueLength)
-			.FirstOrDefault();
-
-		if (dock == null)
-			return;
-
-		self.QueueActivity(false, this.GetDockingActivity(self, order.Target.Actor, dock));
+		VehicleServiceHooks.ManualOrder(self, order);
+		Order order2 = order;
+		Actor self2 = self;
+		if (!(order2.OrderString != "Dock") && order2.Target.Type == TargetType.Actor && order2.Target.Actor != null)
+		{
+			Dock dock = (
+				from d in order2.Target.Actor.TraitsImplementing<Dock>()
+				where d.GetDockAction(order2.Target.Actor, self2) != null
+				orderby d.QueueLength
+				select d).FirstOrDefault();
+			if (dock != null)
+			{
+				self2.QueueActivity(queued: false, GetDockingActivity(self2, order2.Target.Actor, dock));
+			}
+		}
 	}
 
 	protected virtual Activity GetDockingActivity(Actor self, Actor target, Dock dock)

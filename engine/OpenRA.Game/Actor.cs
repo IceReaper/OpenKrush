@@ -21,6 +21,8 @@ using OpenRA.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Scripting;
 using OpenRA.Traits;
+using System.Runtime.CompilerServices;
+using OpenRA.Round9Performance;
 
 namespace OpenRA
 {
@@ -49,7 +51,16 @@ namespace OpenRA
 
 		public readonly uint ActorID;
 
-		public Player Owner { get; internal set; }
+		Player owner;
+		public Player Owner
+		{
+			get => owner;
+			internal set
+			{
+				owner = value;
+				World.ActorQueryVersion++;
+			}
+		}
 
 		public bool IsInWorld { get; internal set; }
 		public bool WillDispose { get; private set; }
@@ -120,82 +131,141 @@ namespace OpenRA
 
 		internal Actor(World world, string name, TypeDictionary initDict)
 		{
-			var duplicateInit = initDict.WithInterface<ISingleInstanceInit>().GroupBy(i => i.GetType())
-				.FirstOrDefault(i => i.Count() > 1);
+			IGrouping<Type, ISingleInstanceInit> grouping = (
+				from i in initDict.WithInterface<ISingleInstanceInit>()group i by i.GetType()).FirstOrDefault((IGrouping<Type, ISingleInstanceInit> i) => i.Count() > 1);
+			if (grouping != null)
+			{
+				throw new InvalidDataException("Duplicate initializer '" + grouping.Key.Name + "'");
+			}
 
-			if (duplicateInit != null)
-				throw new InvalidDataException($"Duplicate initializer '{duplicateInit.Key.Name}'");
-
-			var init = new ActorInitializer(this, initDict);
-
+			ActorInitializer actorInitializer = new ActorInitializer(this, initDict);
 			readOnlyConditionCache = new ReadOnlyDictionary<string, int>(conditionCache);
-
 			World = world;
 			ActorID = world.NextAID();
-			var ownerInit = init.GetOrDefault<OwnerInit>();
-			if (ownerInit != null)
-				Owner = ownerInit.Value(world);
-
-			if (name != null)
+			OwnerInit orDefault = actorInitializer.GetOrDefault<OwnerInit>();
+			if (orDefault != null)
 			{
-				name = name.ToLowerInvariant();
+				Owner = orDefault.Value(world);
+			}
 
-				if (!world.Map.Rules.Actors.ContainsKey(name))
-					throw new NotImplementedException("No rules definition for unit " + name);
+			if (name == null)
+			{
+				return;
+			}
 
-				Info = world.Map.Rules.Actors[name];
+			name = name.ToLowerInvariant();
+			if (!world.Map.Rules.Actors.ContainsKey(name))
+			{
+				throw new NotImplementedException("No rules definition for unit " + name);
+			}
 
-				var resolveOrdersList = new List<IResolveOrder>();
-				var renderModifiersList = new List<IRenderModifier>();
-				var rendersList = new List<IRender>();
-				var mouseBoundsList = new List<IMouseBounds>();
-				var visibilityModifiersList = new List<IVisibilityModifier>();
-				var becomingIdlesList = new List<INotifyBecomingIdle>();
-				var tickIdlesList = new List<INotifyIdle>();
-				var targetablesList = new List<ITargetable>();
-				var targetablePositionsList = new List<ITargetablePositions>();
-				var syncHashesList = new List<SyncHash>();
-
-				foreach (var traitInfo in Info.TraitsInConstructOrder())
+			Info = world.Map.Rules.Actors[name];
+			List<IResolveOrder> list = new List<IResolveOrder>();
+			List<IRenderModifier> list2 = new List<IRenderModifier>();
+			List<IRender> list3 = new List<IRender>();
+			List<IMouseBounds> list4 = new List<IMouseBounds>();
+			List<IVisibilityModifier> list5 = new List<IVisibilityModifier>();
+			List<INotifyBecomingIdle> list6 = new List<INotifyBecomingIdle>();
+			List<INotifyIdle> list7 = new List<INotifyIdle>();
+			List<ITargetable> list8 = new List<ITargetable>();
+			List<ITargetablePositions> list9 = new List<ITargetablePositions>();
+			List<SyncHash> list10 = new List<SyncHash>();
+			foreach (TraitInfo item10 in Info.TraitsInConstructOrder())
+			{
+				object obj = item10.Create(actorInitializer);
+				AddTrait(obj);
+				if (obj is IOccupySpace occupiesSpace)
 				{
-					var trait = traitInfo.Create(init);
-					AddTrait(trait);
-
-					// PERF: Cache all these traits as soon as the actor is created. This is a fairly cheap one-off cost per
-					// actor that allows us to provide some fast implementations of commonly used methods that are relied on by
-					// performance-sensitive parts of the core game engine, such as pathfinding, visibility and rendering.
-					// Note: The blocks are required to limit the scope of the t's, so we make an exception to our normal style
-					// rules for spacing in order to keep these assignments compact and readable.
-					{ if (trait is IOccupySpace t) OccupiesSpace = t; }
-					{ if (trait is IEffectiveOwner t) EffectiveOwner = t; }
-					{ if (trait is IFacing t) facing = t; }
-					{ if (trait is IHealth t) health = t; }
-					{ if (trait is IResolveOrder t) resolveOrdersList.Add(t); }
-					{ if (trait is IRenderModifier t) renderModifiersList.Add(t); }
-					{ if (trait is IRender t) rendersList.Add(t); }
-					{ if (trait is IMouseBounds t) mouseBoundsList.Add(t); }
-					{ if (trait is IVisibilityModifier t) visibilityModifiersList.Add(t); }
-					{ if (trait is IDefaultVisibility t) defaultVisibility = t; }
-					{ if (trait is INotifyBecomingIdle t) becomingIdlesList.Add(t); }
-					{ if (trait is INotifyIdle t) tickIdlesList.Add(t); }
-					{ if (trait is ITargetable t) targetablesList.Add(t); }
-					{ if (trait is ITargetablePositions t) targetablePositionsList.Add(t); }
-					{ if (trait is ISync t) syncHashesList.Add(new SyncHash(t)); }
+					OccupiesSpace = occupiesSpace;
 				}
 
-				resolveOrders = resolveOrdersList.ToArray();
-				renderModifiers = renderModifiersList.ToArray();
-				renders = rendersList.ToArray();
-				mouseBounds = mouseBoundsList.ToArray();
-				visibilityModifiers = visibilityModifiersList.ToArray();
-				becomingIdles = becomingIdlesList.ToArray();
-				tickIdles = tickIdlesList.ToArray();
-				Targetables = targetablesList.ToArray();
-				var targetablePositions = targetablePositionsList.ToArray();
-				enabledTargetablePositions = targetablePositions.Where(Exts.IsTraitEnabled);
-				enabledTargetableWorldPositions = enabledTargetablePositions.SelectMany(tp => tp.TargetablePositions(this));
-				SyncHashes = syncHashesList.ToArray();
+				if (obj is IEffectiveOwner effectiveOwner)
+				{
+					EffectiveOwner = effectiveOwner;
+				}
+
+				if (obj is IFacing facing)
+				{
+					this.facing = facing;
+				}
+
+				if (obj is IHealth health)
+				{
+					this.health = health;
+				}
+
+				if (obj is IResolveOrder item)
+				{
+					list.Add(item);
+				}
+
+				if (obj is IRenderModifier item2)
+				{
+					list2.Add(item2);
+				}
+
+				if (obj is IRender item3)
+				{
+					list3.Add(item3);
+				}
+
+				if (obj is IMouseBounds item4)
+				{
+					list4.Add(item4);
+				}
+
+				if (obj is IVisibilityModifier item5)
+				{
+					list5.Add(item5);
+				}
+
+				if (obj is IDefaultVisibility defaultVisibility)
+				{
+					this.defaultVisibility = defaultVisibility;
+				}
+
+				if (obj is INotifyBecomingIdle item6)
+				{
+					list6.Add(item6);
+				}
+
+				if (obj is INotifyIdle item7)
+				{
+					list7.Add(item7);
+				}
+
+				if (obj is ITargetable item8)
+				{
+					list8.Add(item8);
+				}
+
+				if (obj is ITargetablePositions item9)
+				{
+					list9.Add(item9);
+				}
+
+				if (obj is ISync trait)
+				{
+					list10.Add(new SyncHash(trait));
+				}
 			}
+
+			resolveOrders = list.ToArray();
+			renderModifiers = list2.ToArray();
+			renders = list3.ToArray();
+			mouseBounds = list4.ToArray();
+			visibilityModifiers = list5.ToArray();
+			round16VisibilityVersion = TraitQueryVersion;
+			becomingIdles = list6.ToArray();
+			tickIdles = list7.ToArray();
+			Targetables = list8.ToArray();
+			ITargetablePositions[] array2;
+			ITargetablePositions[] array = (array2 = list9.ToArray());
+			round6PositionTraits = array2;
+			ITargetablePositions[] source = array;
+			enabledTargetablePositions = source.Where(Exts.IsTraitEnabled);
+			enabledTargetableWorldPositions = enabledTargetablePositions.SelectMany((ITargetablePositions tp) => tp.TargetablePositions(this));
+			SyncHashes = list10.ToArray();
 		}
 
 		internal void Initialize(bool addToWorld = true)
@@ -629,5 +699,289 @@ namespace OpenRA
 		}
 
 		#endregion
+
+		public int TraitQueryVersion;
+
+		public object Round5BlockingMetadata;
+
+		private readonly ITargetablePositions[] round6PositionTraits;
+
+		public int Round11ActorMapBin;
+
+		public bool Round11BlockerKnown;
+
+		public bool Round11CanBlockProjectiles;
+
+		private int round16VisibilityVersion;
+
+		private WPos round18PositionCenter;
+
+		private WPos[] round18PositionSource;
+
+		private ReadOnlyCollection<WPos> round18SharedPositions;
+
+		internal static void AppendTargetablePositions(List<WPos> positions, Actor actor)
+		{
+			ITargetablePositions[] array = actor.round6PositionTraits;
+			bool flag = false;
+			ITargetablePositions[] array2 = array;
+			for (int i = 0; i < array2.Length; i++)
+			{
+				if (array2[i].IsTraitEnabled())
+				{
+					flag = true;
+					break;
+				}
+			}
+
+			if (!flag)
+			{
+				positions.Add(actor.CenterPosition);
+				return;
+			}
+
+			array2 = array;
+			foreach (ITargetablePositions targetablePositions in array2)
+			{
+				if (!targetablePositions.IsTraitEnabled())
+				{
+					continue;
+				}
+
+				IEnumerable<WPos> enumerable = targetablePositions.TargetablePositions(actor);
+				if (enumerable is WPos[] collection)
+				{
+					positions.AddRange(collection);
+					continue;
+				}
+
+				foreach (WPos item in enumerable)
+				{
+					positions.Add(item);
+				}
+			}
+		}
+
+		internal Rectangle ScreenBoundsUnion(WorldRenderer renderer)
+		{
+			IRenderModifier[] array = renderModifiers;
+			for (int i = 0; i < array.Length; i++)
+			{
+				if (!(array[i] is IUnmodifiedScreenBounds { ScreenBoundsUnmodified: not false }))
+				{
+					return ScreenBounds(renderer).Union();
+				}
+			}
+
+			Rectangle bounds = Rectangle.Empty;
+			IRender[] array2 = renders;
+			foreach (IRender render in array2)
+			{
+				if (render is IAccumulateScreenBounds accumulateScreenBounds && accumulateScreenBounds.TryAccumulateScreenBounds(this, renderer, ref bounds))
+				{
+					continue;
+				}
+
+				foreach (Rectangle item in render.ScreenBounds(this, renderer))
+				{
+					if (!item.IsEmpty)
+					{
+						bounds = (bounds.IsEmpty ? item : Rectangle.Union(item, bounds));
+					}
+				}
+			}
+
+			return bounds;
+		}
+
+		internal static void AppendPreparedRenderables(List<IRenderable> destination, Actor self, WorldRenderer renderer)
+		{
+			IRenderModifier[] array = self.renderModifiers;
+			for (int i = 0; i < array.Length; i++)
+			{
+				if (!(array[i] is IRenderVisibilityFilter { IsVisibilityFilterOnly: not false }))
+				{
+					destination.AddRange(self.Render(renderer));
+					return;
+				}
+			}
+
+			IEnumerable<IRenderable> passThrough = RenderVisibility.PassThrough;
+			IEnumerable<IRenderable> enumerable = passThrough;
+			Actor self2 = self;
+			array = self.renderModifiers;
+			for (int i = 0; i < array.Length; i++)
+			{
+				enumerable = array[i].ModifyRender(self2, renderer, enumerable);
+			}
+
+			if (enumerable != passThrough)
+			{
+				return;
+			}
+
+			IRender[] array2 = self.renders;
+			foreach (IRender render in array2)
+			{
+				if (render is IAppendRenderables appendRenderables && appendRenderables.TryAppendRenderables(self, renderer, destination))
+				{
+					continue;
+				}
+
+				foreach (IRenderable item in render.Render(self2, renderer))
+				{
+					destination.Add(item);
+				}
+			}
+		}
+
+		private static Polygon Round11ForIndex(Rectangle bounds)
+		{
+			return new Polygon(bounds, null);
+		}
+
+		internal Polygon Round11IndexMouseBounds(WorldRenderer renderer)
+		{
+			Actor self = this;
+			IMouseBounds[] array = this.mouseBounds;
+			foreach (IMouseBounds mouseBounds in array)
+			{
+				if (mouseBounds is IRectangleMouseBounds rectangleMouseBounds && rectangleMouseBounds.TryMouseoverRectangle(self, renderer, out var rectangle))
+				{
+					if (!rectangle.IsEmpty)
+					{
+						return Round11ForIndex(rectangle);
+					}
+
+					continue;
+				}
+
+				Polygon result = mouseBounds.MouseoverBounds(self, renderer);
+				if (!result.IsEmpty)
+				{
+					return result;
+				}
+			}
+
+			return Polygon.Empty;
+		}
+
+		internal TargetPositionCursor Round11TargetPositions()
+		{
+			return new TargetPositionCursor(this, round6PositionTraits);
+		}
+
+		public bool Round16IsVisibleToSquad(Player viewer)
+		{
+			Actor self = this;
+			IVisibilityModifier[] array = visibilityModifiers;
+			if (!Disposed && array != null && round16VisibilityVersion == TraitQueryVersion)
+			{
+				IVisibilityModifier[] array2 = array;
+				for (int i = 0; i < array2.Length; i++)
+				{
+					if (array2[i].IsVisible(self, viewer))
+					{
+						return true;
+					}
+				}
+
+				return array.Length == 0;
+			}
+
+			bool flag = false;
+			foreach (IVisibilityModifier item in TraitsImplementing<IVisibilityModifier>())
+			{
+				flag = true;
+				if (item.IsVisible(self, viewer))
+				{
+					return true;
+				}
+			}
+
+			return !flag;
+		}
+
+		public bool Round17HasOnlyVisibilityProvider(IDefaultVisibility provider)
+		{
+			if (defaultVisibility == provider)
+			{
+				return visibilityModifiers.Length == 0;
+			}
+
+			return false;
+		}
+
+		public IDefaultVisibility Round18DefaultVisibility()
+		{
+			if (visibilityModifiers.Length != 0)
+			{
+				return null;
+			}
+
+			return defaultVisibility;
+		}
+
+		public int Round18ClosestTargetDistance(WPos point)
+		{
+			using TargetPositionCursor targetPositionCursor = Round11TargetPositions();
+			if (!targetPositionCursor.MoveNext())
+			{
+				throw new InvalidOperationException("Sequence contains no elements");
+			}
+
+			int num = (targetPositionCursor.Current - point).Length;
+			while (targetPositionCursor.MoveNext())
+			{
+				num = Math.Min(num, (targetPositionCursor.Current - point).Length);
+			}
+
+			return num;
+		}
+
+		internal bool Round18ShareTargetPositions(WPos center, out ReadOnlyCollection<WPos> snapshot)
+		{
+			ITargetablePositions[] array = round6PositionTraits;
+			if (array.Length > 1)
+			{
+				snapshot = null;
+				return false;
+			}
+
+			ITargetablePositions targetablePositions = ((array.Length == 1) ? array[0] : null);
+			IRound18TargetPositionSource round18TargetPositionSource = targetablePositions as IRound18TargetPositionSource;
+			if (targetablePositions != null && round18TargetPositionSource == null)
+			{
+				snapshot = null;
+				return false;
+			}
+
+			if (targetablePositions == null || !targetablePositions.IsTraitEnabled())
+			{
+				if (round18SharedPositions == null || round18PositionSource != null || round18PositionCenter != center)
+				{
+					round18PositionCenter = center;
+					round18PositionSource = null;
+					round18SharedPositions = Array.AsReadOnly(new WPos[1] { center });
+				}
+			}
+			else
+			{
+				if (!round18TargetPositionSource.Round18TryGetPositions(this, out var positions) || positions == null)
+				{
+					snapshot = null;
+					return false;
+				}
+
+				if (round18PositionSource != positions)
+				{
+					round18PositionSource = positions;
+					round18SharedPositions = Array.AsReadOnly((WPos[])positions.Clone());
+				}
+			}
+
+			snapshot = round18SharedPositions;
+			return true;
+		}
 	}
 }

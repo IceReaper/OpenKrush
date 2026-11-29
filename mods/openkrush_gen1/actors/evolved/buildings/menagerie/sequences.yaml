@@ -7,15 +7,15 @@ evolved_building_menagerie:
 		Offset: -2,-35
 		ZOffset: -500
 	make0: sprites.lvl|Menagerie.mobd
-		Start: 11
+		Start: 2
 		Offset: -2,-35
 		ZOffset: -500
 	make1: sprites.lvl|Menagerie.mobd
-		Start: 12
+		Start: 3
 		Offset: -2,-35
 		ZOffset: -500
 	make2: sprites.lvl|Menagerie.mobd
-		Start: 13
+		Start: 4
 		Offset: -2,-35
 		ZOffset: -500
 	critical-idle: actors/evolved/buildings/menagerie/frames.png

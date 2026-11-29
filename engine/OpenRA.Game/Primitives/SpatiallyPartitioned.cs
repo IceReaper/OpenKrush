@@ -46,8 +46,41 @@ namespace OpenRA.Primitives
 		public void Update(T item, Rectangle bounds)
 		{
 			ValidateBounds(item, bounds);
-			MutateBins(item, itemBounds[item], removeItem);
-			MutateBins(item, itemBounds[item] = bounds, addItem);
+			Rectangle rectangle = itemBounds[item];
+			if (rectangle == bounds)
+			{
+				return;
+			}
+
+			BoundsToBinRowsAndCols(rectangle, out var minRow, out var maxRow, out var minCol, out var maxCol);
+			BoundsToBinRowsAndCols(bounds, out var minRow2, out var maxRow2, out var minCol2, out var maxCol2);
+			for (int i = minRow; i < maxRow; i++)
+			{
+				for (int j = minCol; j < maxCol; j++)
+				{
+					if (i < minRow2 || i >= maxRow2 || j < minCol2 || j >= maxCol2)
+					{
+						BinAt(i, j).Remove(item);
+					}
+				}
+			}
+
+			itemBounds[item] = bounds;
+			for (int k = minRow2; k < maxRow2; k++)
+			{
+				for (int l = minCol2; l < maxCol2; l++)
+				{
+					Dictionary<T, Rectangle> dictionary = BinAt(k, l);
+					if (k >= minRow && k < maxRow && l >= minCol && l < maxCol)
+					{
+						dictionary[item] = bounds;
+					}
+					else
+					{
+						dictionary.Add(item, bounds);
+					}
+				}
+			}
 		}
 
 		public bool Remove(T item)
@@ -138,5 +171,55 @@ namespace OpenRA.Primitives
 		public IEnumerable<Rectangle> ItemBounds => itemBounds.Values;
 
 		public IEnumerable<T> Items => itemBounds.Keys;
+
+		internal void Round12AppendIntersecting(Rectangle box, HashSet<T> destination, Func<T, bool> valid)
+		{
+			BoundsToBinRowsAndCols(box, out var minRow, out var maxRow, out var minCol, out var maxCol);
+			for (int i = minRow; i < maxRow; i++)
+			{
+				for (int j = minCol; j < maxCol; j++)
+				{
+					foreach (KeyValuePair<T, Rectangle> item in BinAt(i, j))
+					{
+						if (item.Value.IntersectsWith(box) && valid(item.Key))
+						{
+							destination.Add(item.Key);
+						}
+					}
+				}
+			}
+		}
+
+		internal void Round13AppendAt(int2 location, HashSet<T> destination)
+		{
+			int col = (location.X / binSize).Clamp(0, cols - 1);
+			int row = (location.Y / binSize).Clamp(0, rows - 1);
+			foreach (KeyValuePair<T, Rectangle> item in BinAt(row, col))
+			{
+				if (item.Value.Contains(location))
+				{
+					destination.Add(item.Key);
+				}
+			}
+		}
+
+		internal void Round16AppendOrdered(Rectangle box, List<T> output, HashSet<T> seen)
+		{
+			BoundsToBinRowsAndCols(box, out var minRow, out var maxRow, out var minCol, out var maxCol);
+			for (int i = minRow; i < maxRow; i++)
+			{
+				for (int j = minCol; j < maxCol; j++)
+				{
+					Rectangle rectangle = BinBounds(i, j);
+					foreach (KeyValuePair<T, Rectangle> item in BinAt(i, j))
+					{
+						if (item.Value.IntersectsWith(box) && (rectangle.Contains(item.Value) || seen.Add(item.Key)))
+						{
+							output.Add(item.Key);
+						}
+					}
+				}
+			}
+		}
 	}
 }

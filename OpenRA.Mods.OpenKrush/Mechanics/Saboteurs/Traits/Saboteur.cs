@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoGarrison;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Saboteurs.Traits;
 
 using Activities;
@@ -83,16 +84,11 @@ public class Saboteur : IIssueOrder, IResolveOrder, IOrderVoice
 
 	void IResolveOrder.ResolveOrder(Actor self, Order order)
 	{
-		if (order.OrderString != SaboteurEnterOrderTargeter.Id)
-			return;
-
-		if (order.Target.Type != TargetType.Actor || order.Target.Actor == null)
-			return;
-
-		if (!SaboteurUtils.CanEnter(self, order.Target.Actor, out _))
-			return;
-
-		self.QueueActivity(order.Queued, new SaboteurEnter(self, order.Target, this.info.TargetLineColor));
+		AutoGarrisonInput.ManualOrder(self);
+		if (!(order.OrderString != "SaboteurEnter") && order.Target.Type == TargetType.Actor && order.Target.Actor != null && SaboteurUtils.CanEnter(self, order.Target.Actor, out var _))
+		{
+			self.QueueActivity(order.Queued, new SaboteurEnter(self, order.Target, info.TargetLineColor));
+		}
 	}
 
 	string? IOrderVoice.VoicePhraseForOrder(Actor self, Order order)

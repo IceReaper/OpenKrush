@@ -103,10 +103,26 @@ namespace OpenRA.Mods.Common.Activities
 			this.targetLineColor = targetLineColor;
 		}
 
-		List<CPos> EvalPath(BlockedByActor check)
+		private List<CPos> EvalPath(BlockedByActor check)
 		{
-			var path = getPath(check).TakeWhile(a => a != mobile.ToCell).ToList();
-			return path;
+			List<CPos> list = getPath(check);
+			if (list == null)
+			{
+				throw new ArgumentNullException("source");
+			}
+
+			int i;
+			for (i = 0; i < list.Count && list[i] != mobile.ToCell; i++)
+			{
+			}
+
+			List<CPos> list2 = new List<CPos>(i);
+			for (int j = 0; j < i; j++)
+			{
+				list2.Add(list[j]);
+			}
+
+			return list2;
 		}
 
 		protected override void OnFirstRun(Actor self)
@@ -129,19 +145,21 @@ namespace OpenRA.Mods.Common.Activities
 		public override bool Tick(Actor self)
 		{
 			mobile.TurnToMove = false;
-
 			if (IsCanceling && mobile.CanStayInCell(mobile.ToCell))
 			{
 				path?.Clear();
-
 				return true;
 			}
 
 			if (mobile.IsTraitDisabled || mobile.IsTraitPaused)
+			{
 				return false;
+			}
 
 			if (destination == mobile.ToCell)
+			{
 				return true;
+			}
 
 			if (path.Count == 0)
 			{
@@ -150,148 +168,126 @@ namespace OpenRA.Mods.Common.Activities
 			}
 
 			destination = path[0];
-
-			var nextCell = PopPath(self);
-			if (nextCell == null)
-				return false;
-
-			var firstFacing = self.World.Map.FacingBetween(mobile.FromCell, nextCell.Value.Cell, mobile.Facing);
-			if (firstFacing != mobile.Facing)
+			(CPos, SubCell)? tuple = PopPath(self);
+			if (!tuple.HasValue)
 			{
-				path.Add(nextCell.Value.Cell);
-				QueueChild(new Turn(self, firstFacing));
+				return false;
+			}
+
+			WAngle wAngle = self.World.Map.FacingBetween(mobile.FromCell, tuple.Value.Item1, mobile.Facing);
+			if (wAngle != mobile.Facing)
+			{
+				path.Add(tuple.Value.Item1);
+				QueueChild(new Turn(self, wAngle));
 				mobile.TurnToMove = true;
 				return false;
 			}
 
-			mobile.SetLocation(mobile.FromCell, mobile.FromSubCell, nextCell.Value.Cell, nextCell.Value.SubCell);
-
-			var map = self.World.Map;
-			var from = (mobile.FromCell.Layer == 0 ? map.CenterOfCell(mobile.FromCell) :
-				self.World.GetCustomMovementLayers()[mobile.FromCell.Layer].CenterOfCell(mobile.FromCell)) +
-				map.Grid.OffsetOfSubCell(mobile.FromSubCell);
-
-			var to = Util.BetweenCells(self.World, mobile.FromCell, mobile.ToCell) +
-				(map.Grid.OffsetOfSubCell(mobile.FromSubCell) + map.Grid.OffsetOfSubCell(mobile.ToSubCell)) / 2;
-
+			mobile.SetLocation(mobile.FromCell, mobile.FromSubCell, tuple.Value.Item1, tuple.Value.Item2);
+			Map map = self.World.Map;
+			WPos wPos = ((mobile.FromCell.Layer == 0) ? map.CenterOfCell(mobile.FromCell) : ActorMapWorldExts.GetCustomMovementLayers(self.World)[mobile.FromCell.Layer].CenterOfCell(mobile.FromCell)) + map.Grid.OffsetOfSubCell(mobile.FromSubCell);
+			WPos to = Util.BetweenCells(self.World, mobile.FromCell, mobile.ToCell) + (map.Grid.OffsetOfSubCell(mobile.FromSubCell) + map.Grid.OffsetOfSubCell(mobile.ToSubCell)) / 2;
 			WRot? toTerrainOrientation = null;
-			var margin = mobile.Info.TerrainOrientationAdjustmentMargin.Length;
-			if (margin >= 0)
+			int length = mobile.Info.TerrainOrientationAdjustmentMargin.Length;
+			if (length >= 0)
+			{
 				toTerrainOrientation = WRot.SLerp(map.TerrainOrientation(mobile.FromCell), map.TerrainOrientation(mobile.ToCell), 1, 2);
+			}
 
-			QueueChild(new MoveFirstHalf(this, from, to, mobile.Facing, mobile.Facing, null, toTerrainOrientation, margin, carryoverProgress));
+			QueueChild(Round17RentFirst(this, wPos, to, mobile.Facing, mobile.Facing, null, toTerrainOrientation, length, carryoverProgress));
 			carryoverProgress = 0;
 			return false;
 		}
 
-		(CPos Cell, SubCell SubCell)? PopPath(Actor self)
+		private (CPos Cell, SubCell SubCell)? PopPath(Actor self)
 		{
 			if (path.Count == 0)
+			{
 				return null;
+			}
 
-			var nextCell = path[path.Count - 1];
-
-			// Something else might have moved us, so the path is no longer valid.
-			if (!Util.AreAdjacentCells(mobile.ToCell, nextCell))
+			CPos cPos = path[path.Count - 1];
+			if (!Util.AreAdjacentCells(mobile.ToCell, cPos))
 			{
 				path = EvalPath(BlockedByActor.Immovable);
 				return null;
 			}
 
-			var containsTemporaryBlocker = WorldUtils.ContainsTemporaryBlocker(self.World, nextCell, self);
-
-			// Next cell in the move is blocked by another actor
-			if (containsTemporaryBlocker || !mobile.CanEnterCell(nextCell, ignoreActor))
+			bool flag = self.World.ContainsTemporaryBlocker(cPos, self);
+			Locomotor locomotor = mobile.Locomotor;
+			if (!flag && mobile.GetType() == typeof(Mobile) && mobile.Info.Round14UsesLocomotor(locomotor) && locomotor.Round14TryEmptyStep(cPos, mobile.FromSubCell, out var next))
 			{
-				// Are we close enough?
-				var cellRange = nearEnough.Length / 1024;
-				if (!containsTemporaryBlocker && (mobile.ToCell - destination.Value).LengthSquared <= cellRange * cellRange && mobile.CanStayInCell(mobile.ToCell))
-				{
-					// Apply some simple checks to avoid giving up in cases where we can be confident that
-					// nudging/waiting/repathing should produce better results.
-
-					// Avoid fighting over the destination cell
-					if (path.Count < 2)
-					{
-						path.Clear();
-						return null;
-					}
-
-					// We can reasonably assume that the blocker is friendly and has a similar locomotor type.
-					// If there is a free cell next to the blocker that is a similar or closer distance to the
-					// destination then we can probably nudge or path around it.
-					var blockerDistSq = (nextCell - destination.Value).LengthSquared;
-					var nudgeOrRepath = CVec.Directions
-						.Select(d => nextCell + d)
-						.Any(c => c != self.Location && (c - destination.Value).LengthSquared <= blockerDistSq && mobile.CanEnterCell(c, ignoreActor));
-
-					if (!nudgeOrRepath)
-					{
-						path.Clear();
-						return null;
-					}
-				}
-
-				// There is no point in waiting for the other actor to move if it is incapable of moving.
-				if (!mobile.CanEnterCell(nextCell, ignoreActor, BlockedByActor.Immovable))
-				{
-					path = EvalPath(BlockedByActor.Immovable);
-					return null;
-				}
-
-				// See if they will move
-				self.NotifyBlocker(nextCell);
-
-				// Wait a bit to see if they leave
-				if (!hasWaited)
-				{
-					waitTicksRemaining = mobile.Info.LocomotorInfo.WaitAverage;
-					hasWaited = true;
-					return null;
-				}
-
-				if (--waitTicksRemaining >= 0)
-					return null;
-
 				hasWaited = false;
+				path.RemoveAt(path.Count - 1);
+				return (cPos, next);
+			}
 
-				// If the blocking actors are already leaving, wait a little longer instead of repathing
-				if (CellIsEvacuating(self, nextCell))
-					return null;
+			if (!flag && mobile.CanEnterCell(cPos, ignoreActor))
+			{
+				hasWaited = false;
+				path.RemoveAt(path.Count - 1);
+				return (cPos, mobile.GetAvailableSubCell(cPos, mobile.FromSubCell, ignoreActor));
+			}
 
-				// Calculate a new path
-				mobile.RemoveInfluence();
-				var newPath = EvalPath(BlockedByActor.All);
-				mobile.AddInfluence();
+			int num = nearEnough.Length / 1024;
+			if (!flag && (mobile.ToCell - destination.Value).LengthSquared <= num * num && mobile.CanStayInCell(mobile.ToCell) && (path.Count < 2 || !Round14HasCloserCell(self, cPos)))
+			{
+				path.Clear();
+				return null;
+			}
 
-				if (newPath.Count != 0)
-				{
-					path = newPath;
-					var newCell = path[path.Count - 1];
-					path.RemoveAt(path.Count - 1);
+			if (!mobile.CanEnterCell(cPos, ignoreActor, BlockedByActor.Immovable))
+			{
+				path = EvalPath(BlockedByActor.Immovable);
+				return null;
+			}
 
-					return (newCell, mobile.GetAvailableSubCell(nextCell, mobile.FromSubCell, ignoreActor));
-				}
-				else if (mobile.IsBlocking)
-				{
-					// If there is no way around the blocker and blocker will not move and we are blocking others, back up to let others pass.
-					var newCell = mobile.GetAdjacentCell(nextCell);
-					if (newCell != null)
-					{
-						if ((nextCell - newCell).Value.LengthSquared > 2)
-							path.Add(mobile.ToCell);
+			ActorExts.NotifyBlocker(self, cPos);
+			if (!hasWaited)
+			{
+				waitTicksRemaining = mobile.Info.LocomotorInfo.WaitAverage;
+				hasWaited = true;
+				return null;
+			}
 
-						return (newCell.Value, mobile.GetAvailableSubCell(newCell.Value, mobile.FromSubCell, ignoreActor));
-					}
-				}
-
+			if (--waitTicksRemaining >= 0)
+			{
 				return null;
 			}
 
 			hasWaited = false;
-			path.RemoveAt(path.Count - 1);
+			if (CellIsEvacuating(self, cPos))
+			{
+				return null;
+			}
 
-			return (nextCell, mobile.GetAvailableSubCell(nextCell, mobile.FromSubCell, ignoreActor));
+			mobile.RemoveInfluence();
+			List<CPos> list = EvalPath(BlockedByActor.All);
+			mobile.AddInfluence();
+			if (list.Count != 0)
+			{
+				path = list;
+				CPos item = path[path.Count - 1];
+				path.RemoveAt(path.Count - 1);
+				return (item, mobile.GetAvailableSubCell(cPos, mobile.FromSubCell, ignoreActor));
+			}
+
+			if (mobile.IsBlocking)
+			{
+				CPos? adjacentCell = mobile.GetAdjacentCell(cPos);
+				if (adjacentCell.HasValue)
+				{
+					CPos valueOrDefault = adjacentCell.GetValueOrDefault();
+					if ((cPos - valueOrDefault).LengthSquared > 2)
+					{
+						path.Add(mobile.ToCell);
+					}
+
+					return (valueOrDefault, mobile.GetAvailableSubCell(valueOrDefault, mobile.FromSubCell, ignoreActor));
+				}
+			}
+
+			return null;
 		}
 
 		protected override void OnLastRun(Actor self)
@@ -345,60 +341,27 @@ namespace OpenRA.Mods.Common.Activities
 		abstract class MovePart : Activity
 		{
 			protected readonly Move Move;
-			protected readonly WPos From, To;
-			protected readonly WAngle FromFacing, ToFacing;
-			protected readonly WRot? FromTerrainOrientation, ToTerrainOrientation;
-			protected readonly bool EnableArc;
-			protected readonly WPos ArcCenter;
-			protected readonly int ArcFromLength;
-			protected readonly WAngle ArcFromAngle;
-			protected readonly int ArcToLength;
-			protected readonly WAngle ArcToAngle;
-			protected readonly int Distance;
-			readonly int terrainOrientationMargin;
+			protected WPos From;
+			protected WPos To;
+			protected WAngle FromFacing;
+			protected WAngle ToFacing;
+			protected WRot? FromTerrainOrientation;
+			protected WRot? ToTerrainOrientation;
+			protected bool EnableArc;
+			protected WPos ArcCenter;
+			protected int ArcFromLength;
+			protected WAngle ArcFromAngle;
+			protected int ArcToLength;
+			protected WAngle ArcToAngle;
+			protected int Distance;
+			private int terrainOrientationMargin;
 			protected int progress;
 
-			public MovePart(Move move, WPos from, WPos to, WAngle fromFacing, WAngle toFacing,
-				WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int terrainOrientationMargin, int carryoverProgress)
+			public MovePart(Move move, WPos from, WPos to, WAngle fromFacing, WAngle toFacing, WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int terrainOrientationMargin, int carryoverProgress)
 			{
 				Move = move;
-				From = from;
-				To = to;
-				FromFacing = fromFacing;
-				ToFacing = toFacing;
-				FromTerrainOrientation = fromTerrainOrientation;
-				ToTerrainOrientation = toTerrainOrientation;
-				progress = carryoverProgress;
-				Distance = (to - from).Length;
-				this.terrainOrientationMargin = Math.Min(terrainOrientationMargin, Distance / 2);
-
-				IsInterruptible = false; // See comments in Move.Cancel()
-
-				// Calculate an elliptical arc that joins from and to
-				var delta = (fromFacing - toFacing).Angle;
-				if (delta != 0 && delta != 512)
-				{
-					// The center of rotation is where the normal vectors cross
-					var u = new WVec(1024, 0, 0).Rotate(WRot.FromYaw(fromFacing));
-					var v = new WVec(1024, 0, 0).Rotate(WRot.FromYaw(toFacing));
-
-					// Make sure that u and v aren't parallel, which may happen due to rounding
-					// in WVec.Rotate if delta is close but not necessarily equal to 0 or 512
-					if (v.X * u.Y != v.Y * u.X)
-					{
-						var w = from - to;
-						var s = (v.Y * w.X - v.X * w.Y) * 1024 / (v.X * u.Y - v.Y * u.X);
-						var x = from.X + s * u.X / 1024;
-						var y = from.Y + s * u.Y / 1024;
-
-						ArcCenter = new WPos(x, y, 0);
-						ArcFromLength = (ArcCenter - from).HorizontalLength;
-						ArcFromAngle = (ArcCenter - from).Yaw;
-						ArcToLength = (ArcCenter - to).HorizontalLength;
-						ArcToAngle = (ArcCenter - to).Yaw;
-						EnableArc = true;
-					}
-				}
+				IsInterruptible = false;
+				Round17Configure(from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, terrainOrientationMargin, carryoverProgress);
 			}
 
 			public override bool Tick(Actor self)
@@ -460,6 +423,44 @@ namespace OpenRA.Mods.Common.Activities
 			{
 				return Move.GetTargets(self);
 			}
+
+			public void Round17Reuse(WPos from, WPos to, WAngle fromFacing, WAngle toFacing, WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int orientationMargin, int carryover)
+			{
+				Round17ReuseAsQueuedChild();
+				Round17Configure(from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			private void Round17Configure(WPos from, WPos to, WAngle fromFacing, WAngle toFacing, WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int orientationMargin, int carryover)
+			{
+				From = from;
+				To = to;
+				FromFacing = fromFacing;
+				ToFacing = toFacing;
+				FromTerrainOrientation = fromTerrainOrientation;
+				ToTerrainOrientation = toTerrainOrientation;
+				progress = carryover;
+				Distance = (to - from).Length;
+				terrainOrientationMargin = Math.Min(orientationMargin, Distance / 2);
+				EnableArc = false;
+				int angle = (fromFacing - toFacing).Angle;
+				if (angle != 0 && angle != 512)
+				{
+					WVec wVec = new WVec(1024, 0, 0).Rotate(WRot.FromYaw(fromFacing));
+					WVec wVec2 = new WVec(1024, 0, 0).Rotate(WRot.FromYaw(toFacing));
+					int num = wVec2.X * wVec.Y - wVec2.Y * wVec.X;
+					if (num != 0)
+					{
+						WVec wVec3 = from - to;
+						int num2 = (wVec2.Y * wVec3.X - wVec2.X * wVec3.Y) * 1024 / num;
+						ArcCenter = new WPos(from.X + num2 * wVec.X / 1024, from.Y + num2 * wVec.Y / 1024, 0);
+						ArcFromLength = (ArcCenter - from).HorizontalLength;
+						ArcFromAngle = (ArcCenter - from).Yaw;
+						ArcToLength = (ArcCenter - to).HorizontalLength;
+						ArcToAngle = (ArcCenter - to).Yaw;
+						EnableArc = true;
+					}
+				}
+			}
 		}
 
 		class MoveFirstHalf : MovePart
@@ -483,57 +484,36 @@ namespace OpenRA.Mods.Common.Activities
 
 			protected override MovePart OnComplete(Actor self, Mobile mobile, Move parent)
 			{
-				var map = self.World.Map;
-				var fromSubcellOffset = map.Grid.OffsetOfSubCell(mobile.FromSubCell);
-				var toSubcellOffset = map.Grid.OffsetOfSubCell(mobile.ToSubCell);
-
-				var nextCell = parent.PopPath(self);
-				if (nextCell != null)
+				Map map = self.World.Map;
+				WVec a = map.Grid.OffsetOfSubCell(mobile.FromSubCell);
+				WVec b = map.Grid.OffsetOfSubCell(mobile.ToSubCell);
+				(CPos, SubCell)? tuple = parent.PopPath(self);
+				if (tuple.HasValue)
 				{
-					if (!mobile.IsTraitPaused && !mobile.IsTraitDisabled && IsTurn(mobile, nextCell.Value.Cell, map))
+					if (!mobile.IsTraitPaused && !mobile.IsTraitDisabled && IsTurn(mobile, tuple.Value.Item1, map))
 					{
-						var nextSubcellOffset = map.Grid.OffsetOfSubCell(nextCell.Value.SubCell);
-						WRot? nextToTerrainOrientation = null;
-						var margin = mobile.Info.TerrainOrientationAdjustmentMargin.Length;
-						if (margin >= 0)
-							nextToTerrainOrientation = WRot.SLerp(map.TerrainOrientation(mobile.ToCell), map.TerrainOrientation(nextCell.Value.Cell), 1, 2);
+						WVec b2 = map.Grid.OffsetOfSubCell(tuple.Value.Item2);
+						WRot? toTerrainOrientation = null;
+						int length = mobile.Info.TerrainOrientationAdjustmentMargin.Length;
+						if (length >= 0)
+						{
+							toTerrainOrientation = WRot.SLerp(map.TerrainOrientation(mobile.ToCell), map.TerrainOrientation(tuple.Value.Item1), 1, 2);
+						}
 
-						var ret = new MoveFirstHalf(
-							Move,
-							Util.BetweenCells(self.World, mobile.FromCell, mobile.ToCell) + (fromSubcellOffset + toSubcellOffset) / 2,
-							Util.BetweenCells(self.World, mobile.ToCell, nextCell.Value.Cell) + (toSubcellOffset + nextSubcellOffset) / 2,
-							mobile.Facing,
-							map.FacingBetween(mobile.ToCell, nextCell.Value.Cell, mobile.Facing),
-							ToTerrainOrientation,
-							nextToTerrainOrientation,
-							margin,
-							progress - Distance);
-
+						MoveFirstHalf result = Round17StartArc(Move, Util.BetweenCells(self.World, mobile.FromCell, mobile.ToCell) + (a + b) / 2, Util.BetweenCells(self.World, mobile.ToCell, tuple.Value.Item1) + (b + b2) / 2, mobile.Facing, map.FacingBetween(mobile.ToCell, tuple.Value.Item1, mobile.Facing), ToTerrainOrientation, toTerrainOrientation, length, progress - Distance);
 						mobile.FinishedMoving(self);
-						mobile.SetLocation(mobile.ToCell, mobile.ToSubCell, nextCell.Value.Cell, nextCell.Value.SubCell);
-						return ret;
+						mobile.SetLocation(mobile.ToCell, mobile.ToSubCell, tuple.Value.Item1, tuple.Value.Item2);
+						return result;
 					}
 
-					parent.path.Add(nextCell.Value.Cell);
+					parent.path.Add(tuple.Value.Item1);
 				}
 
-				var toPos = mobile.ToCell.Layer == 0 ? map.CenterOfCell(mobile.ToCell) :
-					self.World.GetCustomMovementLayers()[mobile.ToCell.Layer].CenterOfCell(mobile.ToCell);
-
-				var ret2 = new MoveSecondHalf(
-					Move,
-					Util.BetweenCells(self.World, mobile.FromCell, mobile.ToCell) + (fromSubcellOffset + toSubcellOffset) / 2,
-					toPos + toSubcellOffset,
-					mobile.Facing,
-					mobile.Facing,
-					ToTerrainOrientation,
-					null,
-					mobile.Info.TerrainOrientationAdjustmentMargin.Length,
-					progress - Distance);
-
+				WPos a2 = ((mobile.ToCell.Layer == 0) ? map.CenterOfCell(mobile.ToCell) : ActorMapWorldExts.GetCustomMovementLayers(self.World)[mobile.ToCell.Layer].CenterOfCell(mobile.ToCell));
+				MoveSecondHalf result2 = Round17RentSecond(Move, Util.BetweenCells(self.World, mobile.FromCell, mobile.ToCell) + (a + b) / 2, a2 + b, mobile.Facing, mobile.Facing, ToTerrainOrientation, null, mobile.Info.TerrainOrientationAdjustmentMargin.Length, progress - Distance);
 				mobile.EnteringCell(self);
 				mobile.SetLocation(mobile.ToCell, mobile.ToSubCell, mobile.ToCell, mobile.ToSubCell);
-				return ret2;
+				return result2;
 			}
 		}
 
@@ -553,6 +533,76 @@ namespace OpenRA.Mods.Common.Activities
 				Move.carryoverProgress = progress - Distance;
 				return null;
 			}
+		}
+
+		private MoveFirstHalf round17First;
+
+		private MoveSecondHalf round17Second;
+
+		private bool Round14HasCloserCell(Actor self, CPos blocked)
+		{
+			int lengthSquared = (blocked - destination.Value).LengthSquared;
+			CVec[] directions = CVec.Directions;
+			foreach (CVec cVec in directions)
+			{
+				CPos cPos = blocked + cVec;
+				if (cPos != self.Location && (cPos - destination.Value).LengthSquared <= lengthSquared && mobile.CanEnterCell(cPos, ignoreActor))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static MoveFirstHalf Round17RentFirst(Move move, WPos from, WPos to, WAngle fromFacing, WAngle toFacing, WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int orientationMargin, int carryover)
+		{
+			if (move.GetType() != typeof(Move) || !move.Round17ChildChainDrained())
+			{
+				return new MoveFirstHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			MoveFirstHalf moveFirstHalf = move.round17First;
+			if (moveFirstHalf == null)
+			{
+				return move.round17First = new MoveFirstHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			if (moveFirstHalf.State != ActivityState.Done)
+			{
+				return new MoveFirstHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			moveFirstHalf.Round17Reuse(from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			return moveFirstHalf;
+		}
+
+		private static MoveSecondHalf Round17RentSecond(Move move, WPos from, WPos to, WAngle fromFacing, WAngle toFacing, WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int orientationMargin, int carryover)
+		{
+			if (move.GetType() != typeof(Move))
+			{
+				return new MoveSecondHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			MoveSecondHalf moveSecondHalf = move.round17Second;
+			if (moveSecondHalf == null)
+			{
+				return move.round17Second = new MoveSecondHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			if (moveSecondHalf.State != ActivityState.Done)
+			{
+				return new MoveSecondHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			}
+
+			moveSecondHalf.Round17Reuse(from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
+			return moveSecondHalf;
+		}
+
+		private static MoveFirstHalf Round17StartArc(Move move, WPos from, WPos to, WAngle fromFacing, WAngle toFacing, WRot? fromTerrainOrientation, WRot? toTerrainOrientation, int orientationMargin, int carryover)
+		{
+			move.round17First = null;
+			return new MoveFirstHalf(move, from, to, fromFacing, toFacing, fromTerrainOrientation, toTerrainOrientation, orientationMargin, carryover);
 		}
 	}
 }

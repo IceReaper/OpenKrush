@@ -111,5 +111,12 @@ namespace OpenRA.Primitives
 
 			return code;
 		}
+
+		internal Polygon(Rectangle P_0, int2[] P_1)
+		{
+			BoundingRect = P_0;
+			Vertices = P_1;
+			isRectangle = true;
+		}
 	}
 }

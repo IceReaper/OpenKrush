@@ -79,4 +79,9 @@ public class TankerCycle : Activity, IDockingActivity
 
 		return false;
 	}
+
+	internal OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking Round16CurrentDocking()
+	{
+		return ChildActivity as OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking;
+	}
 }

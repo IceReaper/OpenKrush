@@ -15,6 +15,7 @@ using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Support;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.WarcraftColors;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -123,8 +124,15 @@ namespace OpenRA.Mods.Common.Traits
 
 		public Color MakeValid(Color color, MersenneTwister random, IEnumerable<Color> terrainColors, IEnumerable<Color> playerColors, Action<string> onError = null)
 		{
-			var (_, h, s, _) = color.ToAhsv();
-			return MakeValid(h, s, random, terrainColors, playerColors, onError);
+			if (WarcraftPalette.TryPreserve(color, playerColors, onError, out var result))
+			{
+				return result;
+			}
+
+			(int A, float H, float S, float V) tuple = color.ToAhsv();
+			float item = tuple.H;
+			float item2 = tuple.S;
+			return MakeValid(item, item2, random, terrainColors, playerColors, onError);
 		}
 
 		Color MakeValid(float hue, float sat, MersenneTwister random, IEnumerable<Color> terrainColors, IEnumerable<Color> playerColors, Action<string> onError)

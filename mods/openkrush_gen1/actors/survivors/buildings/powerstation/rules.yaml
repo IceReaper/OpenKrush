@@ -28,7 +28,7 @@ survivors_building_powerstation:
 		TargetableOffsets: 800,-800,0, 400,300,0, 2000,-600,0, 1600,450,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 2560, 2048, -256, -1024
-	FreeActor:
+	HumanRefineryGift:
 		Actor: survivors_vehicle_oiltanker
 		SpawnOffset: 1,2
 		Facing: 384

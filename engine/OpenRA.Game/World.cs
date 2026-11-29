@@ -20,6 +20,7 @@ using OpenRA.Orders;
 using OpenRA.Primitives;
 using OpenRA.Support;
 using OpenRA.Traits;
+using OpenRA.ParallelPerformance;
 
 namespace OpenRA
 {
@@ -314,22 +315,28 @@ namespace OpenRA
 
 		public void Add(Actor a)
 		{
+			round10RenderRevision++;
+			ParallelSyncHash.Round14WorldChanged(this);
 			a.IsInWorld = true;
 			actors.Add(a.ActorID, a);
 			ActorAdded(a);
-
-			foreach (var t in a.TraitsImplementing<INotifyAddedToWorld>())
-				t.AddedToWorld(a);
+			foreach (INotifyAddedToWorld item in a.TraitsImplementing<INotifyAddedToWorld>())
+			{
+				item.AddedToWorld(a);
+			}
 		}
 
 		public void Remove(Actor a)
 		{
+			round10RenderRevision++;
+			ParallelSyncHash.Round14WorldChanged(this);
 			a.IsInWorld = false;
 			actors.Remove(a.ActorID);
 			ActorRemoved(a);
-
-			foreach (var t in a.TraitsImplementing<INotifyRemovedFromWorld>())
-				t.RemovedFromWorld(a);
+			foreach (INotifyRemovedFromWorld item in a.TraitsImplementing<INotifyRemovedFromWorld>())
+			{
+				item.RemovedFromWorld(a);
+			}
 		}
 
 		public void Add(IEffect e)
@@ -439,7 +446,11 @@ namespace OpenRA
 		// For things that want to update their render state once per tick, ignoring pause state
 		public void TickRender(WorldRenderer wr)
 		{
-			ApplyToActorsWithTraitTimed<ITickRender>((Actor actor, ITickRender trait) => trait.TickRender(wr, actor), "Render");
+			round10RenderRevision++;
+			ApplyToActorsWithTraitTimed((Actor actor, ITickRender trait) =>
+			{
+				trait.TickRender(wr, actor);
+			}, "Render");
 			ScreenMap.TickRender();
 		}
 
@@ -463,34 +474,7 @@ namespace OpenRA
 
 		public int SyncHash()
 		{
-			// using (new PerfSample("synchash"))
-			{
-				var n = 0;
-				var ret = 0;
-
-				// Hash all the actors.
-				foreach (var a in Actors)
-					ret += n++ * (int)(1 + a.ActorID) * Sync.HashActor(a);
-
-				// Hash fields marked with the ISync interface.
-				foreach (var actor in ActorsHavingTrait<ISync>())
-					foreach (var syncHash in actor.SyncHashes)
-						ret += n++ * (int)(1 + actor.ActorID) * syncHash.Hash();
-
-				// Hash game state relevant effects such as projectiles.
-				foreach (var sync in SyncedEffects)
-					ret += n++ * Sync.Hash(sync);
-
-				// Hash the shared random number generator.
-				ret += SharedRandom.Last;
-
-				// Hash player RenderPlayer status
-				foreach (var p in Players)
-					if (p.UnlockedRenderPlayer)
-						ret += Sync.HashPlayer(p);
-
-				return ret;
-			}
+			return ParallelSyncHash.Compute(this);
 		}
 
 		public IEnumerable<TraitPair<T>> ActorsWithTrait<T>()
@@ -592,6 +576,51 @@ namespace OpenRA
 				OrderManager.Dispose();
 
 			Game.FinishBenchmark();
+		}
+
+		public long ActorQueryVersion;
+
+		private int round10RenderRevision;
+
+		public int SerialSyncHash()
+		{
+			int num = 0;
+			int num2 = 0;
+			foreach (Actor actor in Actors)
+			{
+				num2 += num++ * (int)(1 + actor.ActorID) * Sync.HashActor(actor);
+			}
+
+			foreach (Actor item in ActorsHavingTrait<ISync>())
+			{
+				Actor.SyncHash[] syncHashes = item.SyncHashes;
+				foreach (Actor.SyncHash syncHash in syncHashes)
+				{
+					num2 += num++ * (int)(1 + item.ActorID) * syncHash.Hash();
+				}
+			}
+
+			foreach (ISync syncedEffect in SyncedEffects)
+			{
+				num2 += num++ * Sync.Hash(syncedEffect);
+			}
+
+			num2 += SharedRandom.Last;
+			Player[] players = Players;
+			foreach (Player player in players)
+			{
+				if (player.UnlockedRenderPlayer)
+				{
+					num2 += Sync.HashPlayer(player);
+				}
+			}
+
+			return num2;
+		}
+
+		public int Round10RenderRevision()
+		{
+			return round10RenderRevision;
 		}
 	}
 

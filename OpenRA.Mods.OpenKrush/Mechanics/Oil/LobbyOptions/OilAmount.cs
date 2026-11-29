@@ -29,24 +29,14 @@ public class OilAmountInfo : TraitInfo, ILobbyOptions
 
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
-		var values = new Dictionary<string, string>();
+		Dictionary<string, string> dictionary = new Dictionary<string, string>();
+		for (int i = 0; i < OilAmountNames.Length; i++)
+		{
+			dictionary.Add(OilAmounts[i].ToString(), OilAmountNames[i]);
+		}
 
-		for (var i = 0; i < this.OilAmountNames.Length; i++)
-			values.Add(this.OilAmounts[i].ToString(), this.OilAmountNames[i]);
-
-		var standard = this.OilAmounts[this.OilAmountNames.IndexOf("Normal")];
-
-		yield return new LobbyOption(
-			OilAmountInfo.Id,
-			"Amount",
-			"Amount of oil every oilpatch contains.",
-			true,
-			0,
-			new ReadOnlyDictionary<string, string>(values),
-			standard.ToString(),
-			false,
-			OilPatchInfo.LobbyOptionsCategory
-		);
+		int num = OilAmounts[OilAmountNames.IndexOf("Infinite")];
+		yield return new LobbyOption("OilAmount", "Amount", "Amount of oil every oilpatch contains.", visible: true, 0, new ReadOnlyDictionary<string, string>(dictionary), num.ToString(), locked: false, "oilpatch");
 	}
 
 	public override object Create(ActorInitializer init)
@@ -67,7 +57,7 @@ public class OilAmount : INotifyCreated
 
 	void INotifyCreated.Created(Actor self)
 	{
-		var standard = this.info.OilAmounts[this.info.OilAmountNames.IndexOf("Normal")];
-		this.Amount = int.Parse(self.World.LobbyInfo.GlobalSettings.OptionOrDefault(OilAmountInfo.Id, standard.ToString()));
+		int num = info.OilAmounts[info.OilAmountNames.IndexOf("Infinite")];
+		Amount = int.Parse(self.World.LobbyInfo.GlobalSettings.OptionOrDefault("OilAmount", num.ToString()));
 	}
 }

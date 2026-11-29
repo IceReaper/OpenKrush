@@ -64,29 +64,43 @@ public class RepairsVehicles : DockAction, ITick, IProvidesResearchables
 
 	public override bool CanDock(Actor self, Actor target)
 	{
-		if (!target.Info.HasTraitInfo<RepairableVehicleInfo>())
+		if (!VehicleRepairAccess.Allowed(self, target) || !target.Info.HasTraitInfo<RepairableVehicleInfo>())
+		{
 			return false;
+		}
 
-		// Only yourself, so you cannot block friendly repairbays when being broke.
-		if (target.Owner != self.Owner)
-			return false;
+		Health health = target.TraitOrDefault<Health>();
+		if (health != null)
+		{
+			return health.DamageState != DamageState.Undamaged;
+		}
 
-		return target.TraitOrDefault<Health>().DamageState != DamageState.Undamaged;
+		return false;
 	}
 
 	public override bool Process(Actor self, Actor target)
 	{
-		if (!target.Info.HasTraitInfo<RepairableVehicleInfo>())
+		if (!VehicleRepairAccess.Allowed(self, target))
+		{
 			return true;
+		}
 
-		if (!string.IsNullOrEmpty(this.info.Condition) && this.token == Actor.InvalidConditionToken)
-			this.token = self.GrantCondition(this.info.Condition);
+		if (!target.Info.HasTraitInfo<RepairableVehicleInfo>())
+		{
+			return true;
+		}
 
-		this.lastRepairTick = target.World.WorldTick;
-		var health = target.TraitOrDefault<Health>();
+		if (!string.IsNullOrEmpty(info.Condition) && token == Actor.InvalidConditionToken)
+		{
+			token = self.GrantCondition(info.Condition);
+		}
 
-		if (target.World.WorldTick % this.info.Delay == 0)
-			health.InflictDamage(self, self, new(-this.info.Rates[this.researchable.Level], this.info.DamageTypes), true);
+		lastRepairTick = target.World.WorldTick;
+		Health health = target.TraitOrDefault<Health>();
+		if (target.World.WorldTick % info.Delay == 0)
+		{
+			health.InflictDamage(self, self, new Damage(-info.Rates[researchable.Level], info.DamageTypes), ignoreModifiers: true);
+		}
 
 		return health.HP == health.MaxHP;
 	}

@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Support;
+using OpenRA.ParallelPerformance;
 
 namespace OpenRA
 {
@@ -65,12 +66,21 @@ namespace OpenRA
 
 		public void AddTrait(Actor actor, object val)
 		{
-			var t = val.GetType();
+			ParallelSyncHash.Round14TraitAdded(actor, val);
+			Type type = val.GetType();
+			Type[] interfaces = type.GetInterfaces();
+			foreach (Type t in interfaces)
+			{
+				InnerAdd(actor, t, val);
+			}
 
-			foreach (var i in t.GetInterfaces())
-				InnerAdd(actor, i, val);
-			foreach (var tt in t.BaseTypes())
-				InnerAdd(actor, tt, val);
+			foreach (Type item in type.BaseTypes())
+			{
+				InnerAdd(actor, item, val);
+			}
+
+			actor.TraitQueryVersion++;
+			actor.World.ActorQueryVersion++;
 		}
 
 		void InnerAdd(Actor actor, Type t, object val)
@@ -119,8 +129,14 @@ namespace OpenRA
 
 		public void RemoveActor(Actor a)
 		{
-			foreach (var t in traits)
-				t.Value.RemoveActor(a.ActorID);
+			ParallelSyncHash.Round14TraitRemoved(a);
+			foreach (KeyValuePair<Type, ITraitContainer> trait in traits)
+			{
+				trait.Value.RemoveActor(a.ActorID);
+			}
+
+			a.TraitQueryVersion++;
+			a.World.ActorQueryVersion++;
 		}
 
 		public void ApplyToActorsWithTrait<T>(Action<Actor, T> action)

@@ -161,21 +161,49 @@ namespace OpenRA.Mods.Common.Traits
 
 		public virtual WDist MaxRange()
 		{
-			return new WDist(Util.ApplyPercentageModifiers(Weapon.Range.Length, rangeModifiers.ToArray()));
+			int length = Weapon.Range.Length;
+			IRangeModifier[] array = round14RangeModifiers;
+			if (array == null || array.Length > 32)
+			{
+				return new WDist(Util.ApplyPercentageModifiers(length, rangeModifiers.ToArray()));
+			}
+
+			if (array.Length == 0)
+			{
+				return new WDist(length);
+			}
+
+			Span<int> span = stackalloc int[array.Length];
+			for (int i = 0; i < array.Length; i++)
+			{
+				span[i] = array[i].GetRangeModifier();
+			}
+
+			decimal num = length;
+			for (int j = 0; j < span.Length; j++)
+			{
+				num *= (decimal)span[j] / 100m;
+			}
+
+			return new WDist((int)num);
 		}
 
 		protected override void Created(Actor self)
 		{
-			turret = self.TraitsImplementing<Turreted>().FirstOrDefault(t => t.Name == Info.Turret);
+			turret = self.TraitsImplementing<Turreted>().FirstOrDefault((Turreted t) => t.Name == Info.Turret);
 			coords = self.Trait<BodyOrientation>();
 			notifyBurstComplete = self.TraitsImplementing<INotifyBurstComplete>().ToArray();
 			notifyAttacks = self.TraitsImplementing<INotifyAttack>().ToArray();
-
-			rangeModifiers = self.TraitsImplementing<IRangeModifier>().ToArray().Select(m => m.GetRangeModifier());
-			reloadModifiers = self.TraitsImplementing<IReloadModifier>().ToArray().Select(m => m.GetReloadModifier());
-			damageModifiers = self.TraitsImplementing<IFirepowerModifier>().ToArray().Select(m => m.GetFirepowerModifier());
-			inaccuracyModifiers = self.TraitsImplementing<IInaccuracyModifier>().ToArray().Select(m => m.GetInaccuracyModifier());
-
+			IRangeModifier[] array;
+			IRangeModifier[] source = (array = self.TraitsImplementing<IRangeModifier>().ToArray());
+			round14RangeModifiers = array;
+			rangeModifiers = source.Select((IRangeModifier m) => m.GetRangeModifier());
+			reloadModifiers =
+				from m in self.TraitsImplementing<IReloadModifier>().ToArray()select m.GetReloadModifier();
+			damageModifiers =
+				from m in self.TraitsImplementing<IFirepowerModifier>().ToArray()select m.GetFirepowerModifier();
+			inaccuracyModifiers =
+				from m in self.TraitsImplementing<IInaccuracyModifier>().ToArray()select m.GetInaccuracyModifier();
 			base.Created(self);
 		}
 
@@ -401,5 +429,7 @@ namespace OpenRA.Mods.Common.Traits
 		}
 
 		public Actor Actor => self;
+
+		private IRangeModifier[] round14RangeModifiers;
 	}
 }

@@ -11,6 +11,8 @@
 
 #endregion
 
+using System.Runtime.CompilerServices;
+using OpenRA.Graphics;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Researching.Traits;
 
 using Common.Traits;
@@ -49,7 +51,7 @@ public class ResearchesInfo : ConditionalTraitInfo, Requires<ResearchableInfo>
 	}
 }
 
-public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolveOrder, INotifyKilled, ITick, IProvidesResearchables
+public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolveOrder, INotifyKilled, ITick, IProvidesResearchables, INotifyRemovedFromWorld, INotifyActorDisposing, INotifyOwnerChanged, IRenderAnnotations
 {
 	private readonly ResearchesInfo info;
 
@@ -64,6 +66,9 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 	private int totalTime;
 	private int remainingCost;
 	private int remainingTime;
+
+	internal Player? researchSourceOwner;
+	internal Player? researchTargetOwner;
 
 	public Researches(ActorInitializer init, ResearchesInfo info)
 		: base(info)
@@ -90,37 +95,33 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 
 	void IResolveOrder.ResolveOrder(Actor self, Order order)
 	{
-		if (order.OrderString != ResearchOrderTargeter.Id)
+		if (ResearchAutomation.ResolveAutomatic(self, this, order) || order.OrderString != "Research" || order.Target.Type != TargetType.Actor || order.Target.Actor == null)
+		{
 			return;
+		}
 
-		if (order.Target.Type != TargetType.Actor || order.Target.Actor == null)
-			return;
-
-		var action = ResearchUtils.GetAction(self, order.Target.Actor);
-
+		ResearchAction action = ResearchUtils.GetAction(self, order.Target.Actor);
 		switch (action)
 		{
 			case ResearchAction.Start:
-				this.StartResearch(self, order.Target.Actor);
-
+				StartResearch(self, order.Target.Actor);
 				break;
-
 			case ResearchAction.Stop:
-				var targetResearchable = order.Target.Actor.TraitOrDefault<Researchable>();
-
-				if (targetResearchable.ResearchedBy != null)
-					targetResearchable.ResearchedByResearches?.StopResearch(targetResearchable.ResearchedBy, true);
+			{
+				Researchable researchable = order.Target.Actor.TraitOrDefault<Researchable>();
+				if (researchable.ResearchedBy != null)
+				{
+					researchable.ResearchedByResearches?.StopResearch(researchable.ResearchedBy, isCanceled: true);
+				}
 
 				break;
-
-			case ResearchAction.Blocked:
-				break;
-
-			case ResearchAction.None:
-				break;
+			}
 
 			default:
 				throw new ArgumentOutOfRangeException(Enum.GetName(action));
+			case ResearchAction.None:
+			case ResearchAction.Blocked:
+				break;
 		}
 	}
 
@@ -131,90 +132,76 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 
 	void ITick.Tick(Actor self)
 	{
-		if (this.researchingActor == null)
-			return;
-
-		var action = ResearchUtils.GetAction(self, this.researchingActor);
-
-		if (action == ResearchAction.None)
+		ResearchCleanup.Validate(self, this);
+		if (researchingActor == null)
 		{
-			this.StopResearch(self, true);
-
 			return;
 		}
 
-		var expectedRemainingCost = this.remainingTime == 1 ? 0 : this.totalCost * this.remainingTime / Math.Max(1, this.totalTime);
-		var costThisFrame = this.remainingCost - expectedRemainingCost;
-
-		if (costThisFrame != 0 && !this.playerResources.TakeCash(costThisFrame, true))
-			return;
-
-		this.remainingCost -= costThisFrame;
-		this.remainingTime -= 1;
-
-		var targetActor = this.researchingActor;
-		var targetResearchable = targetActor.TraitOrDefault<Researchable>();
-
-		if (this.remainingTime == 0)
+		if (ResearchUtils.GetAction(self, researchingActor) == ResearchAction.None)
 		{
-			this.StopResearch(self, false);
-			targetResearchable.Researched(targetActor);
-			Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", this.info.CompleteNotification, self.Owner.Faction.InternalName);
+			StopResearch(self, isCanceled: true);
+			return;
 		}
-		else
-			targetResearchable.SetProgress((this.totalTime - this.remainingTime) / (float)this.totalTime);
+
+		int num = ((remainingTime != 1) ? (totalCost * remainingTime / Math.Max(1, totalTime)) : 0);
+		int num2 = remainingCost - num;
+		if (num2 == 0 || playerResources.TakeCash(num2, notifyLowFunds: true))
+		{
+			remainingCost -= num2;
+			remainingTime--;
+			Actor actor = researchingActor;
+			Researchable researchable = actor.TraitOrDefault<Researchable>();
+			if (remainingTime == 0)
+			{
+				StopResearch(self, isCanceled: false);
+				researchable.Researched(actor);
+				Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", info.CompleteNotification, self.Owner.Faction.InternalName);
+			}
+			else
+			{
+				researchable.SetProgress((float)(totalTime - remainingTime) / (float)totalTime);
+			}
+		}
 	}
 
 	private void StartResearch(Actor self, Actor target)
 	{
-		if (this.researchingActor != null && this.researchingActor.Equals(target))
-			return;
-
-		var targetResearchable = target.TraitOrDefault<Researchable>();
-
-		if (targetResearchable.ResearchedBy != null)
-			return;
-
-		if (this.researchingActor != null)
-			this.StopResearch(self, true);
-
-		this.researchingActor = target;
-
-		this.remainingCost = this.totalCost = targetResearchable.Info.ResearchCostBase
-			+ targetResearchable.Info.ResearchCostTechLevel * targetResearchable.NextTechLevel() * this.info.ResearchRates[this.researchable.Level] / 100;
-
-		if (this.developerMode.FastBuild)
-			this.remainingTime = this.totalTime = 1;
-		else
+		if (researchingActor != null && researchingActor.Equals(target))
 		{
-			this.remainingTime = this.totalTime = targetResearchable.Info.ResearchTimeBase
-				+ targetResearchable.Info.ResearchTimeTechLevel
-				* targetResearchable.NextTechLevel()
-				* this.info.ResearchRates[this.researchable.Level]
-				/ 100
-				* this.timeFactor
-				/ 100;
+			return;
 		}
 
-		targetResearchable.ResearchedBy = self;
-		targetResearchable.ResearchedByResearches = this;
-		targetResearchable.SetProgress(0);
+		Researchable researchable = target.TraitOrDefault<Researchable>();
+		if (researchable.ResearchedBy == null)
+		{
+			if (researchingActor != null)
+			{
+				StopResearch(self, isCanceled: true);
+			}
 
-		Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", this.info.StartNotification, self.Owner.Faction.InternalName);
+			researchingActor = target;
+			remainingCost = (totalCost = researchable.Info.ResearchCostBase + researchable.Info.ResearchCostTechLevel * researchable.NextTechLevel() * info.ResearchRates[this.researchable.Level] / 100);
+			if (developerMode.FastBuild)
+			{
+				remainingTime = (totalTime = 1);
+			}
+			else
+			{
+				remainingTime = (totalTime = researchable.Info.ResearchTimeBase + researchable.Info.ResearchTimeTechLevel * researchable.NextTechLevel() * info.ResearchRates[this.researchable.Level] / 100 * timeFactor / 100);
+			}
+
+			researchable.ResearchedBy = self;
+			researchable.ResearchedByResearches = this;
+			researchable.SetProgress(0f);
+			ResearchCleanup.Record(self, this, target);
+			Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", info.StartNotification, self.Owner.Faction.InternalName);
+		}
 	}
 
 	private void StopResearch(Actor self, bool isCanceled)
 	{
-		if (this.researchingActor == null)
-			return;
-
-		if (!this.researchingActor.Disposed)
-			this.researchingActor.TraitOrDefault<Researchable>().ResearchedBy = null;
-
-		this.researchingActor = null;
-
-		if (isCanceled)
-			Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", this.info.CancelNotification, self.Owner.Faction.InternalName);
+		ResearchCleanup.Stop(self, this, isCanceled);
 	}
 
 	public ResarchState GetState()
@@ -233,5 +220,33 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 			technologies.Add(ResearchesInfo.Prefix + i, i);
 
 		return technologies;
+	}
+
+	void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)
+	{
+		ResearchCleanup.Stop(self, this, canceled: true);
+	}
+
+	void INotifyActorDisposing.Disposing(Actor self)
+	{
+		ResearchCleanup.Stop(self, this, canceled: true);
+	}
+
+	void INotifyOwnerChanged.OnOwnerChanged(Actor self, Player oldOwner, Player newOwner)
+	{
+		ResearchCleanup.Transfer(self, this, newOwner);
+	}
+
+	IEnumerable<IRenderable> IRenderAnnotations.RenderAnnotations(Actor self, WorldRenderer wr)
+	{
+		return ResearchVisual.RenderLab(self, this, wr);
+	}
+
+	bool IRenderAnnotations.SpatiallyPartitionable
+	{
+		get
+		{
+			return true;
+		}
 	}
 }

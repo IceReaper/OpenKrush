@@ -15,6 +15,8 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Performance;
+using OpenRA.Mods.Common.Round3Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -40,6 +42,8 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			public readonly List<Actor> Actors = new List<Actor>();
 			public readonly List<ProximityTrigger> ProximityTriggers = new List<ProximityTrigger>();
+
+			public List<Actor> round11ProjectileBlockers;
 		}
 
 		class CellTrigger
@@ -405,41 +409,42 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void AddInfluence(Actor self, IOccupySpace ios)
 		{
-			foreach (var c in ios.OccupiedCells())
+			Round17Footprint round17Footprint = new Round17Footprint(ios);
+			for (int i = 0; i < round17Footprint.Count; i++)
 			{
-				var uv = c.Cell.ToMPos(map);
-				var layer = influence[c.Cell.Layer];
-				if (!layer.Contains(uv))
-					continue;
-
-				layer[uv] = new InfluenceNode { Next = layer[uv], SubCell = c.SubCell, Actor = self };
-
-				if (cellTriggerInfluence.TryGetValue(c.Cell, out var triggers))
-					foreach (var t in triggers)
-						t.Dirty = true;
-
-				CellUpdated?.Invoke(c.Cell);
+				(CPos, SubCell) tuple = round17Footprint.At(i);
+				CPos item = tuple.Item1;
+				SubCell item2 = tuple.Item2;
+				MPos uv = item.ToMPos(map);
+				CellLayer<InfluenceNode> cellLayer = influence[item.Layer];
+				if (cellLayer.Contains(uv))
+				{
+					cellLayer[uv] = new InfluenceNode
+					{
+						Next = cellLayer[uv],
+						SubCell = item2,
+						Actor = self
+					};
+					Round17InfluenceChanged(item);
+				}
 			}
 		}
 
 		public void RemoveInfluence(Actor self, IOccupySpace ios)
 		{
-			foreach (var c in ios.OccupiedCells())
+			Round17Footprint round17Footprint = new Round17Footprint(ios);
+			for (int i = 0; i < round17Footprint.Count; i++)
 			{
-				var uv = c.Cell.ToMPos(map);
-				var layer = influence[c.Cell.Layer];
-				if (!layer.Contains(uv))
-					continue;
-
-				var temp = layer[uv];
-				RemoveInfluenceInner(ref temp, self);
-				layer[uv] = temp;
-
-				if (cellTriggerInfluence.TryGetValue(c.Cell, out var triggers))
-					foreach (var t in triggers)
-						t.Dirty = true;
-
-				CellUpdated?.Invoke(c.Cell);
+				CPos item = round17Footprint.At(i).Item1;
+				MPos uv = item.ToMPos(map);
+				CellLayer<InfluenceNode> cellLayer = influence[item.Layer];
+				if (cellLayer.Contains(uv))
+				{
+					InfluenceNode influenceNode = cellLayer[uv];
+					RemoveInfluenceInner(ref influenceNode, self);
+					cellLayer[uv] = influenceNode;
+					Round17InfluenceChanged(item);
+				}
 			}
 		}
 
@@ -456,49 +461,62 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void UpdateOccupiedCells(IOccupySpace ios)
 		{
-			if (CellUpdated == null)
-				return;
-
-			foreach (var c in ios.OccupiedCells())
-				CellUpdated(c.Cell);
+			if (CellUpdated != null)
+			{
+				Round17Footprint round17Footprint = new Round17Footprint(ios);
+				for (int i = 0; i < round17Footprint.Count; i++)
+				{
+					Round8NotifyCellUpdated(CellUpdated, round17Footprint.At(i).Item1, this);
+				}
+			}
 		}
 
 		void ITick.Tick(Actor self)
 		{
-			// Position updates are done in one pass
-			// to ensure consistency during a tick
-			if (removeActorPosition.Count > 0)
+			PositionIndex index = round11Positions ?? (round11Positions = new PositionIndex(bins.Length));
+			if (removeActorPosition.Count != 0)
 			{
-				foreach (var bin in bins)
-				{
-					var removed = bin.Actors.RemoveAll(actorShouldBeRemoved);
-					if (removed > 0)
-						foreach (var t in bin.ProximityTriggers)
-							t.Dirty = true;
-				}
-
-				removeActorPosition.Clear();
+				Round11RemovePositions(index);
 			}
 
-			foreach (var a in addActorPosition)
+			foreach (Actor item in addActorPosition)
 			{
-				var pos = a.CenterPosition;
-				var col = WorldCoordToBinIndex(pos.X).Clamp(0, cols - 1);
-				var row = WorldCoordToBinIndex(pos.Y).Clamp(0, rows - 1);
-				var bin = BinAt(row, col);
+				WPos centerPosition = item.CenterPosition;
+				int num = Math.Clamp(WorldCoordToBinIndex(centerPosition.X), 0, cols - 1);
+				int num2 = Math.Clamp(WorldCoordToBinIndex(centerPosition.Y), 0, rows - 1) * cols + num;
+				Bin bin = bins[num2];
+				int num3 = num2 + 1;
+				int num4 = Round11ActorBin(item, index);
+				Round11StoreActorBin(item, index, (num4 == 0 || num4 == num3) ? num3 : (-1));
+				bin.Actors.Add(item);
+				if (!item.Round11BlockerKnown)
+				{
+					item.Round11CanBlockProjectiles = ProjectileLinePerformance.Traits(item).Blockers.Length != 0;
+					item.Round11BlockerKnown = true;
+				}
 
-				bin.Actors.Add(a);
-				foreach (var t in bin.ProximityTriggers)
-					t.Dirty = true;
+				if (item.Round11CanBlockProjectiles)
+				{
+					Bin bin2 = bin;
+					(bin2.round11ProjectileBlockers ?? (bin2.round11ProjectileBlockers = new List<Actor>())).Add(item);
+				}
+
+				foreach (ProximityTrigger proximityTrigger in bin.ProximityTriggers)
+				{
+					proximityTrigger.Dirty = true;
+				}
 			}
 
 			addActorPosition.Clear();
+			foreach (KeyValuePair<int, CellTrigger> cellTrigger in cellTriggers)
+			{
+				cellTrigger.Value.Tick(this);
+			}
 
-			foreach (var t in cellTriggers)
-				t.Value.Tick(this);
-
-			foreach (var t in proximityTriggers)
-				t.Value.Tick(this);
+			foreach (KeyValuePair<int, ProximityTrigger> proximityTrigger2 in proximityTriggers)
+			{
+				proximityTrigger2.Value.Tick(this);
+			}
 		}
 
 		public int AddCellTrigger(CPos[] cells, Action<Actor> onEntry, Action<Actor> onExit)
@@ -580,6 +598,11 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void RemovePosition(Actor a, IOccupySpace ios)
 		{
+			if (!a.IsInWorld)
+			{
+				addActorPosition.Remove(a);
+			}
+
 			removeActorPosition.Add(a);
 		}
 
@@ -655,6 +678,704 @@ namespace OpenRA.Mods.Common.Traits
 						}
 					}
 				}
+			}
+		}
+
+		public struct CellActorCursor
+		{
+			private InfluenceNode node;
+			private Actor current;
+			public Actor Current => current;
+
+			public static CellActorCursor Create(ActorMap map, CPos cell)
+			{
+				MPos uv = cell.ToMPos(map.map);
+				CellLayer<InfluenceNode> cellLayer = map.influence[cell.Layer];
+				return new CellActorCursor
+				{
+					node = (cellLayer.Contains(uv) ? cellLayer[uv] : null)
+				};
+			}
+
+			public bool MoveNext()
+			{
+				while (node != null)
+				{
+					current = node.Actor;
+					node = node.Next;
+					if (!current.Disposed)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		internal struct GroundBlocker
+		{
+			public Actor Actor;
+			public ICrushable[] Crushables;
+			public int TraitVersion;
+			public bool CanMove;
+			public bool Moving;
+			public bool AllowsSharing;
+			public bool round13KnownEmpty;
+			public bool round18HasSolid;
+			public LongBitSet<PlayerBitMask> round18Allies;
+			public Locomotor.CellCache round18Solid;
+		}
+
+		private sealed class PositionIndex
+		{
+			public Dictionary<Actor, int> OtherWorldBins;
+			public readonly bool[] BinMarked;
+			public readonly List<int> AffectedBins = new List<int>();
+			public PositionIndex(int count)
+			{
+				BinMarked = new bool[count];
+			}
+		}
+
+		internal struct Round15MobileCrowd
+		{
+			public long ActorVersion;
+			public Player MovableOwner;
+			public CellFlag Flags;
+			public bool AllMovable;
+			public bool HasFreeSubCell;
+			public bool Valid;
+		}
+
+		private struct Round17Footprint
+		{
+			private readonly (CPos, SubCell) first;
+			private readonly (CPos, SubCell) second;
+			private readonly (CPos, SubCell)[] other;
+			public readonly int Count;
+			public Round17Footprint(IOccupySpace space)
+			{
+				if (space != null && space.GetType() == typeof(Mobile))
+				{
+					Mobile mobile = (Mobile)space;
+					CPos fromCell = mobile.FromCell;
+					CPos toCell = mobile.ToCell;
+					SubCell fromSubCell = mobile.FromSubCell;
+					SubCell toSubCell = mobile.ToSubCell;
+					Count = ((!(fromCell != toCell) || mobile.Info.LocomotorInfo.SharesCell) ? 1 : 2);
+					first = ((fromCell != toCell && Count == 1) ? (toCell, toSubCell) : (fromCell, fromSubCell));
+					second = (toCell, toSubCell);
+					other = null;
+				}
+				else
+				{
+					other = space.OccupiedCells();
+					Count = other.Length;
+					first = default;
+					second = default;
+				}
+			}
+
+			public (CPos, SubCell) At(int index)
+			{
+				if (other == null)
+				{
+					if (index != 0)
+					{
+						return second;
+					}
+
+					return first;
+				}
+
+				return other[index];
+			}
+		}
+
+		internal struct Round18Occupants
+		{
+			private readonly SubCell subCell;
+			private InfluenceNode next;
+			public Actor Current { get; private set; }
+
+			public Round18Occupants(ActorMap actorMap, CPos cell, SubCell subCell)
+			{
+				this.subCell = subCell;
+				MPos uv = cell.ToMPos(actorMap.map);
+				CellLayer<InfluenceNode> cellLayer = actorMap.influence[cell.Layer];
+				next = (cellLayer.Contains(uv) ? cellLayer[uv] : null);
+				Current = null;
+			}
+
+			public bool MoveNext()
+			{
+				while (next != null)
+				{
+					InfluenceNode influenceNode = next;
+					next = influenceNode.Next;
+					if (!influenceNode.Actor.Disposed && (subCell == SubCell.FullCell || subCell == SubCell.Any || influenceNode.SubCell == SubCell.FullCell || influenceNode.SubCell == subCell))
+					{
+						Current = influenceNode.Actor;
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		private GroundBlocker[] round8GroundBlockers;
+
+		private PositionIndex round11Positions;
+
+		private const int Round11Unplaced = 0;
+
+		private const int Round11MultipleBins = -1;
+
+		private Round15MobileCrowd[] round15Crowds;
+
+		private List<Actor> round18CrushScratch;
+
+		public Rectangle CircleQueryBins(WPos origin, WDist radius)
+		{
+			return BinRectangleCoveringWorldArea(Math.Min(origin.X - radius.Length, origin.X + radius.Length), Math.Min(origin.Y - radius.Length, origin.Y + radius.Length), Math.Max(origin.X - radius.Length, origin.X + radius.Length), Math.Max(origin.Y - radius.Length, origin.Y + radius.Length));
+		}
+
+		public List<Actor> CircleQueryBin(int row, int col)
+		{
+			return bins[row * cols + col].Actors;
+		}
+
+		public IEnumerable<Actor> ActorsInCircle(WPos origin, WDist radius)
+		{
+			return new CircleQuery(this, origin, radius);
+		}
+
+		private int Round8GroundIndex(CPos cell)
+		{
+			int2 mapSize = map.MapSize;
+			if (cell.Layer != 0 || (uint)cell.X >= (uint)mapSize.X || (uint)cell.Y >= (uint)mapSize.Y)
+			{
+				return -1;
+			}
+
+			return cell.Y * mapSize.X + cell.X;
+		}
+
+		private static void Round8NotifyCellUpdated(Action<CPos> listeners, CPos cell, ActorMap self)
+		{
+			GroundBlocker[] array = self.round8GroundBlockers;
+			Round15MobileCrowd[] array2 = self.round15Crowds;
+			if (array != null || array2 != null)
+			{
+				int num = self.Round8GroundIndex(cell);
+				if (num >= 0)
+				{
+					if (array != null && (array[num].round13KnownEmpty || array[num].Actor != null))
+					{
+						array[num] = default;
+					}
+
+					if (array2 != null)
+					{
+						array2[num].Valid = false;
+					}
+				}
+			}
+
+			listeners?.Invoke(cell);
+		}
+
+		internal bool Round8TryReadGroundBlocker(CPos cell, out GroundBlocker blocker)
+		{
+			blocker = default;
+			int num = Round8GroundIndex(cell);
+			if (num < 0 || GetType() != typeof(ActorMap) || map.Grid.Type != MapGridType.Rectangular)
+			{
+				return false;
+			}
+
+			GroundBlocker[] array = round8GroundBlockers;
+			if (array != null)
+			{
+				ref GroundBlocker reference = ref array[num];
+				if (reference.round13KnownEmpty)
+				{
+					return true;
+				}
+
+				if (reference.Actor != null && !reference.Actor.Disposed && reference.Actor.TraitQueryVersion == reference.TraitVersion)
+				{
+					blocker = reference;
+					return true;
+				}
+			}
+
+			CellLayer<InfluenceNode> cellLayer = influence[0];
+			MPos uv = cell.ToMPos(map);
+			if (!cellLayer.Contains(uv))
+			{
+				return false;
+			}
+
+			InfluenceNode influenceNode = cellLayer[uv];
+			if (influenceNode == null)
+			{
+				if (array != null)
+				{
+					array[num].round13KnownEmpty = true;
+				}
+
+				return true;
+			}
+
+			Actor actor = influenceNode.Actor;
+			if (influenceNode.Next != null || actor.Disposed || actor.OccupiesSpace?.GetType() != typeof(Mobile) || map.Grid.SubCellOffsets.Length <= 2)
+			{
+				return false;
+			}
+
+			BlockingTraits blockingTraits = BlockingTraits.For(actor);
+			if (!blockingTraits.UsesNativeCrushables() || blockingTraits.HasTemporaryBlocker)
+			{
+				return false;
+			}
+
+			Mobile mobile = (Mobile)actor.OccupiesSpace;
+			bool flag = !mobile.IsTraitDisabled && !mobile.IsTraitPaused && !mobile.IsImmovable;
+			blocker = new GroundBlocker
+			{
+				Actor = actor,
+				Crushables = blockingTraits.Crushable,
+				TraitVersion = actor.TraitQueryVersion,
+				CanMove = flag,
+				Moving = (flag && mobile.CurrentMovementTypes.HasMovementType(MovementType.Horizontal)),
+				AllowsSharing = (influenceNode.SubCell != SubCell.FullCell)
+			};
+			if (array == null)
+			{
+				array = (round8GroundBlockers = new GroundBlocker[map.MapSize.X * map.MapSize.Y]);
+			}
+
+			array[num] = blocker;
+			return true;
+		}
+
+		internal Rectangle Round11QueryBins(int left, int top, int right, int bottom)
+		{
+			return BinRectangleCoveringWorldArea(left, top, right, bottom);
+		}
+
+		internal List<Actor> Round11BlockersInBin(int row, int col)
+		{
+			return bins[row * cols + col].round11ProjectileBlockers;
+		}
+
+		private int Round11ActorBin(Actor actor, PositionIndex index)
+		{
+			if (actor.World.ActorMap == this)
+			{
+				return actor.Round11ActorMapBin;
+			}
+
+			if (index.OtherWorldBins == null || !index.OtherWorldBins.TryGetValue(actor, out var value))
+			{
+				return 0;
+			}
+
+			return value;
+		}
+
+		private void Round11StoreActorBin(Actor actor, PositionIndex index, int value)
+		{
+			if (actor.World.ActorMap == this)
+			{
+				actor.Round11ActorMapBin = value;
+			}
+			else if (value == 0)
+			{
+				index.OtherWorldBins?.Remove(actor);
+			}
+			else
+			{
+				(index.OtherWorldBins ?? (index.OtherWorldBins = new Dictionary<Actor, int>()))[actor] = value;
+			}
+		}
+
+		private void Round11RemovePositions(PositionIndex index)
+		{
+			bool flag = false;
+			foreach (Actor item in removeActorPosition)
+			{
+				int num = Round11ActorBin(item, index);
+				if (num != 0)
+				{
+					if (num == -1)
+					{
+						flag = true;
+					}
+					else if (!index.BinMarked[num - 1])
+					{
+						index.BinMarked[num - 1] = true;
+						index.AffectedBins.Add(num - 1);
+					}
+
+					Round11StoreActorBin(item, index, 0);
+				}
+			}
+
+			if (flag)
+			{
+				Bin[] array = bins;
+				foreach (Bin bin in array)
+				{
+					Round11RemoveFromBin(bin);
+				}
+			}
+			else
+			{
+				foreach (int affectedBin in index.AffectedBins)
+				{
+					Round11RemoveFromBin(bins[affectedBin]);
+				}
+			}
+
+			foreach (int affectedBin2 in index.AffectedBins)
+			{
+				index.BinMarked[affectedBin2] = false;
+			}
+
+			index.AffectedBins.Clear();
+			removeActorPosition.Clear();
+		}
+
+		private void Round11RemoveFromBin(Bin bin)
+		{
+			if (bin.Actors.RemoveAll(actorShouldBeRemoved) == 0)
+			{
+				return;
+			}
+
+			bin.round11ProjectileBlockers?.RemoveAll(actorShouldBeRemoved);
+			foreach (ProximityTrigger proximityTrigger in bin.ProximityTriggers)
+			{
+				proximityTrigger.Dirty = true;
+			}
+		}
+
+		internal bool Round14GroundVacant(CPos cell)
+		{
+			int num = Round8GroundIndex(cell);
+			if (num < 0 || GetType() != typeof(ActorMap) || map.Grid.Type != MapGridType.Rectangular)
+			{
+				return false;
+			}
+
+			GroundBlocker[] array = round8GroundBlockers;
+			if (array != null)
+			{
+				ref GroundBlocker reference = ref array[num];
+				if (reference.round13KnownEmpty)
+				{
+					return true;
+				}
+
+				if (reference.Actor != null)
+				{
+					return false;
+				}
+			}
+
+			CellLayer<InfluenceNode> cellLayer = influence[0];
+			MPos uv = cell.ToMPos(map);
+			if (!cellLayer.Contains(uv) || cellLayer[uv] != null)
+			{
+				return false;
+			}
+
+			if (array != null)
+			{
+				array[num].round13KnownEmpty = true;
+			}
+
+			return true;
+		}
+
+		internal SubCell Round14AvailableSubCell(Locomotor locomotor, Actor mover, CPos cell, BlockedByActor check, SubCell preferred, Actor ignore, bool sharesCell)
+		{
+			MPos uv = cell.ToMPos(map);
+			CellLayer<InfluenceNode> cellLayer = influence[cell.Layer];
+			if (!cellLayer.Contains(uv))
+			{
+				if (!sharesCell)
+				{
+					return SubCell.FullCell;
+				}
+
+				if (preferred != SubCell.Any)
+				{
+					return preferred;
+				}
+
+				return SubCell.First;
+			}
+
+			if (!sharesCell)
+			{
+				if (!Round14HasBlocker(cellLayer[uv], locomotor, mover, cell, SubCell.FullCell, check, ignore))
+				{
+					return SubCell.FullCell;
+				}
+
+				return SubCell.Invalid;
+			}
+
+			if (preferred != SubCell.Any && !Round14HasBlocker(cellLayer[uv], locomotor, mover, cell, preferred, check, ignore))
+			{
+				return preferred;
+			}
+
+			if (cellLayer[uv] == null)
+			{
+				return map.Grid.DefaultSubCell;
+			}
+
+			for (byte b = 1; b < map.Grid.SubCellOffsets.Length; b++)
+			{
+				if ((uint)b != (uint)preferred && !Round14HasBlocker(cellLayer[uv], locomotor, mover, cell, (SubCell)b, check, ignore))
+				{
+					return (SubCell)b;
+				}
+			}
+
+			return SubCell.Invalid;
+		}
+
+		private static bool Round14HasBlocker(InfluenceNode head, Locomotor locomotor, Actor mover, CPos cell, SubCell sub, BlockedByActor check, Actor ignore)
+		{
+			bool flag = sub == SubCell.Any || sub == SubCell.FullCell;
+			for (InfluenceNode influenceNode = head; influenceNode != null; influenceNode = influenceNode.Next)
+			{
+				if ((flag || influenceNode.SubCell == sub || influenceNode.SubCell == SubCell.FullCell) && !influenceNode.Actor.Disposed && locomotor.Round14BlocksSubCell(mover, influenceNode.Actor, ignore, cell, check))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		internal void Round15NotifyAt(Actor mover, CPos cell)
+		{
+			MPos uv = cell.ToMPos(map);
+			CellLayer<InfluenceNode> cellLayer = influence[cell.Layer];
+			if (!cellLayer.Contains(uv))
+			{
+				return;
+			}
+
+			for (InfluenceNode influenceNode = cellLayer[uv]; influenceNode != null; influenceNode = influenceNode.Next)
+			{
+				if (!influenceNode.Actor.Disposed)
+				{
+					BlockingTraits.Round15Notify(influenceNode.Actor, mover);
+				}
+			}
+		}
+
+		internal bool Round15TryReadCrowd(CPos cell, long actorVersion, out Round15MobileCrowd crowd)
+		{
+			crowd = default;
+			int num = Round8GroundIndex(cell);
+			if (num < 0 || map.Grid.Type != MapGridType.Rectangular || GetType() != typeof(ActorMap))
+			{
+				return false;
+			}
+
+			Round15MobileCrowd[] array = round15Crowds;
+			if (array != null && array[num].Valid && array[num].ActorVersion == actorVersion)
+			{
+				crowd = array[num];
+				return true;
+			}
+
+			MPos uv = cell.ToMPos(map);
+			CellLayer<InfluenceNode> cellLayer = influence[0];
+			InfluenceNode influenceNode = (cellLayer.Contains(uv) ? cellLayer[uv] : null);
+			int num2 = map.Grid.SubCellOffsets.Length;
+			if (influenceNode?.Next == null || influenceNode.Actor.OccupiesSpace?.GetType() != typeof(Mobile) || num2 <= 2 || num2 > 63)
+			{
+				return false;
+			}
+
+			ulong num3 = (ulong)((1L << num2) - 2);
+			ulong num4 = 0uL;
+			CellFlag cellFlag = CellFlag.HasFreeSpace;
+			bool flag = true;
+			bool flag2 = false;
+			Player player = null;
+			for (InfluenceNode influenceNode2 = influenceNode; influenceNode2 != null; influenceNode2 = influenceNode2.Next)
+			{
+				Actor actor = influenceNode2.Actor;
+				if (actor.Disposed || actor.OccupiesSpace?.GetType() != typeof(Mobile))
+				{
+					return false;
+				}
+
+				Mobile mobile = (Mobile)actor.OccupiesSpace;
+				BlockingTraits blockingTraits = BlockingTraits.For(actor);
+				if (!blockingTraits.UsesNativeCrushables() || blockingTraits.HasTemporaryBlocker)
+				{
+					return false;
+				}
+
+				if (influenceNode2.SubCell == SubCell.FullCell)
+				{
+					num4 = num3;
+				}
+				else if ((int)influenceNode2.SubCell > 0 && (int)influenceNode2.SubCell < num2)
+				{
+					num4 |= (ulong)(1L << (int)influenceNode2.SubCell);
+				}
+
+				bool flag3 = !mobile.IsTraitDisabled && !mobile.IsTraitPaused && !mobile.IsImmovable;
+				cellFlag = (CellFlag)((uint)cellFlag | (uint)((flag3 && mobile.CurrentMovementTypes.HasMovementType(MovementType.Horizontal)) ? 1 : 2));
+				if (blockingTraits.Crushable.Length != 0)
+				{
+					cellFlag |= CellFlag.HasCrushableActor;
+				}
+
+				if (flag3)
+				{
+					cellFlag |= CellFlag.HasMovableActor;
+					flag2 |= player != null && player != actor.Owner;
+					player = actor.Owner;
+				}
+				else
+				{
+					flag = false;
+				}
+			}
+
+			bool flag4 = (num4 & num3) != num3;
+			if (flag && (flag2 || player == null) && !flag4)
+			{
+				return false;
+			}
+
+			crowd = new Round15MobileCrowd
+			{
+				ActorVersion = actorVersion,
+				MovableOwner = (flag2 ? null : player),
+				Flags = cellFlag,
+				AllMovable = flag,
+				HasFreeSubCell = flag4,
+				Valid = true
+			};
+			if (array == null)
+			{
+				array = (round15Crowds = new Round15MobileCrowd[map.MapSize.X * map.MapSize.Y]);
+			}
+
+			array[num] = crowd;
+			return true;
+		}
+
+		private void Round17InfluenceChanged(CPos cell)
+		{
+			if (cellTriggerInfluence.TryGetValue(cell, out var value))
+			{
+				foreach (CellTrigger item in value)
+				{
+					item.Dirty = true;
+				}
+			}
+
+			Round8NotifyCellUpdated(CellUpdated, cell, this);
+		}
+
+		internal bool Round18TrySharedPassability(CPos cell, World world, bool sharesCell, bool canCrush, out Locomotor.CellCache result)
+		{
+			result = default;
+			GroundBlocker[] array = round8GroundBlockers;
+			if (array == null)
+			{
+				return false;
+			}
+
+			int num = Round8GroundIndex(cell);
+			if (num < 0)
+			{
+				return false;
+			}
+
+			ref GroundBlocker reference = ref array[num];
+			if (reference.round13KnownEmpty)
+			{
+				result = new Locomotor.CellCache(default, CellFlag.HasFreeSpace);
+				return true;
+			}
+
+			Actor actor = reference.Actor;
+			if (actor == null || actor.Disposed || actor.TraitQueryVersion != reference.TraitVersion)
+			{
+				return false;
+			}
+
+			if (sharesCell && reference.AllowsSharing)
+			{
+				result = new Locomotor.CellCache(default, CellFlag.HasFreeSpace);
+				return true;
+			}
+
+			bool flag = reference.Crushables.Length != 0;
+			if (canCrush & flag)
+			{
+				return false;
+			}
+
+			LongBitSet<PlayerBitMask> longBitSet = (reference.CanMove ? actor.Owner.AlliedPlayersMask : world.NoPlayersMask);
+			if (!reference.round18HasSolid || !reference.round18Allies.Equals(longBitSet))
+			{
+				CellFlag cellFlag = (reference.Moving ? CellFlag.HasMovingActor : CellFlag.HasStationaryActor);
+				if (reference.CanMove)
+				{
+					cellFlag |= CellFlag.HasMovableActor;
+				}
+
+				if (flag)
+				{
+					cellFlag |= CellFlag.HasCrushableActor;
+				}
+
+				reference.round18Solid = new Locomotor.CellCache(world.AllPlayersMask.Except(longBitSet), cellFlag, world.NoPlayersMask);
+				reference.round18Allies = longBitSet;
+				reference.round18HasSolid = true;
+			}
+
+			result = reference.round18Solid;
+			return true;
+		}
+
+		internal List<Actor> Round18RentCrushOccupants()
+		{
+			List<Actor> list = round18CrushScratch;
+			round18CrushScratch = null;
+			if (list == null)
+			{
+				list = new List<Actor>();
+			}
+
+			return list;
+		}
+
+		internal void Round18ReturnCrushOccupants(List<Actor> scratch)
+		{
+			scratch.Clear();
+			if (round18CrushScratch == null)
+			{
+				round18CrushScratch = scratch;
 			}
 		}
 	}

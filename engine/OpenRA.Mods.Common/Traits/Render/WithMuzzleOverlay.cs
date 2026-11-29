@@ -27,7 +27,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 		public override object Create(ActorInitializer init) { return new WithMuzzleOverlay(init.Self, this); }
 	}
 
-	class WithMuzzleOverlay : ConditionalTrait<WithMuzzleOverlayInfo>, INotifyAttack, IRender, ITick
+	class WithMuzzleOverlay : ConditionalTrait<WithMuzzleOverlayInfo>, INotifyAttack, IRender, ITick, IAppendRenderables, IAccumulateScreenBounds
 	{
 		readonly Dictionary<Barrel, bool> visible = new Dictionary<Barrel, bool>();
 		readonly Dictionary<Barrel, AnimationWithOffset> anims = new Dictionary<Barrel, AnimationWithOffset>();
@@ -109,6 +109,36 @@ namespace OpenRA.Mods.Common.Traits.Render
 		{
 			foreach (var a in anims.Values)
 				a.Animation.Tick();
+		}
+
+		public bool TryAppendRenderables(Actor self, WorldRenderer renderer, List<IRenderable> destination)
+		{
+			if (GetType() != typeof(WithMuzzleOverlay))
+			{
+				return false;
+			}
+
+			Armament[] array = armaments;
+			foreach (Armament armament in array)
+			{
+				PaletteReference palette = renderer.Palette(armament.Info.MuzzlePalette);
+				Barrel[] barrels = armament.Barrels;
+				foreach (Barrel key in barrels)
+				{
+					AnimationWithOffset animationWithOffset = anims[key];
+					if (animationWithOffset.DisableFunc == null || !animationWithOffset.DisableFunc())
+					{
+						animationWithOffset.AppendRenderables(self, palette, destination);
+					}
+				}
+			}
+
+			return true;
+		}
+
+		public bool TryAccumulateScreenBounds(Actor self, WorldRenderer renderer, ref Rectangle bounds)
+		{
+			return GetType() == typeof(WithMuzzleOverlay);
 		}
 	}
 }

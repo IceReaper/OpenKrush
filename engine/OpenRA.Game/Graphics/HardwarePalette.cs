@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using OpenRA.Traits;
+using System.Runtime.InteropServices;
 
 namespace OpenRA.Graphics
 {
@@ -122,10 +123,30 @@ namespace OpenRA.Graphics
 				CopyPaletteToBuffer(indices[kvp.Key], kvp.Value);
 		}
 
-		void CopyBufferToTexture()
+		private void CopyBufferToTexture()
 		{
-			Texture.SetData(buffer, Palette.Size, Height);
-			ColorShifts.SetFloatData(colorShiftBuffer, 1, Height);
+			if (round10UploadedColors == null || !buffer.AsSpan().SequenceEqual(round10UploadedColors))
+			{
+				Texture.SetData(buffer, 256, Height);
+				if (round10UploadedColors == null || round10UploadedColors.Length != buffer.Length)
+				{
+					round10UploadedColors = new byte[buffer.Length];
+				}
+
+				buffer.AsSpan().CopyTo(round10UploadedColors);
+			}
+
+			Span<byte> span = MemoryMarshal.AsBytes(colorShiftBuffer.AsSpan());
+			if (round10UploadedShifts == null || !span.SequenceEqual(round10UploadedShifts))
+			{
+				ColorShifts.SetFloatData(colorShiftBuffer, 1, Height);
+				if (round10UploadedShifts == null || round10UploadedShifts.Length != span.Length)
+				{
+					round10UploadedShifts = new byte[span.Length];
+				}
+
+				span.CopyTo(round10UploadedShifts);
+			}
 		}
 
 		public void ApplyModifiers(IEnumerable<IPaletteModifier> paletteMods)
@@ -151,5 +172,9 @@ namespace OpenRA.Graphics
 			Texture.Dispose();
 			ColorShifts.Dispose();
 		}
+
+		private byte[] round10UploadedColors;
+
+		private byte[] round10UploadedShifts;
 	}
 }

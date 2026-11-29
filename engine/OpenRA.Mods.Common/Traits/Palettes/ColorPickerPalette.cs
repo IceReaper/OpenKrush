@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.WarcraftColors;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -57,22 +58,26 @@ namespace OpenRA.Mods.Common.Traits
 		void ILoadsPalettes.LoadPalettes(WorldRenderer wr)
 		{
 			color = colorManager.Color;
-			var (_, h, s, _) = color.ToAhsv();
-			var remap = new PlayerColorRemap(info.RemapIndex, h, s);
-			wr.AddPalette(info.Name, new ImmutablePalette(wr.Palette(info.BasePalette).Palette, remap), info.AllowModifiers);
+			(int A, float H, float S, float V) tuple = color.ToAhsv();
+			float item = tuple.H;
+			float item2 = tuple.S;
+			PlayerColorRemap r = WarcraftPalette.CreateRemap(info.RemapIndex, item, item2, color);
+			wr.AddPalette(info.Name, new ImmutablePalette(wr.Palette(info.BasePalette).Palette, r), info.AllowModifiers);
 		}
 
 		IEnumerable<string> IProvidesAssetBrowserColorPickerPalettes.ColorPickerPaletteNames { get { yield return info.Name; } }
 
 		void ITickRender.TickRender(WorldRenderer wr, Actor self)
 		{
-			if (color == colorManager.Color)
-				return;
-
-			color = colorManager.Color;
-			var (_, h, s, _) = color.ToAhsv();
-			var remap = new PlayerColorRemap(info.RemapIndex, h, s);
-			wr.ReplacePalette(info.Name, new ImmutablePalette(wr.Palette(info.BasePalette).Palette, remap));
+			if (!(color == colorManager.Color))
+			{
+				color = colorManager.Color;
+				(int A, float H, float S, float V) tuple = color.ToAhsv();
+				float item = tuple.H;
+				float item2 = tuple.S;
+				PlayerColorRemap r = WarcraftPalette.CreateRemap(info.RemapIndex, item, item2, color);
+				wr.ReplacePalette(info.Name, new ImmutablePalette(wr.Palette(info.BasePalette).Palette, r));
+			}
 		}
 	}
 }

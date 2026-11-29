@@ -18,21 +18,22 @@ namespace OpenRA.Traits
 	{
 		public static Activity RunActivity(Actor self, Activity act)
 		{
-			// PERF: This is a hot path and must run with minimal added overhead.
-			// If there are no activities we can bail straight away and save ourselves the overhead of setting up the perf logging.
 			if (act == null)
-				return act;
+			{
+				return null;
+			}
 
-			var perfLogger = new PerfTickLogger();
-			perfLogger.Start();
+			PerfTickLogger perfTickLogger = (Game.Settings.Debug.EnableSimulationPerfLogging ? new PerfTickLogger() : null);
+			perfTickLogger?.Start();
 			while (act != null)
 			{
-				var prev = act;
-				act = act.TickOuter(self);
-				perfLogger.LogTickAndRestartTimer("Activity", prev);
-
-				if (act == prev)
+				Activity activity = act;
+				act = activity.TickOuter(self);
+				perfTickLogger?.LogTickAndRestartTimer("Activity", activity);
+				if (act == activity)
+				{
 					break;
+				}
 			}
 
 			return act;

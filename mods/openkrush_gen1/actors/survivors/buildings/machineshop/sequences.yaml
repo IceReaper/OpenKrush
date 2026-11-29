@@ -13,15 +13,15 @@ survivors_building_machineshop:
 		Offset: -3,-38
 		ZOffset: -500
 	make0: sprites.lvl|MachineShop.mobd
-		Start: 15
+		Start: 6
 		Offset: -3,-38
 		ZOffset: -500
 	make1: sprites.lvl|MachineShop.mobd
-		Start: 16
+		Start: 7
 		Offset: -3,-38
 		ZOffset: -500
 	make2: sprites.lvl|MachineShop.mobd
-		Start: 17
+		Start: 8
 		Offset: -3,-38
 		ZOffset: -500
 	critical-idle: actors/survivors/buildings/machineshop/frames.png

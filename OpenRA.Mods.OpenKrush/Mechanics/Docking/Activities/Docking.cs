@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities;
 
 using Common.Activities;
@@ -39,126 +40,120 @@ public class Docking : Activity, IDockingActivity
 
 	public override bool Tick(Actor self)
 	{
-		if ((this.DockActor.IsDead || !this.DockActor.IsInWorld || this.Dock.IsTraitDisabled) && !this.IsCanceling)
-			this.Cancel(self, true);
+		VehicleServiceHooks.CheckAlliedRepairAccess(self, this);
+		if ((DockActor.IsDead || !DockActor.IsInWorld || Dock.IsTraitDisabled) && !IsCanceling)
+		{
+			Cancel(self, keepQueue: true);
+		}
 
-		switch (this.DockingState)
+		switch (DockingState)
 		{
 			case DockingState.Approaching:
-				if (this.State == ActivityState.Canceling)
-					return true;
-
-				if (this.ChildActivity != null)
-					break;
-
-				var distance = WDist.FromCells(this.Dock.Info.QueueDistance);
-
-				if ((this.dockableActor.CenterPosition - this.DockActor.CenterPosition).Length > distance.Length)
-					this.QueueChild(new Move(this.dockableActor, self.World.Map.CellContaining(this.DockActor.CenterPosition), distance));
-				else
+				if (State == ActivityState.Canceling)
 				{
-					this.DockingState = DockingState.Waiting;
-					this.Dock.Add(this.dockableActor);
-				}
-
-				break;
-
-			case DockingState.Waiting:
-				if (this.State == ActivityState.Canceling)
-				{
-					this.Dock.Remove(this.dockableActor);
-
 					return true;
 				}
 
-				break;
-
-			case DockingState.PrepareDocking:
-				if (this.State == ActivityState.Canceling)
+				if (ChildActivity == null)
 				{
-					this.Dock.Remove(this.dockableActor);
-
-					return true;
-				}
-
-				if (this.ChildActivity != null)
-					break;
-
-				var target = this.DockActor.World.Map.CellContaining(this.DockActor.CenterPosition + this.Dock.Info.Position + this.Dock.Info.DragOffset);
-
-				if (this.dockableActor.Location != target)
-					this.QueueChild(new Move(this.dockableActor, target));
-				else
-				{
-					this.DockingState = DockingState.Docking;
-
-					this.QueueChild(new Turn(this.dockableActor, this.Dock.Info.Angle));
-					this.initialPosition = this.dockableActor.CenterPosition;
-
-					this.QueueChild(
-						new Drag(
-							this.dockableActor,
-							this.dockableActor.CenterPosition,
-							this.DockActor.CenterPosition + this.Dock.Info.Position,
-							this.Dock.Info.DragLength
-						)
-					);
-				}
-
-				break;
-
-			case DockingState.Docking:
-				if (this.State == ActivityState.Canceling)
-				{
-					this.StartUndocking();
-
-					return false;
-				}
-
-				if (this.ChildActivity == null)
-				{
-					this.DockingState = DockingState.Docked;
-					this.Dock.OnDock(this.DockActor);
-				}
-
-				break;
-
-			case DockingState.Docked:
-				if (this.State == ActivityState.Canceling)
-				{
-					this.StartUndocking();
-
-					return false;
-				}
-
-				break;
-
-			case DockingState.Undocking:
-				if (this.ChildActivity == null)
-				{
-					this.DockingState = DockingState.None;
-					this.Dock.OnUndock();
-					this.Dock.Remove(this.dockableActor);
-
-					if (!this.DockActor.IsDead && this.DockActor.IsInWorld)
+					WDist nearEnough = WDist.FromCells(Dock.Info.QueueDistance);
+					if ((dockableActor.CenterPosition - DockActor.CenterPosition).Length > nearEnough.Length)
 					{
-						var rallyPoint = this.DockActor.TraitOrDefault<RallyPoint>();
-
-						if (rallyPoint != null && rallyPoint.Path.Any())
-						{
-							foreach (var cell in rallyPoint.Path)
-								this.dockableActor.QueueActivity(new Move(this.dockableActor, cell));
-						}
+						QueueChild(new Move(dockableActor, self.World.Map.CellContaining(DockActor.CenterPosition), nearEnough));
+						break;
 					}
+
+					DockingState = DockingState.Waiting;
+					Dock.Add(dockableActor);
 				}
 
 				break;
+			case DockingState.Waiting:
+				if (State == ActivityState.Canceling)
+				{
+					Dock.Remove(dockableActor);
+					return true;
+				}
+
+				break;
+			case DockingState.PrepareDocking:
+				if (State == ActivityState.Canceling)
+				{
+					Dock.Remove(dockableActor);
+					return true;
+				}
+
+				if (ChildActivity == null)
+				{
+					CPos cPos = DockActor.World.Map.CellContaining(DockActor.CenterPosition + Dock.Info.Position + Dock.Info.DragOffset);
+					if (dockableActor.Location != cPos)
+					{
+						QueueChild(new Move(dockableActor, cPos));
+						break;
+					}
+
+					DockingState = DockingState.Docking;
+					QueueChild(new Turn(dockableActor, Dock.Info.Angle));
+					initialPosition = dockableActor.CenterPosition;
+					QueueChild(new Drag(dockableActor, dockableActor.CenterPosition, DockActor.CenterPosition + Dock.Info.Position, Dock.Info.DragLength));
+				}
+
+				break;
+			case DockingState.Docking:
+				if (State == ActivityState.Canceling)
+				{
+					StartUndocking();
+					return false;
+				}
+
+				if (ChildActivity == null)
+				{
+					DockingState = DockingState.Docked;
+					Dock.OnDock(DockActor);
+				}
+
+				break;
+			case DockingState.Docked:
+				if (State == ActivityState.Canceling)
+				{
+					StartUndocking();
+					return false;
+				}
+
+				break;
+			case DockingState.Undocking:
+			{
+				if (ChildActivity != null)
+				{
+					break;
+				}
+
+				DockingState = DockingState.None;
+				Dock.OnUndock();
+				Dock.Remove(dockableActor);
+				if (DockActor.IsDead || !DockActor.IsInWorld || !VehicleServiceHooks.AllowRepairRally(self, this))
+				{
+					break;
+				}
+
+				RallyPoint rallyPoint = DockActor.TraitOrDefault<RallyPoint>();
+				if (rallyPoint == null || !rallyPoint.Path.Any())
+				{
+					break;
+				}
+
+				foreach (CPos item in rallyPoint.Path)
+				{
+					dockableActor.QueueActivity(new Move(dockableActor, item));
+				}
+
+				break;
+			}
 
 			case DockingState.None:
 				return true;
-
 			default:
-				throw new ArgumentOutOfRangeException(Enum.GetName(this.DockingState));
+				throw new ArgumentOutOfRangeException(Enum.GetName(DockingState));
 		}
 
 		return false;
@@ -174,5 +169,37 @@ public class Docking : Activity, IDockingActivity
 		this.DockingState = DockingState.Undocking;
 
 		this.QueueChild(new Drag(this.dockableActor, this.DockActor.CenterPosition + this.Dock.Info.Position, this.initialPosition, this.Dock.Info.DragLength));
+	}
+
+	internal bool Round16IsWaitingAtEntrance()
+	{
+		if (!IsCanceling && DockingState == DockingState.Waiting)
+		{
+			return ChildActivity == null;
+		}
+
+		return false;
+	}
+
+	internal bool Round16GiveUpEntrance(Actor self)
+	{
+		if (IsCanceling || DockingState != DockingState.PrepareDocking)
+		{
+			return false;
+		}
+
+		Activity activity = ChildActivity;
+		if (activity != null)
+		{
+			if (!(activity is Move) || !activity.IsInterruptible)
+			{
+				return false;
+			}
+
+			activity.Cancel(self);
+		}
+
+		DockingState = DockingState.Waiting;
+		return true;
 	}
 }

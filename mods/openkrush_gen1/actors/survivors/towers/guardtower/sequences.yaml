@@ -7,13 +7,13 @@ survivors_tower_guardtower:
 		Start: 16
 		Offset: 1,-17
 	make0: sprites.lvl|SGuardTower.mobd
-		Start: 26
+		Start: 17
 		Offset: 1,-17
 	make1: sprites.lvl|SGuardTower.mobd
-		Start: 27
+		Start: 18
 		Offset: 1,-17
 	make2: sprites.lvl|SGuardTower.mobd
-		Start: 28
+		Start: 19
 		Offset: 1,-17
 	damaged-idle: actors/survivors/towers/guardtower/frames.png
 		Offset: 1,-17

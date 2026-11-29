@@ -68,7 +68,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new HitShape(init.Self, this); }
 	}
 
-	public class HitShape : ConditionalTrait<HitShapeInfo>, ITargetablePositions
+	public class HitShape : ConditionalTrait<HitShapeInfo>, ITargetablePositions, IRound18TargetPositionSource
 	{
 		readonly BodyOrientation orientation;
 		ITargetableCells targetableCells;
@@ -171,6 +171,32 @@ namespace OpenRA.Mods.Common.Traits
 			var origin = turret != null ? self.CenterPosition + turret.Position(self) : self.CenterPosition;
 			var orientation = turret != null ? turret.WorldOrientation : self.Orientation;
 			return Info.Type.RenderDebugOverlay(this, wr, origin, orientation);
+		}
+
+		internal bool Round15StaticPositions(HitShapeInfo info)
+		{
+			if (!info.UseTargetableCellsOffsets || targetableCells == null || targetableCells.GetType() == typeof(Building))
+			{
+				if (info.TargetableOffsets.Length != 0)
+				{
+					if (turret == null)
+					{
+						return orientation.GetType() == typeof(BodyOrientation);
+					}
+
+					return false;
+				}
+
+				return true;
+			}
+
+			return false;
+		}
+
+		public bool Round18TryGetPositions(Actor actor, out WPos[] positions)
+		{
+			positions = ((GetType() == typeof(HitShape)) ? (((ITargetablePositions)this).TargetablePositions(actor) as WPos[]) : null);
+			return positions != null;
 		}
 	}
 }

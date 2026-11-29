@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoToolbar;
 namespace OpenRA.Mods.OpenKrush.Widgets.Ingame.Buttons;
 
 using Common.Widgets;
@@ -25,10 +26,10 @@ public class ResearchButtonWidget : SidebarButtonWidget
 	private bool researchAvailable;
 	private bool autoResearchEnabled;
 
-	public ResearchButtonWidget(SidebarWidget sidebar)
-		: base(sidebar, "button")
+	public ResearchButtonWidget(SidebarWidget sidebar) : base(sidebar, "button")
 	{
-		this.TooltipTitle = "Research";
+		TooltipTitle = "Research";
+		ResearchVisual.Configure(this);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)
@@ -80,40 +81,21 @@ public class ResearchButtonWidget : SidebarButtonWidget
 
 	public override void Tick()
 	{
-		var res = this.Sidebar.IngameUi.World.ActorsWithTrait<Researches>()
-			.Where(e => e.Actor.Owner == this.Sidebar.IngameUi.World.LocalPlayer && !e.Trait.IsTraitDisabled)
-			.ToArray();
-
-		this.researchAvailable = res.Length > 0;
-		this.autoResearchEnabled = this.researchAvailable && this.autoResearchEnabled;
-		this.Active = !this.autoResearchEnabled && this.Sidebar.IngameUi.World.OrderGenerator is ResearchOrderGenerator;
-
-		if (!this.autoResearchEnabled || this.Sidebar.IngameUi.World.WorldTick % 50 != 0)
-			return;
-
-		var pair = res.FirstOrDefault(r => r.Trait.GetState() != ResarchState.Researching);
-
-		if (pair.Trait == null)
-			return;
-
-		var researchables = this.Sidebar.IngameUi.World.Actors.Where(
-				a =>
-				{
-					if (a.Owner != this.Sidebar.IngameUi.World.LocalPlayer)
-						return false;
-
-					var researchable = a.TraitOrDefault<Researchable>();
-
-					return researchable is { IsTraitDisabled: false } && researchable.Level < researchable.MaxLevel && researchable.ResearchedBy == null;
-				}
-			)
-			.ToArray();
-
-		if (researchables.Length == 0)
-			return;
-
-		var target = researchables[this.Sidebar.IngameUi.World.LocalRandom.Next(0, researchables.Length)];
-		this.Sidebar.IngameUi.World.IssueOrder(new(ResearchOrderTargeter.Id, pair.Actor, Target.FromActor(target), false));
+		TraitPair<Researches>[] array = (
+			from e in Sidebar.IngameUi.World.ActorsWithTrait<Researches>()
+			where e.Actor.Owner == Sidebar.IngameUi.World.LocalPlayer && !e.Trait.IsTraitDisabled
+			select e).ToArray();
+		researchAvailable = array.Length != 0;
+		autoResearchEnabled = researchAvailable && autoResearchEnabled;
+		Active = !autoResearchEnabled && Sidebar.IngameUi.World.OrderGenerator is ResearchOrderGenerator;
+		if (autoResearchEnabled && Sidebar.IngameUi.World.WorldTick % 50 == 0)
+		{
+			TraitPair<Researches> traitPair = array.FirstOrDefault((TraitPair<Researches> r) => r.Trait.GetState() != ResarchState.Researching);
+			if (traitPair.Trait != null)
+			{
+				ResearchAutomation.PlayerTick(Sidebar.IngameUi.World, traitPair.Actor);
+			}
+		}
 	}
 
 	protected override void DrawContents()
@@ -123,5 +105,10 @@ public class ResearchButtonWidget : SidebarButtonWidget
 
 		this.Sidebar.Buttons.PlayFetchIndex("research", () => 0);
 		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center + new int2(0, this.Active ? 1 : 0));
+	}
+
+	public override void Draw()
+	{
+		AutoToolbarVisual.DrawResearch(this, Sidebar);
 	}
 }

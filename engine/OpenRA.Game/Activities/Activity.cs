@@ -287,5 +287,21 @@ namespace OpenRA.Activities
 				foreach (var a in na.ActivitiesImplementing<T>())
 					yield return a;
 		}
+
+		protected bool Round17ChildChainDrained()
+		{
+			return childActivity == null;
+		}
+
+		protected void Round17ReuseAsQueuedChild()
+		{
+			childActivity = null;
+			nextActivity = null;
+			finishing = false;
+			firstRunCompleted = false;
+			lastRun = false;
+			State = ActivityState.Queued;
+			ChildHasPriority = true;
+		}
 	}
 }

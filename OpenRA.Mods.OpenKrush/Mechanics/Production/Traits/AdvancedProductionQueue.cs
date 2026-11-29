@@ -11,6 +11,11 @@
 
 #endregion
 
+using System.Runtime.CompilerServices;
+using OpenRA.Mods.Common.LatePerformance;
+using OpenRA.Mods.Common.Round3Performance;
+using OpenRA.Mods.OpenKrush.Mechanics.LatePerformance;
+using OpenRA.Mods.OpenKrush.Mechanics.Round9Performance;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Production.Traits;
 
 using Common.Traits;
@@ -31,60 +36,114 @@ public class AdvancedProductionQueue : ParallelProductionQueue
 {
 	private readonly Actor actor;
 
-	public AdvancedProductionQueue(ActorInitializer init, Actor playerActor, AdvancedProductionQueueInfo info)
-		: base(init, playerActor, info)
+	public AdvancedProductionQueue(ActorInitializer init, Actor playerActor, AdvancedProductionQueueInfo info) : base(init, playerActor, info)
 	{
-		this.actor = init.Self;
+		actor = init.Self;
+		QueueCancellationPerformance.Register(AdvancedQueuePolicy.IsBuildable);
 	}
 
 	public override IEnumerable<ActorInfo> BuildableItems()
 	{
-		if (this.productionTraits.Any() && this.productionTraits.All(p => p.IsTraitDisabled))
+		if (productionTraits.Any() && productionTraits.All((OpenRA.Mods.Common.Traits.Production p) => p.IsTraitDisabled))
+		{
 			return Enumerable.Empty<ActorInfo>();
+		}
 
-		if (!this.Enabled)
+		if (!Enabled)
+		{
 			return Enumerable.Empty<ActorInfo>();
+		}
 
-		if (this.developerMode.AllTech)
-			return this.Producible.Keys;
+		if (developerMode.AllTech)
+		{
+			return Producible.Keys;
+		}
 
-		return this.Producible.Keys.Where(
-			prod =>
+		return Producible.Keys.Where((ActorInfo prod) =>
+		{
+			BuildableInfo buildableInfo = prod.TraitInfoOrDefault<BuildableInfo>();
+			if (buildableInfo == null)
 			{
-				var buildable = prod.TraitInfoOrDefault<BuildableInfo>();
-
-				if (buildable == null)
-					return true;
-
-				if (buildable.BuildLimit > 0
-					&& buildable.BuildLimit
-					<= this.Actor.World.ActorsHavingTrait<Buildable>().Count(a => a.Info.Name == prod.Name && a.Owner == this.Actor.Owner))
-					return false;
-
-				return this.ProducerHasRequirements(prod, buildable);
+				return true;
 			}
-		);
+
+			return (buildableInfo.BuildLimit <= 0 || BuildLimitCounts.Count(Actor.World, Actor.Owner, prod.Name) < buildableInfo.BuildLimit) && ProducerHasRequirements(prod, buildableInfo);
+		});
 	}
 
 	protected virtual bool ProducerHasRequirements(ActorInfo prod, BuildableInfo buildable)
 	{
-		if (!this.Actor.Info.TraitInfos<ProvidesPrerequisiteInfo>()
-			.Any(providesPrerequisite => buildable.Prerequisites.Contains(providesPrerequisite.Prerequisite)))
+		if (!ProductionRuleFacts.For(Actor.Info).Provides(buildable))
+		{
 			return false;
+		}
 
-		if (buildable is not TechLevelBuildableInfo advancedBuildable)
+		if (!(buildable is TechLevelBuildableInfo techLevelBuildableInfo))
+		{
 			return true;
+		}
 
-		if (advancedBuildable.Level == -1)
-			return false;
+		if (techLevelBuildableInfo.Level != -1)
+		{
+			return actor.TraitOrDefault<Researchable>().IsResearched(ProductionRuleFacts.For(prod).ResearchKey);
+		}
 
-		var researchable = this.actor.TraitOrDefault<Researchable>();
-
-		return researchable.IsResearched(TechLevelBuildableInfo.Prefix + prod.Name);
+		return false;
 	}
 
 	public override int GetBuildTime(ActorInfo unit, BuildableInfo bi)
 	{
 		return base.GetBuildTime(unit, bi) * (100 + this.actor.Owner.Handicap) / 100;
+	}
+
+	[CompilerGenerated]
+	private bool _003CBuildableItems_003Eb__2_1(ActorInfo prod)
+	{
+		BuildableInfo buildableInfo = prod.TraitInfoOrDefault<BuildableInfo>();
+		if (buildableInfo == null)
+		{
+			return true;
+		}
+
+		if (buildableInfo.BuildLimit > 0 && BuildLimitCounts.Count(Actor.World, Actor.Owner, prod.Name) >= buildableInfo.BuildLimit)
+		{
+			return false;
+		}
+
+		return ProducerHasRequirements(prod, buildableInfo);
+	}
+
+	public bool IsQueuedItemStillBuildable(ActorInfo item)
+	{
+		if (productionTraits.Length != 0)
+		{
+			bool flag = false;
+			OpenRA.Mods.Common.Traits.Production[] array = productionTraits;
+			for (int i = 0; i < array.Length; i++)
+			{
+				if (!array[i].IsTraitDisabled)
+				{
+					flag = true;
+					break;
+				}
+			}
+
+			if (!flag)
+			{
+				return false;
+			}
+		}
+
+		if (!Enabled || !Producible.ContainsKey(item))
+		{
+			return false;
+		}
+
+		if (developerMode.AllTech)
+		{
+			return true;
+		}
+
+		return _003CBuildableItems_003Eb__2_1(item);
 	}
 }

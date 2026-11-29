@@ -147,13 +147,13 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// The search can skip some areas of the search space, meaning it has less work to do.
 		/// </param>
 		/// <param name="targetPredicate">Determines if the given cell is the target.</param>
-		PathSearch(IPathGraph graph, Func<CPos, int> heuristic, int heuristicWeightPercentage, Func<CPos, bool> targetPredicate)
+		private PathSearch(IPathGraph graph, Func<CPos, int> heuristic, int heuristicWeightPercentage, Func<CPos, bool> targetPredicate)
 		{
 			Graph = graph;
 			this.heuristic = heuristic;
 			this.heuristicWeightPercentage = heuristicWeightPercentage;
 			TargetPredicate = targetPredicate;
-			openQueue = new PriorityQueue<GraphConnection>(GraphConnection.ConnectionCostComparer);
+			openQueue = Round13PathQueues.Rent(GraphConnection.ConnectionCostComparer);
 		}
 
 		void AddInitialCell(CPos location)
@@ -177,41 +177,20 @@ namespace OpenRA.Mods.Common.Pathfinder
 		/// <returns>The most promising node of the iteration</returns>
 		public CPos Expand()
 		{
-			var currentMinNode = openQueue.Pop().Destination;
-
-			var currentInfo = Graph[currentMinNode];
-			Graph[currentMinNode] = new CellInfo(CellStatus.Closed, currentInfo.CostSoFar, currentInfo.EstimatedTotalCost, currentInfo.PreviousNode);
-
-			foreach (var connection in Graph.GetConnections(currentMinNode))
+			if (!(Graph is PathGraph nativeGraph) || round6Expanding)
 			{
-				// Calculate the cost up to that point
-				var costSoFarToNeighbor = currentInfo.CostSoFar + connection.Cost;
-
-				var neighbor = connection.Destination;
-				var neighborInfo = Graph[neighbor];
-
-				// Cost is even higher; next direction:
-				if (neighborInfo.Status == CellStatus.Closed ||
-					(neighborInfo.Status == CellStatus.Open && costSoFarToNeighbor >= neighborInfo.CostSoFar))
-					continue;
-
-				// Now we may seriously consider this direction using heuristics. If the cell has
-				// already been processed, we can reuse the result (just the difference between the
-				// estimated total and the cost so far)
-				int estimatedRemainingCostToTarget;
-				if (neighborInfo.Status == CellStatus.Open)
-					estimatedRemainingCostToTarget = neighborInfo.EstimatedTotalCost - neighborInfo.CostSoFar;
-				else
-					estimatedRemainingCostToTarget = heuristic(neighbor) * heuristicWeightPercentage / 100;
-
-				var estimatedTotalCostToTarget = costSoFarToNeighbor + estimatedRemainingCostToTarget;
-				Graph[neighbor] = new CellInfo(CellStatus.Open, costSoFarToNeighbor, estimatedTotalCostToTarget, currentMinNode);
-
-				if (neighborInfo.Status != CellStatus.Open)
-					openQueue.Add(new GraphConnection(neighbor, estimatedTotalCostToTarget));
+				return ExpandWithConnections(null);
 			}
 
-			return currentMinNode;
+			round6Expanding = true;
+			try
+			{
+				return ExpandWithConnections(nativeGraph);
+			}
+			finally
+			{
+				round6Expanding = false;
+			}
 		}
 
 		/// <summary>
@@ -224,7 +203,64 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 		public void Dispose()
 		{
-			Graph.Dispose();
+			if (round13Disposed)
+			{
+				return;
+			}
+
+			round13Disposed = true;
+			try
+			{
+				Graph.Dispose();
+			}
+			finally
+			{
+				if (openQueue is PriorityQueue<GraphConnection> queue)
+				{
+					Round13PathQueues.Return(queue);
+				}
+			}
+		}
+
+		private List<GraphConnection> round6Connections;
+
+		private bool round6Expanding;
+
+		private bool round13Disposed;
+
+		CPos ExpandWithConnections(PathGraph nativeGraph)
+		{
+			if (nativeGraph != null && nativeGraph.Round19HasNativeBuffer())
+				return nativeGraph.Round19Expand(openQueue, heuristic, heuristicWeightPercentage);
+			var graph = Graph;
+			var position = openQueue.Pop().Destination;
+			var origin = graph[position];
+			graph[position] = new CellInfo(CellStatus.Closed, origin.CostSoFar, origin.EstimatedTotalCost, origin.PreviousNode);
+			List<GraphConnection> connections;
+			if (nativeGraph == null)
+				connections = graph.GetConnections(position);
+			else
+			{
+				connections = round6Connections ??= new List<GraphConnection>(8);
+				nativeGraph.CollectConnections(position, connections);
+			}
+
+			foreach (var connection in connections)
+			{
+				var next = connection.Destination;
+				var info = graph[next];
+				var cost = origin.CostSoFar + connection.Cost;
+				var open = info.Status == CellStatus.Open;
+				if (info.Status == CellStatus.Closed || (open && cost >= info.CostSoFar))
+					continue;
+				var estimate = open ? info.EstimatedTotalCost - info.CostSoFar : heuristic(next) * heuristicWeightPercentage / 100;
+				var total = cost + estimate;
+				graph[next] = new CellInfo(CellStatus.Open, cost, total, position);
+				if (!open)
+					openQueue.Add(new GraphConnection(next, total));
+			}
+
+			return position;
 		}
 	}
 }

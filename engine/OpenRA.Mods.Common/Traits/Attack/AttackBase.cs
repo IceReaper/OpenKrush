@@ -196,17 +196,19 @@ namespace OpenRA.Mods.Common.Traits
 
 		void IResolveOrder.ResolveOrder(Actor self, Order order)
 		{
-			var forceAttack = order.OrderString == forceAttackOrderName;
-			if (forceAttack || order.OrderString == attackOrderName)
+			bool flag = order.OrderString == forceAttackOrderName;
+			if (flag || order.OrderString == attackOrderName)
 			{
-				if (!order.Target.IsValidFor(self))
-					return;
-
-				AttackTarget(order.Target, AttackSource.Default, order.Queued, true, forceAttack, Info.TargetLineColor);
-				self.ShowTargetLines();
+				if (order.Target.IsValidFor(self))
+				{
+					AttackTarget(in order.Target, AttackSource.Default, order.Queued, allowMove: true, flag, Info.TargetLineColor);
+					LineTargetExts.ShowTargetLines(self);
+				}
 			}
 			else if (order.OrderString == "Stop")
+			{
 				OnStopOrder(self);
+			}
 		}
 
 		// Some 3rd-party mods rely on this being public
@@ -230,19 +232,19 @@ namespace OpenRA.Mods.Common.Traits
 
 		public bool HasAnyValidWeapons(in Target t, bool checkForCenterTargetingWeapons = false, bool reloadingIsInvalid = false)
 		{
-			if (IsTraitDisabled)
-				return false;
-
-			if (Info.AttackRequiresEnteringCell && (positionable == null || !positionable.CanEnterCell(t.Actor.Location, null, BlockedByActor.None)))
-				return false;
-
-			// PERF: Avoid LINQ.
-			foreach (var armament in Armaments)
+			if (IsTraitDisabled || (Info.AttackRequiresEnteringCell && (positionable == null || !positionable.CanEnterCell(t.Actor.Location, null, BlockedByActor.None))))
 			{
-				var checkIsValid = checkForCenterTargetingWeapons ? armament.Weapon.TargetActorCenter : !armament.IsTraitPaused;
-				var reloadingStateIsValid = !reloadingIsInvalid || !armament.IsReloading;
-				if (checkIsValid && reloadingStateIsValid && !armament.IsTraitDisabled && armament.Weapon.IsValidAgainst(t, self.World, self))
+				return false;
+			}
+
+			foreach (Armament item in new ArmamentEnumerator(getArmaments()))
+			{
+				bool flag = (checkForCenterTargetingWeapons ? item.Weapon.TargetActorCenter : (!item.IsTraitPaused));
+				bool flag2 = !reloadingIsInvalid || !item.IsReloading;
+				if ((flag & flag2) && !item.IsTraitDisabled && item.Weapon.IsValidAgainst(in t, self.World, self))
+				{
 					return true;
+				}
 			}
 
 			return false;
@@ -250,113 +252,117 @@ namespace OpenRA.Mods.Common.Traits
 
 		public virtual WPos GetTargetPosition(WPos pos, in Target target)
 		{
-			return HasAnyValidWeapons(target, true) ? target.CenterPosition : target.Positions.PositionClosestTo(pos);
+			if (!HasAnyValidWeapons(in target, checkForCenterTargetingWeapons: true))
+			{
+				return target.Round11ClosestPositionTo(pos);
+			}
+
+			return target.CenterPosition;
 		}
 
 		public WDist GetMinimumRange()
 		{
 			if (IsTraitDisabled)
-				return WDist.Zero;
-
-			// PERF: Avoid LINQ.
-			var min = WDist.MaxValue;
-			foreach (var armament in Armaments)
 			{
-				if (armament.IsTraitDisabled)
-					continue;
-
-				if (armament.IsTraitPaused)
-					continue;
-
-				var range = armament.Weapon.MinRange;
-				if (min > range)
-					min = range;
+				return WDist.Zero;
 			}
 
-			return min != WDist.MaxValue ? min : WDist.Zero;
+			WDist wDist = WDist.MaxValue;
+			foreach (Armament item in new ArmamentEnumerator(getArmaments()))
+			{
+				if (!item.IsTraitDisabled && !item.IsTraitPaused && item.Weapon.MinRange < wDist)
+				{
+					wDist = item.Weapon.MinRange;
+				}
+			}
+
+			if (!(wDist == WDist.MaxValue))
+			{
+				return wDist;
+			}
+
+			return WDist.Zero;
 		}
 
 		public WDist GetMaximumRange()
 		{
 			if (IsTraitDisabled)
-				return WDist.Zero;
-
-			// PERF: Avoid LINQ.
-			var max = WDist.Zero;
-			foreach (var armament in Armaments)
 			{
-				if (armament.IsTraitDisabled)
-					continue;
-
-				if (armament.IsTraitPaused)
-					continue;
-
-				var range = armament.MaxRange();
-				if (max < range)
-					max = range;
+				return WDist.Zero;
 			}
 
-			return max;
+			WDist wDist = WDist.Zero;
+			foreach (Armament item in new ArmamentEnumerator(getArmaments()))
+			{
+				if (!item.IsTraitDisabled && !item.IsTraitPaused)
+				{
+					WDist wDist2 = item.MaxRange();
+					if (wDist2 > wDist)
+					{
+						wDist = wDist2;
+					}
+				}
+			}
+
+			return wDist;
 		}
 
 		public WDist GetMinimumRangeVersusTarget(in Target target)
 		{
 			if (IsTraitDisabled)
-				return WDist.Zero;
-
-			// PERF: Avoid LINQ.
-			var min = WDist.MaxValue;
-			foreach (var armament in Armaments)
 			{
-				if (armament.IsTraitDisabled)
-					continue;
-
-				if (armament.IsTraitPaused)
-					continue;
-
-				if (!armament.Weapon.IsValidAgainst(target, self.World, self))
-					continue;
-
-				var range = armament.Weapon.MinRange;
-				if (min > range)
-					min = range;
+				return WDist.Zero;
 			}
 
-			return min != WDist.MaxValue ? min : WDist.Zero;
+			WDist wDist = WDist.MaxValue;
+			foreach (Armament item in new ArmamentEnumerator(getArmaments()))
+			{
+				if (!item.IsTraitDisabled && !item.IsTraitPaused && item.Weapon.IsValidAgainst(in target, self.World, self) && item.Weapon.MinRange < wDist)
+				{
+					wDist = item.Weapon.MinRange;
+				}
+			}
+
+			if (!(wDist == WDist.MaxValue))
+			{
+				return wDist;
+			}
+
+			return WDist.Zero;
 		}
 
 		public WDist GetMaximumRangeVersusTarget(in Target target)
 		{
 			if (IsTraitDisabled)
-				return WDist.Zero;
-
-			var max = WDist.Zero;
-
-			// We want actors to use only weapons with ammo for this, except when ALL weapons are out of ammo,
-			// then we use the paused, valid weapon with highest range.
-			var maxFallback = WDist.Zero;
-
-			// PERF: Avoid LINQ.
-			foreach (var armament in Armaments)
 			{
-				if (armament.IsTraitDisabled)
-					continue;
-
-				if (!armament.Weapon.IsValidAgainst(target, self.World, self))
-					continue;
-
-				var range = armament.MaxRange();
-				if (maxFallback < range)
-					maxFallback = range;
-
-				if (armament.IsTraitPaused)
-					continue;
-
-				if (max < range)
-					max = range;
+				return WDist.Zero;
 			}
 
-			return max != WDist.Zero ? max : maxFallback;
+			WDist wDist = WDist.Zero;
+			WDist wDist2 = WDist.Zero;
+			foreach (Armament item in new ArmamentEnumerator(getArmaments()))
+			{
+				if (!item.IsTraitDisabled && item.Weapon.IsValidAgainst(in target, self.World, self))
+				{
+					WDist wDist3 = item.MaxRange();
+					if (wDist3 > wDist2)
+					{
+						wDist2 = wDist3;
+					}
+
+					if (!item.IsTraitPaused && wDist3 > wDist)
+					{
+						wDist = wDist3;
+					}
+				}
+			}
+
+			if (!(wDist == WDist.Zero))
+			{
+				return wDist;
+			}
+
+			return wDist2;
 		}
 
 		// Enumerates all armaments, that this actor possesses, that can be used against Target t
@@ -405,13 +411,16 @@ namespace OpenRA.Mods.Common.Traits
 
 		public PlayerRelationship UnforcedAttackTargetStances()
 		{
-			// PERF: Avoid LINQ.
-			var stances = PlayerRelationship.None;
-			foreach (var armament in Armaments)
-				if (!armament.IsTraitDisabled)
-					stances |= armament.Info.TargetRelationships;
+			PlayerRelationship playerRelationship = PlayerRelationship.None;
+			foreach (Armament item in new ArmamentEnumerator(getArmaments()))
+			{
+				if (!item.IsTraitDisabled)
+				{
+					playerRelationship |= item.Info.TargetRelationships;
+				}
+			}
 
-			return stances;
+			return playerRelationship;
 		}
 
 		class AttackOrderTargeter : IOrderTargeter
@@ -520,6 +529,80 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			public bool IsQueued { get; protected set; }
+		}
+
+		private struct ArmamentEnumerator : IDisposable
+		{
+			private readonly Armament[] array;
+			private readonly IEnumerator<Armament> iterator;
+			private int index;
+			public Armament Current
+			{
+				get
+				{
+					if (array != null)
+					{
+						return array[index];
+					}
+
+					return iterator.Current;
+				}
+			}
+
+			public ArmamentEnumerator(IEnumerable<Armament> source)
+			{
+				array = source as Armament[];
+				iterator = ((array == null) ? source.GetEnumerator() : null);
+				index = -1;
+			}
+
+			public ArmamentEnumerator GetEnumerator()
+			{
+				return this;
+			}
+
+			public bool MoveNext()
+			{
+				if (array != null)
+				{
+					return ++index < array.Length;
+				}
+
+				return iterator.MoveNext();
+			}
+
+			public void Dispose()
+			{
+				iterator?.Dispose();
+			}
+		}
+
+		internal Round16ArmamentSelection Round16Select(Target target, bool forceAttack)
+		{
+			if (!forceAttack && (target.Type == TargetType.Terrain || target.Type == TargetType.Invalid || target.RequiresForceFire))
+			{
+				return default;
+			}
+
+			Player targetOwner;
+			if (target.Type == TargetType.FrozenActor)
+			{
+				targetOwner = target.FrozenActor.Owner;
+			}
+			else
+			{
+				targetOwner = ((target.Type == TargetType.Actor) ? target.Actor.Owner : null);
+			}
+
+			return new Round16ArmamentSelection(self, targetOwner, target, forceAttack, Armaments);
+		}
+
+		internal void Round16AppendArmaments(Target target, bool forceAttack, List<Armament> destination)
+		{
+			foreach (Armament item in Round16Select(target, forceAttack))
+			{
+				destination.Add(item);
+			}
 		}
 	}
 }

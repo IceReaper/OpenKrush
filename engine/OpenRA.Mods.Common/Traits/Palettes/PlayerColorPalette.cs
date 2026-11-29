@@ -13,6 +13,7 @@ using System;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.WarcraftColors;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -48,10 +49,11 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void LoadPlayerPalettes(WorldRenderer wr, string playerName, Color color, bool replaceExisting)
 		{
-			var (_, h, s, _) = color.ToAhsv();
-
-			var remap = new PlayerColorRemap(info.RemapIndex, h, s);
-			var pal = new ImmutablePalette(wr.Palette(info.BasePalette).Palette, remap);
+			(int A, float H, float S, float V) tuple = color.ToAhsv();
+			float item = tuple.H;
+			float item2 = tuple.S;
+			PlayerColorRemap r = WarcraftPalette.CreateRemap(info.RemapIndex, item, item2, color);
+			ImmutablePalette pal = new ImmutablePalette(wr.Palette(info.BasePalette).Palette, r);
 			wr.AddPalette(info.BaseName + playerName, pal, info.AllowModifiers, replaceExisting);
 		}
 	}

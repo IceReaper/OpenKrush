@@ -61,7 +61,7 @@ Player:
 			survivors_vehicle_dirtbike: 40
 			survivors_vehicle_4x4pickup: 50
 			survivors_vehicle_allterrainvehicle: 60
-			survivors_atvflamethrower: 70
+			survivors_vehicle_flameatv: 70
 			survivors_vehicle_anacondatank: 80
 			survivors_vehicle_barragecraft: 90
 			survivors_vehicle_autocannontank: 100

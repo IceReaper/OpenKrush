@@ -86,22 +86,30 @@ public abstract class SidebarButtonWidget : Widget
 
 	public override void Draw()
 	{
-		this.Center = new(this.RenderBounds.X + SidebarButtonWidget.Size / 2, this.RenderBounds.Y + SidebarButtonWidget.Size / 2);
-
-		WidgetUtils.FillRectWithColor(
-			new(this.RenderBounds.X, this.RenderBounds.Y, SidebarButtonWidget.Size, SidebarButtonWidget.Size),
-			Color.FromArgb(255, 0, 0, 0)
-		);
-
-		this.Sidebar.Buttons.PlayFetchIndex(this.Active && this.IsUsable() ? $"{this.Type}-down" : this.Type, () => 0);
-		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center);
-
-		if (this.IsUsable())
-			this.DrawContents();
-
-		if (this.Active && this.IsUsable())
-			WidgetUtils.FillRectWithColor(this.RenderBounds, Color.FromArgb(128, 0, 0, 0));
+		Center = new int2(RenderBounds.X + 24, RenderBounds.Y + 24);
+		WidgetUtils.FillRectWithColor(new Rectangle(RenderBounds.X, RenderBounds.Y, 48, 48), Color.FromArgb(255, 0, 0, 0));
+		Sidebar.Buttons.Round19PlayFrame(Active && IsUsable() ? Round19PressedSequence() : Type, 0);
+		WidgetUtils.DrawSpriteCentered(Sidebar.Buttons.Image, Sidebar.IngameUi.Palette, Center);
+		if (IsUsable())
+			DrawContents();
+		if (Active && IsUsable())
+			WidgetUtils.FillRectWithColor(RenderBounds, Color.FromArgb(128, 0, 0, 0));
 	}
 
 	protected abstract void DrawContents();
+
+	private string round19PressedType;
+
+	private string round19PressedSequence;
+
+	string Round19PressedSequence()
+	{
+		if (round19PressedSequence == null || round19PressedType != Type)
+		{
+			round19PressedType = Type;
+			round19PressedSequence = Type + "-down";
+		}
+
+		return round19PressedSequence;
+	}
 }

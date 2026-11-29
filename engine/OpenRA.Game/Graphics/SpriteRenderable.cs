@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using OpenRA.Primitives;
+using System.Runtime.InteropServices;
 
 namespace OpenRA.Graphics
 {
@@ -109,6 +110,16 @@ namespace OpenRA.Graphics
 		{
 			var screenOffset = ScreenPosition(wr) + sprite.Offset;
 			return new Rectangle((int)screenOffset.X, (int)screenOffset.Y, (int)sprite.Size.X, (int)sprite.Size.Y);
+		}
+
+		internal bool Round12Matches(Sprite image, WPos center, [In] ref WVec spriteOffset, int z, PaletteReference pal, float spriteScale, float opacity, TintModifiers modifiers, bool decoration)
+		{
+			if (sprite == image && pos == center && offset == spriteOffset && zOffset == z && palette == pal && BitConverter.SingleToInt32Bits(scale) == BitConverter.SingleToInt32Bits(spriteScale) && BitConverter.SingleToInt32Bits(alpha) == BitConverter.SingleToInt32Bits(opacity) && tintModifiers == modifiers)
+			{
+				return isDecoration == decoration;
+			}
+
+			return false;
 		}
 	}
 }

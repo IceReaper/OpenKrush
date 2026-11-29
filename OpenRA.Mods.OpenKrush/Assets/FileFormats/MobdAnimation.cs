@@ -19,53 +19,32 @@ public class MobdAnimation
 
 	public MobdAnimation(Stream stream)
 	{
-		// OpenRA needs the same amount of frames per facing, filling up missing frames:
-		var missingFrameWorkaround = 0;
-
-		// Beetle => 10,10,10,8,10,10,10,10,10,10,10,10,10,10,10,10
-		missingFrameWorkaround += stream.Position == 174278 ? 2 : 0;
-
-		// Flame => 9,9,9,9,8,8,9,9,9,9,9,9,9,9,9,9
-		missingFrameWorkaround += stream.Position is 2010426 or 2010466 ? 1 : 0;
-
-		// Gort => 10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11
-		missingFrameWorkaround += stream.Position == 2094122 ? 1 : 0;
-
-		// TODO add gen2 ones here! (Worm projectile, ...)
-
-		// TODO this is likely the animation speed.
-		//      Pattern is 0x00aabbcc
-		//      0x00000010
-		//      0x00aaaa2a
-		//      flipping the bytes to 0xccbbaa00 makes more sence:
-		//      0x10000000
-		//      0x2aaaaa00
-		//      Notes:
-		//      0x10000000 is the most common value
-		//      cc is never 00
-		//      aa and bb often consist of the same value: 0000 1111 8888 aaaa ...
-		stream.ReadUInt32(); // TODO Unk
-
-		var frames = new List<MobdFrame>();
-
+		int num = 0;
+		int num2 = num + ((stream.Position == 206881) ? 2 : 0);
+		long position = stream.Position;
+		num = num2 + ((position == 2402253 || position == 2402293) ? 1 : 0) + ((stream.Position == 2514793) ? 1 : 0);
+		stream.ReadUInt32();
+		List<MobdFrame> list = new List<MobdFrame>();
 		while (true)
 		{
-			var value = stream.ReadInt32();
+			int num3 = stream.ReadInt32();
+			if (num3 == 0 || num3 == -1)
+			{
+				break;
+			}
 
-			if (value is 0 or -1)
-				break; // TODO 0 might mean "repeat", -1 might mean "do not repeat"
+			long position2 = stream.Position;
+			stream.Position = num3;
+			MobdFrame item = new MobdFrame(stream);
+			list.Add(item);
+			if (num-- > 0)
+			{
+				list.Add(item);
+			}
 
-			var returnPosition = stream.Position;
-			stream.Position = value;
-			var frame = new MobdFrame(stream);
-			frames.Add(frame);
-
-			if (missingFrameWorkaround-- > 0)
-				frames.Add(frame);
-
-			stream.Position = returnPosition;
+			stream.Position = position2;
 		}
 
-		this.Frames = frames.ToArray();
+		Frames = list.ToArray();
 	}
 }

@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Mods.Common.Round4Performance;
 
 namespace OpenRA.Mods.Common.Pathfinder
 {
@@ -30,29 +31,37 @@ namespace OpenRA.Mods.Common.Pathfinder
 			return new PooledCellInfoLayer(this);
 		}
 
-		CellLayer<CellInfo> GetLayer()
+		private CellLayer<CellInfo> GetLayer()
 		{
-			CellLayer<CellInfo> layer = null;
-			lock (pool)
-				if (pool.Count > 0)
-					layer = pool.Pop();
+			if (round4Policy == 0)
+			{
+				long num = (long)map.MapSize.X * (long)map.MapSize.Y;
+				round4Policy = ((Environment.ProcessorCount <= 1 || num < 32768 || num > 262144) ? 1 : 2);
+			}
 
-			// As the default value of CellInfo represents an Unvisited location,
-			// we don't need to initialize the values in the layer,
-			// we can just clear them to the defaults.
-			if (layer == null)
-				layer = new CellLayer<CellInfo>(map);
-			else
-				layer.Clear();
+			if (round4Policy == 1)
+			{
+				return GetLayerSerial();
+			}
 
-			return layer;
+			if (round4State == null)
+			{
+				round4State = new LayerCleaningState(this, map);
+			}
+
+			return PathLayerCleaning.Get(round4State, map);
 		}
 
-		void ReturnLayer(CellLayer<CellInfo> layer)
+		private void ReturnLayer(CellLayer<CellInfo> layer)
 		{
-			lock (pool)
-			   if (pool.Count < MaxPoolSize)
-					pool.Push(layer);
+			if (round4Policy == 1)
+			{
+				ReturnLayerSerial(layer);
+			}
+			else
+			{
+				PathLayerCleaning.Return(round4State, layer);
+			}
 		}
 
 		public class PooledCellInfoLayer : IDisposable
@@ -80,6 +89,69 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 				layers = null;
 				layerPool = null;
+			}
+		}
+
+		private LayerCleaningState round4State;
+
+		private int round4Policy;
+
+		private Stack<Round16SearchBuffer> round16Buffers;
+
+		private CellLayer<CellInfo> GetLayerSerial()
+		{
+			CellLayer<CellInfo> cellLayer = null;
+			lock (pool)
+			{
+				if (pool.Count > 0)
+				{
+					cellLayer = pool.Pop();
+				}
+			}
+
+			if (cellLayer == null)
+			{
+				cellLayer = new CellLayer<CellInfo>(map);
+			}
+			else
+			{
+				cellLayer.Clear();
+			}
+
+			return cellLayer;
+		}
+
+		private void ReturnLayerSerial(CellLayer<CellInfo> layer)
+		{
+			lock (pool)
+			{
+				if (pool.Count < 4)
+				{
+					pool.Push(layer);
+				}
+			}
+		}
+
+		internal Round16SearchBuffer Round16Rent()
+		{
+			Round16SearchBuffer result;
+			lock (pool)
+			{
+				if (!(round16Buffers ?? (round16Buffers = new Stack<Round16SearchBuffer>())).TryPop(out result))
+				{
+					result = new Round16SearchBuffer(map.MapSize.X, map.MapSize.Y);
+				}
+			}
+
+			result.StartSearch();
+			return result;
+		}
+
+		internal void Round16Return(Round16SearchBuffer buffer)
+		{
+			lock (pool)
+			{
+				round16Buffers.Push(buffer);
 			}
 		}
 	}

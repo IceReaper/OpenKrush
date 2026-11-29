@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Primitives;
 
 namespace OpenRA.Mods.Common.Pathfinder
 {
@@ -40,11 +41,8 @@ namespace OpenRA.Mods.Common.Pathfinder
 		readonly CellInfoLayerPool.PooledCellInfoLayer pooledLayer;
 		readonly CellLayer<CellInfo>[] cellInfoForLayer;
 
-		public PathGraph(CellInfoLayerPool layerPool, Locomotor locomotor, Actor actor, World world, BlockedByActor check,
-			Func<CPos, int> customCost, Actor ignoreActor, bool inReverse, bool laneBias)
+		public PathGraph(CellInfoLayerPool layerPool, Locomotor locomotor, Actor actor, World world, BlockedByActor check, Func<CPos, int> customCost, Actor ignoreActor, bool inReverse, bool laneBias)
 		{
-			customMovementLayers = world.GetCustomMovementLayers();
-			customMovementLayersEnabledForLocomotor = customMovementLayers.Count(cml => cml != null && cml.EnabledForLocomotor(locomotor.Info));
 			this.locomotor = locomotor;
 			this.world = world;
 			this.actor = actor;
@@ -54,17 +52,38 @@ namespace OpenRA.Mods.Common.Pathfinder
 			this.inReverse = inReverse;
 			this.laneBias = laneBias;
 			checkTerrainHeight = world.Map.Grid.MaximumTerrainHeight > 0;
+			customMovementLayers = ActorMapWorldExts.GetCustomMovementLayers(world);
+			if (customMovementLayers.Length == 1 && customMovementLayers[0] == null && world.Map.Grid.Type == MapGridType.Rectangular)
+			{
+				round16Buffer = layerPool.Round16Rent();
+				if (round16Buffer != null)
+				{
+					round16Pool = layerPool;
+					round16CheckClosedFirst = customCost == null && (check == BlockedByActor.None || (ignoreActor == null && world.ActorMap.GetType() == typeof(ActorMap)));
+					return;
+				}
+			}
 
-			// As we support a search over the whole map area,
-			// use the pool to grab the CellInfos we need to track the graph state.
-			// This allows us to avoid the cost of allocating large arrays constantly.
-			// PERF: Avoid LINQ
+			ICustomMovementLayer[] array = customMovementLayers;
+			foreach (ICustomMovementLayer customMovementLayer in array)
+			{
+				if (customMovementLayer != null && customMovementLayer.EnabledForLocomotor(locomotor.Info))
+				{
+					customMovementLayersEnabledForLocomotor++;
+				}
+			}
+
 			pooledLayer = layerPool.Get();
 			cellInfoForLayer = new CellLayer<CellInfo>[customMovementLayers.Length];
 			cellInfoForLayer[0] = pooledLayer.GetLayer();
-			foreach (var cml in customMovementLayers)
-				if (cml != null && cml.EnabledForLocomotor(locomotor.Info))
-					cellInfoForLayer[cml.Index] = pooledLayer.GetLayer();
+			array = customMovementLayers;
+			foreach (ICustomMovementLayer customMovementLayer2 in array)
+			{
+				if (customMovementLayer2 != null && customMovementLayer2.EnabledForLocomotor(locomotor.Info))
+				{
+					cellInfoForLayer[customMovementLayer2.Index] = pooledLayer.GetLayer();
+				}
+			}
 		}
 
 		// Sets of neighbors for each incoming direction. These exclude the neighbors which are guaranteed
@@ -108,58 +127,9 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 		public List<GraphConnection> GetConnections(CPos position)
 		{
-			var layer = position.Layer;
-			var info = this[position];
-			var previousNode = info.PreviousNode;
-
-			var dx = position.X - previousNode.X;
-			var dy = position.Y - previousNode.Y;
-			var index = dy * 3 + dx + 4;
-
-			var heightLayer = world.Map.Height;
-			var directions =
-				(checkTerrainHeight && layer == 0 && previousNode.Layer == 0 && heightLayer[position] != heightLayer[previousNode]
-				? DirectedNeighborsConservative
-				: DirectedNeighbors)[index];
-
-			var validNeighbors = new List<GraphConnection>(directions.Length + (layer == 0 ? customMovementLayersEnabledForLocomotor : 1));
-			for (var i = 0; i < directions.Length; i++)
-			{
-				var dir = directions[i];
-				var neighbor = position + dir;
-
-				var pathCost = GetPathCostToNode(position, neighbor, dir);
-				if (pathCost != PathCostForInvalidPath &&
-					this[neighbor].Status != CellStatus.Closed)
-					validNeighbors.Add(new GraphConnection(neighbor, pathCost));
-			}
-
-			if (layer == 0)
-			{
-				foreach (var cml in customMovementLayers)
-				{
-					if (cml == null || !cml.EnabledForLocomotor(locomotor.Info))
-						continue;
-
-					var layerPosition = new CPos(position.X, position.Y, cml.Index);
-					var entryCost = cml.EntryMovementCost(locomotor.Info, layerPosition);
-					if (entryCost != MovementCostForUnreachableCell &&
-						CanEnterNode(position, layerPosition) &&
-						this[layerPosition].Status != CellStatus.Closed)
-						validNeighbors.Add(new GraphConnection(layerPosition, entryCost));
-				}
-			}
-			else
-			{
-				var groundPosition = new CPos(position.X, position.Y, 0);
-				var exitCost = customMovementLayers[layer].ExitMovementCost(locomotor.Info, groundPosition);
-				if (exitCost != MovementCostForUnreachableCell &&
-					CanEnterNode(position, groundPosition) &&
-					this[groundPosition].Status != CellStatus.Closed)
-					validNeighbors.Add(new GraphConnection(groundPosition, exitCost));
-			}
-
-			return validNeighbors;
+			List<GraphConnection> result = new List<GraphConnection>();
+			CollectConnections(position, result);
+			return result;
 		}
 
 		bool CanEnterNode(CPos srcNode, CPos destNode)
@@ -211,13 +181,184 @@ namespace OpenRA.Mods.Common.Pathfinder
 
 		public CellInfo this[CPos pos]
 		{
-			get => cellInfoForLayer[pos.Layer][pos];
-			set => cellInfoForLayer[pos.Layer][pos] = value;
+			get
+			{
+				if (round16Buffer == null)
+				{
+					return cellInfoForLayer[pos.Layer][pos];
+				}
+
+				return round16Buffer.Get(pos);
+			}
+
+			set
+			{
+				if (round16Buffer == null)
+				{
+					cellInfoForLayer[pos.Layer][pos] = value;
+					return;
+				}
+
+				round16Buffer.Set(pos, value);
+				round19GraphWriteVersion++;
+			}
 		}
 
 		public void Dispose()
 		{
-			pooledLayer.Dispose();
+			Round16SearchBuffer round16SearchBuffer = round16Buffer;
+			if (round16SearchBuffer != null)
+			{
+				round16Buffer = null;
+				round16Pool.Round16Return(round16SearchBuffer);
+			}
+			else
+			{
+				pooledLayer?.Dispose();
+			}
+		}
+
+		readonly struct Round19Neighbor
+		{
+			public readonly CPos Cell;
+			public readonly int Cost;
+			public readonly CellInfo PreviousInfo;
+
+			public Round19Neighbor(CPos cell, int cost, CellInfo previousInfo)
+			{
+				Cell = cell;
+				Cost = cost;
+				PreviousInfo = previousInfo;
+			}
+		}
+
+		private readonly CellInfoLayerPool round16Pool;
+
+		private readonly bool round16CheckClosedFirst;
+
+		private Round16SearchBuffer round16Buffer;
+
+		private uint round19GraphWriteVersion;
+
+		internal void CollectConnections(CPos position, List<GraphConnection> result)
+		{
+			byte layer = position.Layer;
+			CPos previousNode = this[position].PreviousNode;
+			int num = (position.Y - previousNode.Y) * 3 + position.X - previousNode.X + 4;
+			CellLayer<byte> height = world.Map.Height;
+			CVec[] array = ((checkTerrainHeight && layer == 0 && previousNode.Layer == 0 && height[position] != height[previousNode]) ? DirectedNeighborsConservative : DirectedNeighbors)[num];
+			result.Clear();
+			result.EnsureCapacity(array.Length + ((layer != 0) ? 1 : customMovementLayersEnabledForLocomotor));
+			Round16SearchBuffer round16SearchBuffer = round16Buffer;
+			CVec[] array2;
+			if (round16SearchBuffer != null)
+			{
+				array2 = array;
+				foreach (CVec cVec in array2)
+				{
+					CPos cPos = position + cVec;
+					if (!round16CheckClosedFirst || !round16SearchBuffer.IsClosed(cPos) || !locomotor.Round16CanSkipClosedCheck(cPos, check))
+					{
+						int pathCostToNode = GetPathCostToNode(position, cPos, cVec);
+						if (pathCostToNode != int.MaxValue && round16SearchBuffer.Get(cPos).Status != CellStatus.Closed)
+						{
+							result.Add(new GraphConnection(cPos, pathCostToNode));
+						}
+					}
+				}
+
+				return;
+			}
+
+			array2 = array;
+			foreach (CVec cVec2 in array2)
+			{
+				CPos cPos2 = position + cVec2;
+				int pathCostToNode2 = GetPathCostToNode(position, cPos2, cVec2);
+				if (pathCostToNode2 != int.MaxValue && this[cPos2].Status != CellStatus.Closed)
+				{
+					result.Add(new GraphConnection(cPos2, pathCostToNode2));
+				}
+			}
+
+			if (layer == 0)
+			{
+				ICustomMovementLayer[] array3 = customMovementLayers;
+				foreach (ICustomMovementLayer customMovementLayer in array3)
+				{
+					if (customMovementLayer != null && customMovementLayer.EnabledForLocomotor(locomotor.Info))
+					{
+						CPos cPos3 = new CPos(position.X, position.Y, customMovementLayer.Index);
+						short num2 = customMovementLayer.EntryMovementCost(locomotor.Info, cPos3);
+						if (num2 != short.MaxValue && CanEnterNode(position, cPos3) && this[cPos3].Status != CellStatus.Closed)
+						{
+							result.Add(new GraphConnection(cPos3, num2));
+						}
+					}
+				}
+			}
+			else
+			{
+				CPos cPos4 = new CPos(position.X, position.Y, 0);
+				short num3 = customMovementLayers[layer].ExitMovementCost(locomotor.Info, cPos4);
+				if (num3 != short.MaxValue && CanEnterNode(position, cPos4) && this[cPos4].Status != CellStatus.Closed)
+				{
+					result.Add(new GraphConnection(cPos4, num3));
+				}
+			}
+		}
+
+		internal bool Round19HasNativeBuffer() => round16Buffer != null;
+
+		[System.Runtime.CompilerServices.SkipLocalsInit]
+		internal CPos Round19Expand(IPriorityQueue<GraphConnection> queue, Func<CPos, int> heuristic, int weight)
+		{
+			var position = queue.Pop().Destination;
+			var buffer = round16Buffer;
+			var origin = buffer.Get(position);
+			buffer.Set(position, new CellInfo(CellStatus.Closed, origin.CostSoFar, origin.EstimatedTotalCost, origin.PreviousNode));
+			var previous = origin.PreviousNode;
+			var directionIndex = (position.Y - previous.Y) * 3 + position.X - previous.X + 4;
+			var height = world.Map.Height;
+			var neighbors = (checkTerrainHeight && position.Layer == 0 && previous.Layer == 0 && height[position] != height[previous] ? DirectedNeighborsConservative : DirectedNeighbors)[directionIndex];
+			Span<Round19Neighbor> candidates = stackalloc Round19Neighbor[neighbors.Length];
+			var count = 0;
+			var version = round19GraphWriteVersion;
+			// Finish reading movement costs before invoking the heuristic, as on the general path.
+			foreach (var direction in neighbors)
+			{
+				var next = position + direction;
+				if (round16CheckClosedFirst && buffer.IsClosed(next) && locomotor.Round16CanSkipClosedCheck(next, check))
+					continue;
+				var cost = GetPathCostToNode(position, next, direction);
+				if (cost == int.MaxValue)
+					continue;
+				var info = buffer.Get(next);
+				if (info.Status != CellStatus.Closed)
+					candidates[count++] = new Round19Neighbor(next, cost, info);
+			}
+
+			for (var i = 0; i < count; i++)
+			{
+				ref readonly var candidate = ref candidates[i];
+				var next = candidate.Cell;
+				var info = version == round19GraphWriteVersion && buffer == round16Buffer ? candidate.PreviousInfo : this[next];
+				var cost = origin.CostSoFar + candidate.Cost;
+				var open = info.Status == CellStatus.Open;
+				if (info.Status == CellStatus.Closed || (open && cost >= info.CostSoFar))
+					continue;
+				var estimate = open ? info.EstimatedTotalCost - info.CostSoFar : heuristic(next) * weight / 100;
+				var total = cost + estimate;
+				var updated = new CellInfo(CellStatus.Open, cost, total, position);
+				if (buffer == round16Buffer)
+					buffer.Set(next, updated);
+				else
+					this[next] = updated;
+				if (!open)
+					queue.Add(new GraphConnection(next, total));
+			}
+
+			return position;
 		}
 	}
 }

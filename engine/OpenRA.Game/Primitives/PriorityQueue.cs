@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace OpenRA.Primitives
 {
@@ -114,6 +115,26 @@ namespace OpenRA.Primitives
 
 			items[intoLevel][intoIndex] = At(downLevel, downIndex);
 			BubbleInto(downLevel, downIndex, val);
+		}
+
+		public bool Round13ResetForReuse()
+		{
+			if (items[items.Count - 1].Length > 8192)
+			{
+				return false;
+			}
+
+			if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+			{
+				foreach (T[] item in items)
+				{
+					Array.Clear(item);
+				}
+			}
+
+			level = 0;
+			index = 0;
+			return true;
 		}
 	}
 }

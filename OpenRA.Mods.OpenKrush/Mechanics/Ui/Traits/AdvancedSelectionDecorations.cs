@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.Researching;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Ui.Traits;
 
 using Common.Traits;
@@ -57,33 +58,7 @@ public class AdvancedSelectionDecorations : ISelectionDecorations, IRenderAnnota
 
 	public IEnumerable<IRenderable> RenderAnnotations(Actor self, WorldRenderer wr)
 	{
-		this.statusBar ??= new(self, this.info);
-
-		if (!self.CanBeViewedByPlayer(self.World.LocalPlayer))
-			yield break;
-
-		if (!self.World.Selection.Contains(self))
-		{
-			switch (Game.Settings.Game.StatusBars)
-			{
-				case StatusBarsType.Standard:
-					yield break;
-
-				case StatusBarsType.DamageShow:
-					if (this.health == null || this.health.DamageState == DamageState.Undamaged)
-						yield break;
-
-					break;
-
-				case StatusBarsType.AlwaysShow:
-					break;
-
-				default:
-					throw new ArgumentOutOfRangeException(Enum.GetName(Game.Settings.Game.StatusBars));
-			}
-		}
-
-		yield return this.statusBar;
+		return ResearchVisual.RenderStatus(self, this, wr);
 	}
 
 	public IEnumerable<IRenderable> RenderSelectionAnnotations(Actor self, WorldRenderer worldRenderer, Color color)

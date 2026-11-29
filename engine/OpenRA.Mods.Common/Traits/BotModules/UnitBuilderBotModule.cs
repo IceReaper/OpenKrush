@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.CombatProduction;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -101,36 +102,29 @@ namespace OpenRA.Mods.Common.Traits
 			return queuedBuildRequests.Count(r => r == requestedActor);
 		}
 
-		void BuildUnit(IBot bot, string category, bool buildRandom)
+		private void BuildUnit(IBot bot, string category, bool buildRandom)
 		{
-			// Pick a free queue
-			var queue = AIUtils.FindQueues(player, category).FirstOrDefault(q => !q.AllQueued().Any());
-			if (queue == null)
+			if (AICombatProduction.Applies(world))
+			{
+				AICombatProduction.Build(bot, world, player, Info, category);
 				return;
+			}
 
-			var unit = buildRandom ?
-				ChooseRandomUnitToBuild(queue) :
-				ChooseUnitToBuild(queue);
-
-			if (unit == null)
+			ProductionQueue productionQueue = AIUtils.FindQueues(player, category).FirstOrDefault((ProductionQueue q) => !q.AllQueued().Any());
+			if (productionQueue == null)
+			{
 				return;
+			}
 
-			var name = unit.Name;
-
-			if (Info.UnitsToBuild != null && !Info.UnitsToBuild.ContainsKey(name))
-				return;
-
-			if (Info.UnitDelays != null &&
-				Info.UnitDelays.ContainsKey(name) &&
-				Info.UnitDelays[name] > world.WorldTick)
-				return;
-
-			if (Info.UnitLimits != null &&
-				Info.UnitLimits.ContainsKey(name) &&
-				world.Actors.Count(a => a.Owner == player && a.Info.Name == name) >= Info.UnitLimits[name])
-				return;
-
-			bot.QueueOrder(Order.StartProduction(queue.Actor, name, 1));
+			ActorInfo actorInfo = (buildRandom ? ChooseRandomUnitToBuild(productionQueue) : ChooseUnitToBuild(productionQueue));
+			if (actorInfo != null)
+			{
+				string name = actorInfo.Name;
+				if ((Info.UnitsToBuild == null || Info.UnitsToBuild.ContainsKey(name)) && (Info.UnitDelays == null || !Info.UnitDelays.ContainsKey(name) || Info.UnitDelays[name] <= world.WorldTick) && (Info.UnitLimits == null || !Info.UnitLimits.ContainsKey(name) || world.Actors.Count((Actor a) => a.Owner == player && a.Info.Name == name) < Info.UnitLimits[name]))
+				{
+					bot.QueueOrder(Order.StartProduction(productionQueue.Actor, name, 1));
+				}
+			}
 		}
 
 		// In cases where we want to build a specific unit but don't know the queue name (because there's more than one possibility)

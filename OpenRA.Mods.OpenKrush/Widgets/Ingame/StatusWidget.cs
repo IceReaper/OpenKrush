@@ -11,6 +11,8 @@
 
 #endregion
 
+using System;
+using System.Globalization;
 namespace OpenRA.Mods.OpenKrush.Widgets.Ingame;
 
 using Common.Traits;
@@ -42,9 +44,12 @@ public class StatusWidget : Widget
 
 	public override void Tick()
 	{
-		var numPowers = this.ingameUi.World.Players.Sum(player => player.PlayerActor.TraitOrDefault<SupportPowerManager>().Powers.Count(p => p.Value.Active));
-
-		this.Bounds.Height = 28 + (numPowers / 4 + (numPowers % 4 == 0 ? 0 : 1)) * this.powerHeight + (numPowers > 0 ? 5 : 0);
+		var count = 0;
+		foreach (var player in ingameUi.World.Players)
+			foreach (var power in player.PlayerActor.TraitOrDefault<SupportPowerManager>().Powers.Values)
+				if (power.Active)
+					count++;
+		Bounds.Height = 28 + (count / 4 + (count % 4 != 0 ? 1 : 0)) * powerHeight + (count > 0 ? 5 : 0);
 	}
 
 	public override void Draw()
@@ -61,48 +66,148 @@ public class StatusWidget : Widget
 		this.DrawSuperweapons();
 	}
 
-	private void DrawTimer()
+	void DrawTimer()
 	{
-		var text = WidgetUtils.FormatTime(this.ingameUi.World.WorldTick, false, this.ingameUi.World.Timestep);
-		this.font?.DrawText(text, new int2(this.RenderBounds.X + 10, this.RenderBounds.Y + 5), Color.White);
+		if (font == null)
+			return;
+		var world = ingameUi.World;
+		round19Clock.Update(Round19Seconds(world.WorldTick, world.Timestep), CultureInfo.CurrentCulture, time: true);
+		font.DrawText(round19Clock.Text, new int2(RenderBounds.X + 10, RenderBounds.Y + 5), Color.White);
 	}
 
-	private void DrawResources()
+	void DrawResources()
 	{
-		var text = (this.playerResources.Cash + this.playerResources.Resources).ToString();
-
-		this.font?.DrawText(
-			text,
-			new int2(this.RenderBounds.X + this.RenderBounds.Width - 10 - this.font.Measure(text).X, this.RenderBounds.Y + 5),
-			Color.White
-		);
+		if (font == null)
+			return;
+		round19Resources.Update(playerResources.Cash + playerResources.Resources, CultureInfo.CurrentCulture, time: false);
+		var text = round19Resources.Text;
+		font.DrawText(text, new int2(RenderBounds.X + RenderBounds.Width - 10 - font.Measure(text).X, RenderBounds.Y + 5), Color.White);
 	}
 
-	private void DrawSuperweapons()
+	void DrawSuperweapons()
 	{
-		var index = 0;
-
-		foreach (var player in this.ingameUi.World.Players)
+		if (font == null)
+			return;
+		var powerTimers = round19PowerTimers ??= new Round19PowerTimers();
+		var countdowns = powerTimers.Refresh(ingameUi.World);
+		for (var i = 0; i < countdowns.Count; i++)
 		{
-			var powers = player.PlayerActor.TraitOrDefault<SupportPowerManager>().Powers.Where(p => p.Value.Active).OrderBy(p => p.Value.RemainingTicks);
+			var row = countdowns[i];
+			var color = row.Player.Color;
+			var position = new int2(RenderBounds.X + 10 + i % 4 * ((RenderBounds.Width - 20) / 4), RenderBounds.Y + 25 + i / 4 * powerHeight);
+			font.DrawTextWithContrast(row.Countdown.Text, position, color, color.GetBrightness() > 0.5 ? Color.Black : Color.White, 1);
+		}
+	}
 
-			foreach (var power in powers)
+	private struct Round19Text
+	{
+		private int value;
+		private CultureInfo culture;
+		public string Text;
+		public void Update(int next, CultureInfo currentCulture, bool time)
+		{
+			if (Text == null || next != value || currentCulture != culture)
 			{
-				var text = WidgetUtils.FormatTime(power.Value.RemainingTicks, false, this.ingameUi.World.Timestep);
-
-				this.font?.DrawTextWithContrast(
-					text,
-					new int2(
-						this.RenderBounds.X + 10 + index % 4 * ((this.RenderBounds.Width - 20) / 4),
-						this.RenderBounds.Y + 25 + index / 4 * this.powerHeight
-					),
-					player.Color,
-					player.Color.GetBrightness() > .5 ? Color.Black : Color.White,
-					1
-				);
-
-				index++;
+				value = next;
+				culture = currentCulture;
+				Text = (time ? WidgetUtils.FormatTimeSeconds(next, leadingMinuteZero: false) : next.ToString(currentCulture));
 			}
 		}
 	}
+
+	private sealed class Round19PowerTimer
+	{
+		public Player Player;
+		public int PlayerIndex;
+		public int RosterIndex;
+		public int Ticks;
+		public Round19Text Countdown;
+	}
+
+	private sealed class Round19TimerOrder : IComparer<Round19PowerTimer>
+	{
+		public int Compare(Round19PowerTimer left, Round19PowerTimer right)
+		{
+			int num = left.PlayerIndex.CompareTo(right.PlayerIndex);
+			if (num != 0)
+			{
+				return num;
+			}
+
+			int num2 = left.Ticks.CompareTo(right.Ticks);
+			if (num2 == 0)
+			{
+				return left.RosterIndex.CompareTo(right.RosterIndex);
+			}
+
+			return num2;
+		}
+	}
+
+	private sealed class Round19PowerTimers
+	{
+		private readonly List<Round19PowerTimer> roster = new List<Round19PowerTimer>();
+		private readonly List<Round19PowerTimer> sorted = new List<Round19PowerTimer>();
+		private readonly Round19TimerOrder order = new Round19TimerOrder();
+		public List<Round19PowerTimer> Refresh(World world)
+		{
+			int timestep = world.Timestep;
+			CultureInfo currentCulture = CultureInfo.CurrentCulture;
+			int num = 0;
+			Player[] players = world.Players;
+			for (int i = 0; i < players.Length; i++)
+			{
+				Player player = players[i];
+				foreach (SupportPowerInstance value in player.PlayerActor.TraitOrDefault<SupportPowerManager>().Powers.Values)
+				{
+					if (value.Active)
+					{
+						if (num == roster.Count)
+						{
+							roster.Add(new Round19PowerTimer { RosterIndex = num });
+						}
+
+						Round19PowerTimer round19PowerTimer = roster[num++];
+						round19PowerTimer.Player = player;
+						round19PowerTimer.PlayerIndex = i;
+						round19PowerTimer.Ticks = value.RemainingTicks;
+						round19PowerTimer.Countdown.Update(Round19Seconds(round19PowerTimer.Ticks, timestep), currentCulture, time: true);
+					}
+				}
+			}
+
+			if (num != sorted.Count)
+			{
+				if (num < roster.Count)
+				{
+					roster.RemoveRange(num, roster.Count - num);
+				}
+
+				sorted.Clear();
+				sorted.AddRange(roster);
+				sorted.Sort(order);
+			}
+			else
+			{
+				for (int j = 1; j < sorted.Count; j++)
+				{
+					if (order.Compare(sorted[j - 1], sorted[j]) > 0)
+					{
+						sorted.Sort(order);
+						break;
+					}
+				}
+			}
+
+			return sorted;
+		}
+	}
+
+	private Round19Text round19Clock;
+
+	private Round19Text round19Resources;
+
+	private Round19PowerTimers round19PowerTimers;
+
+	static int Round19Seconds(int ticks, int timestep) => (int)Math.Ceiling((float)(ticks * timestep) / 1000f);
 }

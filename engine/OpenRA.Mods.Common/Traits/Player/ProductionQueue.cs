@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.LatePerformance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -309,21 +310,20 @@ namespace OpenRA.Mods.Common.Traits
 
 		protected void CancelUnbuildableItems()
 		{
-			if (Queue.Count == 0)
-				return;
-
-			var buildableNames = BuildableItems().Select(b => b.Name).ToHashSet();
-
-			// EndProduction removes the item from the queue, so we enumerate
-			// by index in reverse to avoid issues with index reassignment
-			for (var i = Queue.Count - 1; i >= 0; i--)
+			if (QueueCancellationPerformance.TryCancel(this, Queue, playerResources) || Queue.Count == 0)
 			{
-				if (buildableNames.Contains(Queue[i].Item))
-					continue;
+				return;
+			}
 
-				// Refund what's been paid so far
-				playerResources.GiveCash(Queue[i].TotalCost - Queue[i].RemainingCost);
-				EndProduction(Queue[i]);
+			HashSet<string> hashSet = (
+				from b in BuildableItems()select b.Name).ToHashSet();
+			for (int num = Queue.Count - 1; num >= 0; num--)
+			{
+				if (!hashSet.Contains(Queue[num].Item))
+				{
+					playerResources.GiveCash(Queue[num].TotalCost - Queue[num].RemainingCost);
+					EndProduction(Queue[num]);
+				}
 			}
 		}
 
@@ -584,6 +584,29 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			return false;
+		}
+
+		private Dictionary<string, bool> round17Eligibility;
+
+		internal Dictionary<string, bool> Round17TakeEligibility()
+		{
+			Dictionary<string, bool> dictionary = round17Eligibility;
+			round17Eligibility = null;
+			if (dictionary == null)
+			{
+				dictionary = new Dictionary<string, bool>(StringComparer.Ordinal);
+			}
+
+			return dictionary;
+		}
+
+		internal void Round17ReturnEligibility(Dictionary<string, bool> scratch)
+		{
+			scratch.Clear();
+			if (round17Eligibility == null)
+			{
+				round17Eligibility = scratch;
+			}
 		}
 	}
 

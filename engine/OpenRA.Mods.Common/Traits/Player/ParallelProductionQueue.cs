@@ -10,6 +10,7 @@
 #endregion
 
 using System.Linq;
+using System.Collections.Generic;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -26,22 +27,24 @@ namespace OpenRA.Mods.Common.Traits
 		protected override void TickInner(Actor self, bool allProductionPaused)
 		{
 			CancelUnbuildableItems();
-
-			var item = Queue.FirstOrDefault(i => !i.Paused);
-			if (item == null)
-				return;
-
-			var before = item.RemainingTime;
-			item.Tick(playerResources);
-
-			if (item.RemainingTime == before)
-				return;
-
-			// As we have progressed this actor type, we will move all queued items of this actor to the end.
-			foreach (var other in Queue.FindAll(a => a.Item == item.Item))
+			ProductionItem productionItem = null;
+			foreach (ProductionItem item in Queue)
 			{
-				Queue.Remove(other);
-				Queue.Add(other);
+				if (!item.Paused)
+				{
+					productionItem = item;
+					break;
+				}
+			}
+
+			if (productionItem != null)
+			{
+				int remainingTime = productionItem.RemainingTime;
+				productionItem.Tick(playerResources);
+				if (productionItem.RemainingTime != remainingTime)
+				{
+					Round17RotateGroup(productionItem.Item);
+				}
 			}
 		}
 
@@ -63,6 +66,48 @@ namespace OpenRA.Mods.Common.Traits
 				.ToList()
 				.Count;
 			return item.RemainingTimeActual * parallelBuilds;
+		}
+
+		private List<ProductionItem> round17Rotation;
+
+		private void Round17RotateGroup(string name)
+		{
+			List<ProductionItem> queue = Queue;
+			if (queue.Count < 2)
+			{
+				return;
+			}
+
+			List<ProductionItem> list = round17Rotation ?? (round17Rotation = new List<ProductionItem>());
+			int num = 0;
+			try
+			{
+				for (int i = 0; i < queue.Count; i++)
+				{
+					ProductionItem productionItem = queue[i];
+					if (productionItem.Item == name)
+					{
+						list.Add(productionItem);
+						continue;
+					}
+
+					if (num != i)
+					{
+						queue[num] = productionItem;
+					}
+
+					num++;
+				}
+
+				foreach (ProductionItem item in list)
+				{
+					queue[num++] = item;
+				}
+			}
+			finally
+			{
+				list.Clear();
+			}
 		}
 	}
 }

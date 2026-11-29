@@ -1,5 +1,5 @@
 Background@COLOR_CHOOSER:
-	Logic: ColorPickerLogic
+	Logic: ColorPickerLogic, WarcraftColorPickerLogic
 		PaletteColumns: 8
 		PalettePresetRows: 2
 		PaletteCustomRows: 1
@@ -41,6 +41,37 @@ Background@COLOR_CHOOSER:
 			Width: 80
 			Text: Palette
 			Font: Bold
+		Button@WARCRAFT_TAB_BUTTON:
+			X: 165
+			Y: PARENT_BOTTOM - 30
+			Height: 25
+			Width: 80
+			Text: WC3 24
+			Font: Bold
+		Background@WARCRAFT_TAB:
+			Background: dialog3
+			X: 5
+			Y: 5
+			Width: PARENT_RIGHT - 90
+			Height: PARENT_BOTTOM - 34
+			Visible: false
+			Children:
+				Label@WARCRAFT_TITLE:
+					X: 2
+					Y: 2
+					Width: PARENT_RIGHT - 4
+					Height: 13
+					Font: TinyBold
+					Align: Center
+					Text: Warcraft III - 24 Colors
+				Label@WARCRAFT_DESCRIPTION:
+					X: 2
+					Y: 104
+					Width: PARENT_RIGHT - 4
+					Height: 13
+					Font: TinyBold
+					Align: Center
+					Text: 01 Red
 		Background@MIXER_TAB:
 			Background: dialog3
 			X: 5
@@ -102,10 +133,19 @@ Background@COLOR_CHOOSER:
 							Children:
 								Label@LABEL:
 									Font: TinyBold
-									Width: PARENT_RIGHT
+									Width: PARENT_RIGHT / 2
 									Height: 13
 									Align: Center
-									Text: Custom Colors
+									Text: Team 1 - Warm
+									TextColor: F2DB18
+								Label@TEAM2_LABEL:
+									X: PARENT_RIGHT / 2
+									Width: PARENT_RIGHT / 2
+									Height: 13
+									Font: TinyBold
+									Align: Center
+									Text: Team 2 - Cool
+									TextColor: 18DDF2
 						Container@CUSTOM_AREA:
 							Width: PARENT_RIGHT - 4
 							Height: 31
@@ -119,3 +159,10 @@ Background@COLOR_CHOOSER:
 									Height: 29
 									Visible: false
 									ClickSound: ClickSound
+						ColorBlock@CUSTOM_TEAM_DIVIDER:
+							X: 117
+							Y: 89
+							Width: 2
+							Height: 29
+							Color: 161B25
+							IgnoreMouseOver: true

@@ -15,6 +15,7 @@ using System.Linq;
 using OpenRA.Mods.Common.Traits.BotModules.Squads;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Round4Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -147,17 +148,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		public bool IsNotHiddenUnit(Actor a)
 		{
-			var hasModifier = false;
-			var visModifiers = a.TraitsImplementing<IVisibilityModifier>();
-			foreach (var v in visModifiers)
-			{
-				if (v.IsVisible(a, Player))
-					return true;
-
-				hasModifier = true;
-			}
-
-			return !hasModifier;
+			return a.Round16IsVisibleToSquad(Player);
 		}
 
 		protected override void Created(Actor self)
@@ -254,40 +245,36 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
-		void FindNewUnits(IBot bot)
+		private void FindNewUnits(IBot bot)
 		{
-			var newUnits = World.ActorsHavingTrait<IPositionable>()
-				.Where(a => a.Owner == Player &&
-					!Info.ExcludeFromSquadsTypes.Contains(a.Info.Name) &&
-					!activeUnits.Contains(a));
-
-			foreach (var a in newUnits)
+			HashSet<Actor> hashSet = UnitMembership.For(this, activeUnits);
+			foreach (Actor item in PositionableGroups.For(World, Player))
 			{
-				if (Info.AirUnitsTypes.Contains(a.Info.Name))
+				if (!Info.ExcludeFromSquadsTypes.Contains(item.Info.Name) && !hashSet.Contains(item))
 				{
-					var air = GetSquadOfType(SquadType.Air);
-					if (air == null)
-						air = RegisterNewSquad(bot, SquadType.Air);
+					if (Info.AirUnitsTypes.Contains(item.Info.Name))
+					{
+						(GetSquadOfType(SquadType.Air) ?? RegisterNewSquad(bot, SquadType.Air)).Units.Add(item);
+					}
+					else if (Info.NavalUnitsTypes.Contains(item.Info.Name))
+					{
+						(GetSquadOfType(SquadType.Naval) ?? RegisterNewSquad(bot, SquadType.Naval)).Units.Add(item);
+					}
+					else
+					{
+						unitsHangingAroundTheBase.Add(item);
+					}
 
-					air.Units.Add(a);
+					activeUnits.Add(item);
+					hashSet.Add(item);
 				}
-				else if (Info.NavalUnitsTypes.Contains(a.Info.Name))
-				{
-					var ships = GetSquadOfType(SquadType.Naval);
-					if (ships == null)
-						ships = RegisterNewSquad(bot, SquadType.Naval);
-
-					ships.Units.Add(a);
-				}
-				else
-					unitsHangingAroundTheBase.Add(a);
-
-				activeUnits.Add(a);
 			}
 
-			// Notifying here rather than inside the loop, should be fine and saves a bunch of notification calls
-			foreach (var n in notifyIdleBaseUnits)
-				n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
+			IBotNotifyIdleBaseUnits[] array = notifyIdleBaseUnits;
+			for (int i = 0; i < array.Length; i++)
+			{
+				array[i].UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
+			}
 		}
 
 		void CreateAttackForce(IBot bot)

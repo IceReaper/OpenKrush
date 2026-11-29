@@ -13,6 +13,8 @@ using System.Collections.Generic;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using System;
+using System.Runtime.CompilerServices;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -29,7 +31,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new HiddenUnderShroud(this); }
 	}
 
-	public class HiddenUnderShroud : IDefaultVisibility, IRenderModifier
+	public class HiddenUnderShroud : IDefaultVisibility, IRenderModifier, IUnmodifiedScreenBounds, IRenderVisibilityFilter
 	{
 		protected readonly HiddenUnderShroudInfo Info;
 
@@ -67,6 +69,53 @@ namespace OpenRA.Mods.Common.Traits
 		IEnumerable<Rectangle> IRenderModifier.ModifyScreenBounds(Actor self, WorldRenderer wr, IEnumerable<Rectangle> bounds)
 		{
 			return bounds;
+		}
+
+		public bool ScreenBoundsUnmodified
+		{
+			get
+			{
+				if (!(GetType() == typeof(HiddenUnderShroud)))
+				{
+					return GetType() == typeof(HiddenUnderFog);
+				}
+
+				return true;
+			}
+		}
+
+		public bool IsVisibilityFilterOnly
+		{
+			get
+			{
+				if (!(GetType() == typeof(HiddenUnderShroud)))
+				{
+					return GetType() == typeof(HiddenUnderFog);
+				}
+
+				return true;
+			}
+		}
+
+		public Round18RadarVisibility Round18RadarCenterVisibility()
+		{
+			if (Info.Type != VisibilityType.CenterPosition)
+			{
+				return Round18RadarVisibility.NativeQuery;
+			}
+
+			Type type = GetType();
+			if (type == typeof(HiddenUnderShroud))
+			{
+				return Round18RadarVisibility.Explored;
+			}
+
+			if (type == typeof(HiddenUnderFog))
+			{
+				return Round18RadarVisibility.ExploredWithoutFog;
+			}
+
+			return Round18RadarVisibility.NativeQuery;
 		}
 	}
 }

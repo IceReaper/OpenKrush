@@ -2,7 +2,7 @@
 	AdvancedProduction:
 		Produces: infantry
 		RequiresCondition: !selfconstructing && !deconstructing
-	AdvancedProductionQueue:
+	AutoGarrisonQueue:
 		Type: infantry
 		InfiniteBuildLimit: 10
 	FocusInUi:

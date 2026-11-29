@@ -13,6 +13,7 @@ using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using System;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -32,7 +33,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new Interactable(this); }
 	}
 
-	public class Interactable : INotifyCreated, IMouseBounds
+	public class Interactable : INotifyCreated, IMouseBounds, IRectangleMouseBounds
 	{
 		readonly InteractableInfo info;
 		IAutoMouseBounds[] autoBounds;
@@ -47,25 +48,24 @@ namespace OpenRA.Mods.Common.Traits
 			autoBounds = self.TraitsImplementing<IAutoMouseBounds>().ToArray();
 		}
 
-		Rectangle AutoBounds(Actor self, WorldRenderer wr)
+		private Rectangle AutoBounds(Actor self, WorldRenderer wr)
 		{
-			return autoBounds.Select(s => s.AutoMouseoverBounds(self, wr)).FirstOrDefault(r => !r.IsEmpty);
+			IAutoMouseBounds[] array = autoBounds;
+			for (int i = 0; i < array.Length; i++)
+			{
+				Rectangle result = array[i].AutoMouseoverBounds(self, wr);
+				if (!result.IsEmpty)
+				{
+					return result;
+				}
+			}
+
+			return Rectangle.Empty;
 		}
 
-		Polygon Bounds(Actor self, WorldRenderer wr, WDist[] bounds)
+		private Polygon Bounds(Actor self, WorldRenderer wr, WDist[] bounds)
 		{
-			if (bounds == null)
-				return new Polygon(AutoBounds(self, wr));
-
-			// Convert from WDist to pixels
-			var size = new int2(bounds[0].Length * wr.TileSize.Width / wr.TileScale, bounds[1].Length * wr.TileSize.Height / wr.TileScale);
-
-			var offset = -size / 2;
-			if (bounds.Length > 2)
-				offset += new int2(bounds[2].Length * wr.TileSize.Width / wr.TileScale, bounds[3].Length * wr.TileSize.Height / wr.TileScale);
-
-			var xy = wr.ScreenPxPosition(self.CenterPosition) + offset;
-			return new Polygon(new Rectangle(xy.X, xy.Y, size.X, size.Y));
+			return new Polygon(Round11Rectangle(self, wr, bounds));
 		}
 
 		Polygon IMouseBounds.MouseoverBounds(Actor self, WorldRenderer wr)
@@ -75,7 +75,38 @@ namespace OpenRA.Mods.Common.Traits
 
 		public Rectangle DecorationBounds(Actor self, WorldRenderer wr)
 		{
-			return Bounds(self, wr, info.DecorationBounds ?? info.Bounds).BoundingRect;
+			return Round11Rectangle(self, wr, info.DecorationBounds ?? info.Bounds);
+		}
+
+		private Rectangle Round11Rectangle(Actor self, WorldRenderer renderer, WDist[] bounds)
+		{
+			if (bounds == null)
+			{
+				return AutoBounds(self, renderer);
+			}
+
+			int2 int3 = new int2(bounds[0].Length * renderer.TileSize.Width / renderer.TileScale, bounds[1].Length * renderer.TileSize.Height / renderer.TileScale);
+			int2 int4 = -int3 / 2;
+			if (bounds.Length > 2)
+			{
+				int4 += new int2(bounds[2].Length * renderer.TileSize.Width / renderer.TileScale, bounds[3].Length * renderer.TileSize.Height / renderer.TileScale);
+			}
+
+			int2 int5 = renderer.ScreenPxPosition(self.CenterPosition) + int4;
+			return new Rectangle(int5.X, int5.Y, int3.X, int3.Y);
+		}
+
+		public bool TryMouseoverRectangle(Actor self, WorldRenderer renderer, out Rectangle rectangle)
+		{
+			Type type = GetType();
+			if (type != typeof(Interactable) && type != typeof(Selectable))
+			{
+				rectangle = default;
+				return false;
+			}
+
+			rectangle = Round11Rectangle(self, renderer, info.Bounds);
+			return true;
 		}
 	}
 }

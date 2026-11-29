@@ -11,6 +11,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace OpenRA.Traits
 {
@@ -77,13 +79,15 @@ namespace OpenRA.Traits
 		class ShroudSource
 		{
 			public readonly SourceType Type;
-			public readonly PPos[] ProjectedCells;
+			public PPos[] ProjectedCells;
 
 			public ShroudSource(SourceType type, PPos[] projectedCells)
 			{
 				Type = type;
 				ProjectedCells = projectedCells;
 			}
+
+			public Round14Coverage round14Coverage;
 		}
 
 		readonly Actor self;
@@ -159,48 +163,89 @@ namespace OpenRA.Traits
 		void ITick.Tick(Actor self)
 		{
 			if (!anyCellTouched)
-				return;
-
-			anyCellTouched = false;
-
-			if (OnShroudChanged == null)
-				return;
-
-			// PERF: Parts of this loop are very hot.
-			// We loop over the direct index that represents the PPos in
-			// the ProjectedCellLayers, converting to a PPos only if
-			// it is needed (which is the uncommon case.)
-			var maxIndex = touched.MaxIndex;
-			for (var index = 0; index < maxIndex; index++)
 			{
-				// PERF: Most cells are not touched
-				if (!touched[index])
-					continue;
+				return;
+			}
 
-				touched[index] = false;
+			if (round4ForceDense && OnShroudChanged != null)
+			{
+				ResolveDenseIndexed(self);
+				return;
+			}
 
-				var type = ShroudCellType.Shroud;
-
-				if (explored[index])
+			if (OnShroudChanged != null && round4Touched != null)
+			{
+				int num = 0;
+				int num2 = touched.MaxIndex / 8;
+				ulong[] array = round4Touched;
+				foreach (ulong value in array)
 				{
-					var count = visibleCount[index];
-					if (!shroudGenerationEnabled || count > 0 || generatedShroudCount[index] == 0)
+					num += BitOperations.PopCount(value);
+					if (num > num2)
 					{
-						if (passiveVisibilityEnabled)
-							count += passiveVisibleCount[index];
-
-						type = count > 0 ? ShroudCellType.Visible : ShroudCellType.Fog;
+						ResolveDenseIndexed(self);
+						return;
 					}
 				}
+			}
 
-				// PERF: Most cells are unchanged
-				var oldResolvedType = resolvedType[index];
-				if (type != oldResolvedType)
+			anyCellTouched = false;
+			if (OnShroudChanged == null)
+			{
+				return;
+			}
+
+			if (round4Touched != null)
+			{
+				for (int j = 0; j < round4Touched.Length; j++)
 				{
-					resolvedType[index] = type;
-					var uv = touched.PPosFromIndex(index);
-					if (map.Contains(uv))
-						OnShroudChanged(uv);
+					int num3 = 0;
+					while (num3 < 64)
+					{
+						ulong num4 = round4Touched[j] & (ulong)(-1L << num3);
+						if (num4 == 0L)
+						{
+							break;
+						}
+
+						int num5 = BitOperations.TrailingZeroCount(num4);
+						int num6 = j * 64 + num5;
+						num3 = num5 + 1;
+						round4Touched[j] &= (ulong)(~(1L << num5));
+						touched[num6] = false;
+						ShroudCellType shroudCellType = ShroudCellType.Shroud;
+						if (explored[num6])
+						{
+							short num7 = visibleCount[num6];
+							if (!shroudGenerationEnabled || num7 > 0 || generatedShroudCount[num6] == 0)
+							{
+								if (passiveVisibilityEnabled)
+								{
+									num7 += passiveVisibleCount[num6];
+								}
+
+								shroudCellType = ((num7 <= 0) ? ShroudCellType.Fog : ShroudCellType.Visible);
+							}
+						}
+
+						ShroudCellType previous;
+						if (shroudCellType != (previous = resolvedType[num6]))
+						{
+							Round18SetResolvedCell(resolvedType, num6, shroudCellType, previous, this);
+							PPos pPos = touched.PPosFromIndex(num6);
+							if (map.Contains(pPos))
+							{
+								OnShroudChanged(pPos);
+							}
+						}
+
+						if (round4ForceDense)
+						{
+							ResolveTouchedTail(num6 + 1);
+							Hash = Sync.HashPlayer(self.Owner) + self.World.WorldTick;
+							return;
+						}
+					}
 				}
 			}
 
@@ -239,62 +284,83 @@ namespace OpenRA.Traits
 		public void AddSource(object key, SourceType type, PPos[] projectedCells)
 		{
 			if (sources.ContainsKey(key))
+			{
 				throw new InvalidOperationException("Attempting to add duplicate shroud source");
+			}
 
 			sources[key] = new ShroudSource(type, projectedCells);
-
-			foreach (var puv in projectedCells)
+			foreach (PPos pPos in projectedCells)
 			{
-				// Force cells outside the visible bounds invisible
-				if (!map.Contains(puv))
-					continue;
-
-				var index = touched.Index(puv);
-				touched[index] = true;
-				anyCellTouched = true;
-				switch (type)
+				if (map.Contains(pPos))
 				{
-					case SourceType.PassiveVisibility:
-						passiveVisibilityEnabled = true;
-						passiveVisibleCount[index]++;
-						explored[index] = true;
-						break;
-					case SourceType.Visibility:
-						visibleCount[index]++;
-						explored[index] = true;
-						break;
-					case SourceType.Shroud:
-						shroudGenerationEnabled = true;
-						generatedShroudCount[index]++;
-						break;
+					int index = touched.Index(pPos);
+					SetTouchedIndexed(index, value: true);
+					anyCellTouched = true;
+					switch (type)
+					{
+						case SourceType.PassiveVisibility:
+							passiveVisibilityEnabled = true;
+							passiveVisibleCount[index]++;
+							explored[index] = true;
+							break;
+						case SourceType.Visibility:
+							visibleCount[index]++;
+							explored[index] = true;
+							break;
+						case SourceType.Shroud:
+							shroudGenerationEnabled = true;
+							generatedShroudCount[index]++;
+							break;
+					}
 				}
 			}
 		}
 
 		public void RemoveSource(object key)
 		{
-			if (!sources.TryGetValue(key, out var state))
-				return;
-
-			foreach (var puv in state.ProjectedCells)
+			if (!sources.TryGetValue(key, out var value))
 			{
-				// Cells outside the visible bounds don't increment visibleCount
-				if (map.Contains(puv))
+				return;
+			}
+
+			Round14Coverage round14Coverage = value.round14Coverage;
+			if (round14Coverage.HasOffsets)
+			{
+				ProjectedCellLayer<short> projectedCellLayer = ((value.Type == SourceType.Visibility) ? visibleCount : passiveVisibleCount);
+				for (int i = 0; i < round14Coverage.Count; i++)
 				{
-					var index = touched.Index(puv);
-					touched[index] = true;
-					anyCellTouched = true;
-					switch (state.Type)
+					PPos pPos = round14Coverage.CellAt(i);
+					if (map.Contains(pPos))
 					{
-						case SourceType.PassiveVisibility:
-							passiveVisibleCount[index]--;
-							break;
-						case SourceType.Visibility:
-							visibleCount[index]--;
-							break;
-						case SourceType.Shroud:
-							generatedShroudCount[index]--;
-							break;
+						int index = touched.Index(pPos);
+						projectedCellLayer[index]--;
+						SetTouchedIndexed(index, value: true);
+						anyCellTouched = true;
+					}
+				}
+			}
+			else
+			{
+				PPos[] projectedCells = value.ProjectedCells;
+				foreach (PPos pPos2 in projectedCells)
+				{
+					if (map.Contains(pPos2))
+					{
+						int index2 = touched.Index(pPos2);
+						SetTouchedIndexed(index2, value: true);
+						anyCellTouched = true;
+						switch (value.Type)
+						{
+							case SourceType.PassiveVisibility:
+								passiveVisibleCount[index2]--;
+								break;
+							case SourceType.Visibility:
+								visibleCount[index2]--;
+								break;
+							case SourceType.Shroud:
+								generatedShroudCount[index2]--;
+								break;
+						}
 					}
 				}
 			}
@@ -304,14 +370,14 @@ namespace OpenRA.Traits
 
 		public void ExploreProjectedCells(World world, IEnumerable<PPos> cells)
 		{
-			foreach (var puv in cells)
+			foreach (PPos cell in cells)
 			{
-				if (map.Contains(puv))
+				if (map.Contains(cell))
 				{
-					var index = touched.Index(puv);
+					int index = touched.Index(cell);
 					if (!explored[index])
 					{
-						touched[index] = true;
+						SetTouchedIndexed(index, value: true);
 						anyCellTouched = true;
 						explored[index] = true;
 					}
@@ -321,12 +387,16 @@ namespace OpenRA.Traits
 
 		public void Explore(Shroud s)
 		{
+			InvalidateTouchedIndex();
 			if (map.Bounds != s.map.Bounds)
-				throw new ArgumentException("The map bounds of these shrouds do not match.", nameof(s));
-
-			foreach (var puv in map.ProjectedCells)
 			{
-				var index = touched.Index(puv);
+				throw new ArgumentException("The map bounds of these shrouds do not match.", "s");
+			}
+
+			PPos[] projectedCells = map.ProjectedCells;
+			foreach (PPos uv in projectedCells)
+			{
+				int index = touched.Index(uv);
 				if (!explored[index] && s.explored[index])
 				{
 					touched[index] = true;
@@ -338,9 +408,11 @@ namespace OpenRA.Traits
 
 		public void ExploreAll()
 		{
-			foreach (var puv in map.ProjectedCells)
+			InvalidateTouchedIndex();
+			PPos[] projectedCells = map.ProjectedCells;
+			foreach (PPos uv in projectedCells)
 			{
-				var index = touched.Index(puv);
+				int index = touched.Index(uv);
 				if (!explored[index])
 				{
 					touched[index] = true;
@@ -352,11 +424,13 @@ namespace OpenRA.Traits
 
 		public void ResetExploration()
 		{
-			foreach (var puv in map.ProjectedCells)
+			InvalidateTouchedIndex();
+			PPos[] projectedCells = map.ProjectedCells;
+			foreach (PPos uv in projectedCells)
 			{
-				var index = touched.Index(puv);
+				int index = touched.Index(uv);
 				touched[index] = true;
-				explored[index] = (visibleCount[index] + passiveVisibleCount[index]) > 0;
+				explored[index] = visibleCount[index] + passiveVisibleCount[index] > 0;
 			}
 
 			anyCellTouched = true;
@@ -425,6 +499,378 @@ namespace OpenRA.Traits
 			// Check that uv is inside the map area. There is nothing special
 			// about explored here: any of the CellLayers would have been suitable.
 			return explored.Contains(uv);
+		}
+
+		private ulong[] round4Touched;
+
+		private bool round4ForceDense;
+
+		private long round17ExplorationRevision;
+
+		private void ResolveDenseTouchedCells(Actor self)
+		{
+			if (!anyCellTouched)
+			{
+				return;
+			}
+
+			anyCellTouched = false;
+			if (OnShroudChanged == null)
+			{
+				return;
+			}
+
+			int maxIndex = touched.MaxIndex;
+			for (int i = 0; i < maxIndex; i++)
+			{
+				if (!touched[i])
+				{
+					continue;
+				}
+
+				touched[i] = false;
+				ShroudCellType shroudCellType = ShroudCellType.Shroud;
+				if (explored[i])
+				{
+					short num = visibleCount[i];
+					if (!shroudGenerationEnabled || num > 0 || generatedShroudCount[i] == 0)
+					{
+						if (passiveVisibilityEnabled)
+						{
+							num += passiveVisibleCount[i];
+						}
+
+						shroudCellType = ((num <= 0) ? ShroudCellType.Fog : ShroudCellType.Visible);
+					}
+				}
+
+				ShroudCellType previous;
+				ShroudCellType shroudCellType2 = (previous = resolvedType[i]);
+				if (shroudCellType != shroudCellType2)
+				{
+					Round18SetResolvedCell(resolvedType, i, shroudCellType, previous, this);
+					PPos pPos = touched.PPosFromIndex(i);
+					if (map.Contains(pPos))
+					{
+						OnShroudChanged(pPos);
+					}
+				}
+			}
+
+			Hash = Sync.HashPlayer(self.Owner) + self.World.WorldTick;
+		}
+
+		private void InvalidateTouchedIndex()
+		{
+			round4ForceDense = true;
+		}
+
+		private void SetTouchedIndexed(int index, bool value)
+		{
+			if (round4Touched == null)
+			{
+				round4Touched = new ulong[(touched.MaxIndex + 63) / 64];
+			}
+
+			if (!value || !touched[index])
+			{
+				touched[index] = value;
+				ulong num = (ulong)(1L << (index & 0x3F));
+				if (value)
+				{
+					round4Touched[index >> 6] |= num;
+				}
+				else
+				{
+					round4Touched[index >> 6] &= ~num;
+				}
+			}
+		}
+
+		private void ResolveTouchedTail(int first)
+		{
+			for (int i = first; i < touched.MaxIndex; i++)
+			{
+				if (!touched[i])
+				{
+					continue;
+				}
+
+				touched[i] = false;
+				ShroudCellType shroudCellType = ShroudCellType.Shroud;
+				if (explored[i])
+				{
+					short num = visibleCount[i];
+					if (!shroudGenerationEnabled || num > 0 || generatedShroudCount[i] == 0)
+					{
+						if (passiveVisibilityEnabled)
+						{
+							num += passiveVisibleCount[i];
+						}
+
+						shroudCellType = ((num <= 0) ? ShroudCellType.Fog : ShroudCellType.Visible);
+					}
+				}
+
+				ShroudCellType previous;
+				if (shroudCellType != (previous = resolvedType[i]))
+				{
+					Round18SetResolvedCell(resolvedType, i, shroudCellType, previous, this);
+					PPos pPos = touched.PPosFromIndex(i);
+					if (map.Contains(pPos))
+					{
+						OnShroudChanged(pPos);
+					}
+				}
+			}
+		}
+
+		private void ResolveDenseIndexed(Actor self)
+		{
+			round4ForceDense = false;
+			if (round4Touched != null)
+			{
+				Array.Clear(round4Touched, 0, round4Touched.Length);
+			}
+
+			ResolveDenseTouchedCells(self);
+			if (round4Touched == null)
+			{
+				return;
+			}
+
+			for (int i = 0; i < round4Touched.Length; i++)
+			{
+				ulong num = round4Touched[i];
+				while (num != 0L)
+				{
+					int num2 = BitOperations.TrailingZeroCount(num);
+					ulong num3 = (ulong)(1L << num2);
+					num &= ~num3;
+					if (!touched[i * 64 + num2])
+					{
+						round4Touched[i] &= ~num3;
+					}
+				}
+			}
+		}
+
+		public bool CanReplaceSourceCells(object key, SourceType type, PPos[] expected)
+		{
+			if (sources.TryGetValue(key, out var value) && value.Type == type && value.ProjectedCells == expected)
+			{
+				if (type != SourceType.Visibility)
+				{
+					return type == SourceType.PassiveVisibility;
+				}
+
+				return true;
+			}
+
+			return false;
+		}
+
+		public void ReplaceSourceCells(object key, SourceType type, PPos[] expected, PPos[] next, List<PPos> removed, List<PPos> added)
+		{
+			if (!CanReplaceSourceCells(key, type, expected))
+			{
+				throw new InvalidOperationException("Visibility source changed before commit");
+			}
+
+			ProjectedCellLayer<short> projectedCellLayer = ((type == SourceType.Visibility) ? visibleCount : passiveVisibleCount);
+			foreach (PPos item in removed)
+			{
+				if (map.Contains(item))
+				{
+					int index = explored.Index(item);
+					SetTouchedIndexed(index, value: true);
+					anyCellTouched = true;
+					projectedCellLayer[index]--;
+				}
+			}
+
+			foreach (PPos item2 in added)
+			{
+				if (map.Contains(item2))
+				{
+					projectedCellLayer[explored.Index(item2)]++;
+				}
+			}
+
+			foreach (PPos pPos in next)
+			{
+				if (map.Contains(pPos))
+				{
+					int index2 = explored.Index(pPos);
+					SetTouchedIndexed(index2, value: true);
+					anyCellTouched = true;
+					explored[index2] = true;
+					if (type == SourceType.PassiveVisibility)
+					{
+						passiveVisibilityEnabled = true;
+					}
+				}
+			}
+
+			sources[key] = new ShroudSource(type, next);
+		}
+
+		public bool CanReplaceIndexedSource(Map indexMap, object key, SourceType type, PPos[] expected)
+		{
+			if (indexMap == map)
+			{
+				return CanReplaceSourceCells(key, type, expected);
+			}
+
+			return false;
+		}
+
+		public void ReplaceIndexedSource(Map indexMap, object key, SourceType type, PPos[] expected, PPos[] cells, List<int> removed, List<int> added, List<int> covered)
+		{
+			if (indexMap != map || (type != SourceType.PassiveVisibility && type != SourceType.Visibility) || !sources.TryGetValue(key, out var value) || value.Type != type || value.ProjectedCells != expected)
+			{
+				throw new InvalidOperationException("Visibility source or projected grid changed before commit.");
+			}
+
+			bool flag = type == SourceType.PassiveVisibility;
+			ProjectedCellLayer<short> projectedCellLayer = (flag ? passiveVisibleCount : visibleCount);
+			foreach (int item in removed)
+			{
+				projectedCellLayer[item]--;
+				SetTouchedIndexed(item, value: true);
+			}
+
+			foreach (int item2 in added)
+			{
+				projectedCellLayer[item2]++;
+				SetTouchedIndexed(item2, value: true);
+			}
+
+			foreach (int item3 in covered)
+			{
+				if (!explored[item3])
+				{
+					explored[item3] = true;
+					SetTouchedIndexed(item3, value: true);
+				}
+			}
+
+			anyCellTouched |= removed.Count != 0 || covered.Count != 0;
+			passiveVisibilityEnabled |= flag && covered.Count != 0;
+			value.ProjectedCells = cells;
+		}
+
+		public void Round14AddMovingSource(object key, SourceType type, Round14Coverage coverage)
+		{
+			if (type != SourceType.Visibility && type != SourceType.PassiveVisibility)
+			{
+				throw new ArgumentOutOfRangeException("type");
+			}
+
+			if (sources.ContainsKey(key))
+			{
+				throw new InvalidOperationException("Attempting to add duplicate shroud source");
+			}
+
+			sources.Add(key, new ShroudSource(type, null) { round14Coverage = coverage });
+			ProjectedCellLayer<short> projectedCellLayer = ((type == SourceType.Visibility) ? visibleCount : passiveVisibleCount);
+			for (int i = 0; i < coverage.Count; i++)
+			{
+				PPos pPos = coverage.CellAt(i);
+				if (map.Contains(pPos))
+				{
+					int index = touched.Index(pPos);
+					projectedCellLayer[index]++;
+					explored[index] = true;
+					SetTouchedIndexed(index, value: true);
+					anyCellTouched = true;
+					passiveVisibilityEnabled |= type == SourceType.PassiveVisibility;
+				}
+			}
+		}
+
+		public bool Round14MatchesMovingSource(object key, SourceType type, Round14Coverage previous)
+		{
+			if (sources.TryGetValue(key, out var value) && value.Type == type && value.round14Coverage.HasOffsets)
+			{
+				return value.round14Coverage.SameAs(previous);
+			}
+
+			return false;
+		}
+
+		public void Round14ReplaceMovingSource(object key, SourceType type, Round14Coverage previous, Round14Coverage next, List<int> removed, List<int> added, List<int> covered)
+		{
+			if (!sources.TryGetValue(key, out var source) || source.Type != type || !source.round14Coverage.SameAs(previous))
+				throw new InvalidOperationException("Moving vision source changed before commit.");
+			if (type == SourceType.Visibility)
+			{
+				foreach (var index in removed)
+					Round19UpdateVisibleCount(index, -1);
+				foreach (var index in added)
+					Round19UpdateVisibleCount(index, 1);
+			}
+			else
+			{
+				foreach (var index in removed)
+				{
+					passiveVisibleCount[index]--;
+					SetTouchedIndexed(index, true);
+				}
+
+				foreach (var index in added)
+				{
+					passiveVisibleCount[index]++;
+					SetTouchedIndexed(index, true);
+				}
+			}
+
+			foreach (var index in covered)
+			{
+				if (explored[index])
+					continue;
+				explored[index] = true;
+				SetTouchedIndexed(index, true);
+			}
+
+			// Preserve the shroud update/hash cadence even when all touched cells remain visible.
+			anyCellTouched |= removed.Count != 0 || covered.Count != 0;
+			passiveVisibilityEnabled |= type == SourceType.PassiveVisibility && covered.Count != 0;
+			source.round14Coverage = next;
+		}
+
+		public long Round17GetExplorationRevision()
+		{
+			return round17ExplorationRevision;
+		}
+
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+		private static void Round18SetResolvedCell(ProjectedCellLayer<ShroudCellType> layer, int index, ShroudCellType resolved, ShroudCellType previous, Shroud shroud)
+		{
+			layer[index] = resolved;
+			if (previous == ShroudCellType.Shroud != (resolved == ShroudCellType.Shroud))
+			{
+				shroud.round17ExplorationRevision++;
+			}
+		}
+
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+		void Round19UpdateVisibleCount(int index, int delta)
+		{
+			var before = visibleCount[index];
+			var after = unchecked((short)(before + delta));
+			visibleCount[index] = after;
+			if (before > 0 && after > 0)
+			{
+				if (!passiveVisibilityEnabled)
+					return;
+				// Resolve uses short arithmetic for combined active and passive coverage.
+				var passive = passiveVisibleCount[index];
+				if ((unchecked((short)(before + passive)) > 0) == (unchecked((short)(after + passive)) > 0))
+					return;
+			}
+
+			SetTouchedIndexed(index, true);
 		}
 	}
 }

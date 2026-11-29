@@ -11,6 +11,8 @@
 
 #endregion
 
+using System.Reflection;
+using OpenRA.Network;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Researching.LobbyOptions;
 
 using JetBrains.Annotations;
@@ -28,38 +30,39 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions
 
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
-		var values = new Dictionary<string, string>();
-
-		foreach (var actorInfo in mapPreview.LoadRuleset().Actors.Values)
+		Dictionary<string, string> dictionary = new Dictionary<string, string>();
+		foreach (ActorInfo value in RulesForTechOptions(mapPreview).Actors.Values)
 		{
-			var techLevelBuildableInfo = actorInfo.TraitInfoOrDefault<TechLevelBuildableInfo>();
-
-			if (techLevelBuildableInfo == null)
-				continue;
-
-			this.MaxTechLevel = Math.Max(this.MaxTechLevel, techLevelBuildableInfo.Level);
+			TechLevelBuildableInfo techLevelBuildableInfo = value.TraitInfoOrDefault<TechLevelBuildableInfo>();
+			if (techLevelBuildableInfo != null)
+			{
+				MaxTechLevel = Math.Max(MaxTechLevel, techLevelBuildableInfo.Level);
+			}
 		}
 
-		// We start at 1, otherwise building a research building makes no sense!
-		for (var i = 1; i <= this.MaxTechLevel; i++)
-			values.Add(i.ToString(), i.ToString());
+		for (int i = 1; i <= MaxTechLevel; i++)
+		{
+			dictionary.Add(i.ToString(), i.ToString());
+		}
 
-		yield return new LobbyOption(
-			TechLimitInfo.Id,
-			"Limit",
-			"Maximum tech level.",
-			true,
-			0,
-			new ReadOnlyDictionary<string, string>(values),
-			this.MaxTechLevel.ToString(),
-			false,
-			ResearchUtils.LobbyOptionsCategory
-		);
+		yield return new LobbyOption("TechLimit", "Limit", "Maximum tech level.", visible: true, 0, new ReadOnlyDictionary<string, string>(dictionary), MaxTechLevel.ToString(), locked: false, "research");
 	}
 
 	public override object Create(ActorInitializer init)
 	{
 		return new TechLimit(this);
+	}
+
+	internal static Ruleset RulesForTechOptions(MapPreview preview)
+	{
+		FieldInfo field = typeof(Game).GetField("OrderManager", BindingFlags.Static | BindingFlags.NonPublic);
+		World world = ((field == null) ? null : (field.GetValue(null) as OrderManager))?.World;
+		if (world != null && world.Type != WorldType.Shellmap && world.Map.Uid == preview.Uid)
+		{
+			return world.Map.Rules;
+		}
+
+		return preview.LoadRuleset();
 	}
 }
 

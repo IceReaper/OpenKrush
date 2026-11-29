@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -159,71 +160,99 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void InflictDamage(Actor self, Actor attacker, Damage damage, bool ignoreModifiers)
 		{
-			// Overkill! Don't count extra hits as more kills!
 			if (IsDead)
+			{
 				return;
+			}
 
-			var oldState = DamageState;
-
-			// Apply any damage modifiers
+			DamageState damageState = DamageState;
 			if (!ignoreModifiers && damage.Value > 0)
 			{
-				// PERF: Util.ApplyPercentageModifiers has been manually inlined to
-				// avoid unnecessary loop enumerations and allocations
-				var appliedDamage = (decimal)damage.Value;
-				foreach (var dm in damageModifiers)
+				decimal num = damage.Value;
+				IDamageModifier[] array = damageModifiers;
+				foreach (IDamageModifier damageModifier in array)
 				{
-					var modifier = dm.GetDamageModifier(attacker, damage);
-					if (modifier != 100)
-						appliedDamage *= modifier / 100m;
+					int damageModifier2 = damageModifier.GetDamageModifier(attacker, damage);
+					if (damageModifier2 != 100)
+					{
+						num *= (decimal)damageModifier2 / 100m;
+					}
 				}
 
-				foreach (var dm in damageModifiersPlayer)
+				IDamageModifier[] array2 = damageModifiersPlayer;
+				foreach (IDamageModifier damageModifier3 in array2)
 				{
-					var modifier = dm.GetDamageModifier(attacker, damage);
-					if (modifier != 100)
-						appliedDamage *= modifier / 100m;
+					int damageModifier4 = damageModifier3.GetDamageModifier(attacker, damage);
+					if (damageModifier4 != 100)
+					{
+						num *= (decimal)damageModifier4 / 100m;
+					}
 				}
 
-				damage = new Damage((int)appliedDamage, damage.DamageTypes);
+				damage = new Damage((int)num, damage.DamageTypes);
 			}
 
 			hp = (hp - damage.Value).Clamp(0, MaxHP);
-
-			var ai = new AttackInfo
+			AttackInfo attackInfo = new AttackInfo
 			{
 				Attacker = attacker,
 				Damage = damage,
 				DamageState = DamageState,
-				PreviousDamageState = oldState,
+				PreviousDamageState = damageState
 			};
+			LocalDefense.OnDamage(self, attackInfo);
+			INotifyDamage[] array3 = this.notifyDamage;
+			foreach (INotifyDamage notifyDamage in array3)
+			{
+				notifyDamage.Damaged(self, attackInfo);
+			}
 
-			foreach (var nd in notifyDamage)
-				nd.Damaged(self, ai);
-			foreach (var nd in notifyDamagePlayer)
-				nd.Damaged(self, ai);
+			INotifyDamage[] array4 = notifyDamagePlayer;
+			foreach (INotifyDamage notifyDamage2 in array4)
+			{
+				notifyDamage2.Damaged(self, attackInfo);
+			}
 
-			if (DamageState != oldState)
-				foreach (var nd in notifyDamageStateChanged)
-					nd.DamageStateChanged(self, ai);
+			if (DamageState != damageState)
+			{
+				INotifyDamageStateChanged[] array5 = this.notifyDamageStateChanged;
+				foreach (INotifyDamageStateChanged notifyDamageStateChanged in array5)
+				{
+					notifyDamageStateChanged.DamageStateChanged(self, attackInfo);
+				}
+			}
 
 			if (Info.NotifyAppliedDamage && attacker != null && attacker.IsInWorld && !attacker.IsDead)
 			{
-				foreach (var nd in attacker.TraitsImplementing<INotifyAppliedDamage>())
-					nd.AppliedDamage(attacker, self, ai);
-				foreach (var nd in attacker.Owner.PlayerActor.TraitsImplementing<INotifyAppliedDamage>())
-					nd.AppliedDamage(attacker, self, ai);
+				foreach (INotifyAppliedDamage item in attacker.TraitsImplementing<INotifyAppliedDamage>())
+				{
+					item.AppliedDamage(attacker, self, attackInfo);
+				}
+
+				foreach (INotifyAppliedDamage item2 in attacker.Owner.PlayerActor.TraitsImplementing<INotifyAppliedDamage>())
+				{
+					item2.AppliedDamage(attacker, self, attackInfo);
+				}
 			}
 
 			if (hp == 0)
 			{
-				foreach (var nd in notifyKilled)
-					nd.Killed(self, ai);
-				foreach (var nd in notifyKilledPlayer)
-					nd.Killed(self, ai);
+				INotifyKilled[] array6 = this.notifyKilled;
+				foreach (INotifyKilled notifyKilled in array6)
+				{
+					notifyKilled.Killed(self, attackInfo);
+				}
+
+				INotifyKilled[] array7 = notifyKilledPlayer;
+				foreach (INotifyKilled notifyKilled2 in array7)
+				{
+					notifyKilled2.Killed(self, attackInfo);
+				}
 
 				if (RemoveOnDeath)
+				{
 					self.Dispose();
+				}
 			}
 		}
 

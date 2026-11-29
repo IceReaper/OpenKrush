@@ -16,6 +16,7 @@ using OpenRA.Mods.Common.Widgets.Logic;
 using OpenRA.Network;
 using OpenRA.Support;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.TeamSpawns;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -92,21 +93,17 @@ namespace OpenRA.Mods.Common.Traits
 
 		int IAssignSpawnPointsInfo.AssignSpawnPoint(object stateObject, Session lobbyInfo, Session.Client client, MersenneTwister playerRandom)
 		{
-			var state = (AssignSpawnLocationsState)stateObject;
-			var separateTeamSpawns = lobbyInfo.GlobalSettings.OptionOrDefault("separateteamspawns", SeparateTeamSpawnsCheckboxEnabled);
-
+			AssignSpawnLocationsState state = (AssignSpawnLocationsState)stateObject;
+			bool separate = lobbyInfo.GlobalSettings.OptionOrDefault("separateteamspawns", SeparateTeamSpawnsCheckboxEnabled);
 			if (client.SpawnPoint > 0 && client.SpawnPoint <= state.SpawnLocations.Length)
+			{
 				return client.SpawnPoint;
+			}
 
-			var spawnPoint = state.OccupiedSpawnPoints.Count == 0 || !separateTeamSpawns
-				? state.AvailableSpawnPoints.Random(playerRandom)
-				: state.AvailableSpawnPoints // pick the most distant spawnpoint from everyone else
-					.Select(s => (Cell: state.SpawnLocations[s - 1], Index: s))
-					.MaxBy(s => state.OccupiedSpawnPoints.Sum(kv => (state.SpawnLocations[kv.Key - 1] - s.Cell).LengthSquared)).Index;
-
-			state.AvailableSpawnPoints.Remove(spawnPoint);
-			state.OccupiedSpawnPoints.Add(spawnPoint, client);
-			return spawnPoint;
+			int num = TeamSpawnSeparation.Pick(state.SpawnLocations, state.AvailableSpawnPoints, state.OccupiedSpawnPoints, client, playerRandom, separate);
+			state.AvailableSpawnPoints.Remove(num);
+			state.OccupiedSpawnPoints.Add(num, client);
+			return num;
 		}
 	}
 
@@ -151,17 +148,14 @@ namespace OpenRA.Mods.Common.Traits
 		CPos IAssignSpawnPoints.AssignHomeLocation(World world, Session.Client client, MersenneTwister playerRandom)
 		{
 			if (client.SpawnPoint > 0 && client.SpawnPoint <= spawnLocations.Length)
+			{
 				return spawnLocations[client.SpawnPoint - 1];
+			}
 
-			var spawnPoint = occupiedSpawnPoints.Count == 0 || !separateTeamSpawns
-				? availableSpawnPoints.Random(playerRandom)
-				: availableSpawnPoints // pick the most distant spawnpoint from everyone else
-					.Select(s => (Cell: spawnLocations[s - 1], Index: s))
-					.MaxBy(s => occupiedSpawnPoints.Sum(kv => (spawnLocations[kv.Key - 1] - s.Cell).LengthSquared)).Index;
-
-			availableSpawnPoints.Remove(spawnPoint);
-			occupiedSpawnPoints.Add(spawnPoint, client);
-			return spawnLocations[spawnPoint - 1];
+			int num = TeamSpawnSeparation.Pick(spawnLocations, availableSpawnPoints, occupiedSpawnPoints, client, playerRandom, separateTeamSpawns);
+			availableSpawnPoints.Remove(num);
+			occupiedSpawnPoints.Add(num, client);
+			return spawnLocations[num - 1];
 		}
 
 		int IAssignSpawnPoints.SpawnPointForPlayer(Player player)

@@ -12,6 +12,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Collections.ObjectModel;
 
 namespace OpenRA.Traits
 {
@@ -25,7 +26,7 @@ namespace OpenRA.Traits
 		readonly Actor actor;
 		readonly FrozenActor frozen;
 		readonly WPos terrainCenterPosition;
-		readonly WPos[] terrainPositions;
+		private readonly IReadOnlyList<WPos> terrainPositions;
 		readonly CPos? cell;
 		readonly SubCell? subCell;
 		readonly int generation;
@@ -83,7 +84,26 @@ namespace OpenRA.Traits
 		}
 
 		public static Target FromPos(WPos p) { return new Target(p); }
-		public static Target FromTargetPositions(in Target t) { return new Target(t.CenterPosition, t.Positions.ToArray()); }
+		public static Target FromTargetPositions(in Target t)
+		{
+			WPos centerPosition = t.CenterPosition;
+			TargetType targetType = t.Type;
+			if (targetType == TargetType.Actor && t.actor.Round18ShareTargetPositions(centerPosition, out var snapshot))
+			{
+				return new Target(centerPosition, snapshot);
+			}
+
+			if (targetType == TargetType.FrozenActor)
+			{
+				ReadOnlyCollection<WPos> readOnlyCollection = t.frozen.Round18ReadSharedPositions();
+				if (readOnlyCollection != null)
+				{
+					return new Target(centerPosition, readOnlyCollection);
+				}
+			}
+
+			return new Target(centerPosition, t.Positions.ToArray());
+		}
 		public static Target FromCell(World w, CPos c, SubCell subCell = SubCell.FullCell) { return new Target(w, c, subCell); }
 		public static Target FromActor(Actor a) { return a != null ? new Target(a) : Invalid; }
 		public static Target FromFrozenActor(FrozenActor fa) { return new Target(fa); }
@@ -198,11 +218,17 @@ namespace OpenRA.Traits
 
 		public bool IsInRange(WPos origin, WDist range)
 		{
-			if (Type == TargetType.Invalid)
-				return false;
+			using TargetPositionCursor targetPositionCursor = Round11Positions();
+			long lengthSquared = range.LengthSquared;
+			while (targetPositionCursor.MoveNext())
+			{
+				if ((targetPositionCursor.Current - origin).HorizontalLengthSquared <= lengthSquared)
+				{
+					return true;
+				}
+			}
 
-			// Target ranges are calculated in 2D, so ignore height differences
-			return Positions.Any(t => (t - origin).HorizontalLengthSquared <= range.LengthSquared);
+			return false;
 		}
 
 		public override string ToString()
@@ -230,5 +256,65 @@ namespace OpenRA.Traits
 		internal CPos? SerializableCell => cell;
 		internal SubCell? SerializableSubCell => subCell;
 		internal WPos SerializablePos => terrainCenterPosition;
+
+		private TargetPositionCursor Round11Positions()
+		{
+			return Type switch
+			{
+				TargetType.Actor => actor.Round11TargetPositions(),
+				TargetType.FrozenActor => new TargetPositionCursor(frozen.TargetablePositions),
+				TargetType.Terrain => new TargetPositionCursor(terrainPositions),
+				_ => default,
+			};
+		}
+
+		public bool Round11IsInRangeBand(WPos origin, long inner, long outer)
+		{
+			using TargetPositionCursor targetPositionCursor = Round11Positions();
+			bool flag = false;
+			while (targetPositionCursor.MoveNext())
+			{
+				long horizontalLengthSquared = (targetPositionCursor.Current - origin).HorizontalLengthSquared;
+				if (horizontalLengthSquared <= inner)
+				{
+					return false;
+				}
+
+				flag |= horizontalLengthSquared <= outer;
+			}
+
+			return flag;
+		}
+
+		public WPos Round11ClosestPositionTo(WPos origin)
+		{
+			using TargetPositionCursor targetPositionCursor = Round11Positions();
+			if (!targetPositionCursor.MoveNext())
+			{
+				return default;
+			}
+
+			WPos a = targetPositionCursor.Current;
+			long num = (a - origin).LengthSquared;
+			while (targetPositionCursor.MoveNext())
+			{
+				long lengthSquared = (targetPositionCursor.Current - origin).LengthSquared;
+				if (lengthSquared < num)
+				{
+					num = lengthSquared;
+					a = targetPositionCursor.Current;
+				}
+			}
+
+			return a;
+		}
+
+		private Target(WPos center, IReadOnlyList<WPos> positions)
+		{
+			this = default;
+			type = TargetType.Terrain;
+			terrainCenterPosition = center;
+			terrainPositions = positions;
+		}
 	}
 }

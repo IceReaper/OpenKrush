@@ -56,45 +56,61 @@ namespace OpenRA.Mods.Common.Server
 			}
 		}
 
-		public void Tick(S server)
+		public void Tick(OpenRA.Server.Server server)
 		{
-			// Force an update if the last one was too long ago so the advertisement doesn't time out
-			if (Game.RunTime - lastChanged > MasterPingInterval)
-				lastChanged = Game.RunTime;
-
-			// Update the master server and LAN clients if something has changed
-			// Note that isBusy is set while the master server ping is running on a
-			// background thread, and limits LAN pings as well as master server pings for simplicity.
-			if (!isBusy && ((lastChanged > lastPing && Game.RunTime - lastPing > RateLimitInterval) || isInitialPing))
+			bool advertiseOnline = server.Settings.AdvertiseOnline;
+			bool flag = round17LanActive;
+			if (advertiseOnline | flag)
 			{
-				var gs = new GameServer(server);
-				if (server.Settings.AdvertiseOnline)
-					UpdateMasterServer(server, gs.ToPOSTData(false));
+				if (Game.RunTime - lastChanged > 180000)
+				{
+					lastChanged = Game.RunTime;
+				}
 
-				if (LanGameBeacon != null)
-					LanGameBeacon.BeaconData = gs.ToPOSTData(true);
+				if (!isBusy && ((lastChanged > lastPing && Game.RunTime - lastPing > 1000) || (advertiseOnline && isInitialPing) || (flag && !round17LanAnnounced)))
+				{
+					GameServer gameServer = new GameServer(server);
+					if (advertiseOnline)
+					{
+						UpdateMasterServer(server, gameServer.ToPOSTData(lanGame: false));
+					}
 
-				lastPing = Game.RunTime;
+					if (flag)
+					{
+						LanGameBeacon.BeaconData = gameServer.ToPOSTData(lanGame: true);
+						round17LanAnnounced = true;
+					}
+
+					lastPing = Game.RunTime;
+				}
 			}
 
 			lock (masterServerMessages)
+			{
 				while (masterServerMessages.Count > 0)
+				{
 					server.SendMessage(masterServerMessages.Dequeue());
+				}
+			}
 		}
 
-		void INotifyServerStart.ServerStarted(S server)
+		void INotifyServerStart.ServerStarted(OpenRA.Server.Server server)
 		{
 			if (server.Type != ServerType.Local && LanGameBeacon != null)
+			{
 				LanGameBeacon.Start();
+				round17LanAnnounced = false;
+				round17LanActive = true;
+			}
 		}
 
-		void INotifyServerShutdown.ServerShutdown(S server)
+		void INotifyServerShutdown.ServerShutdown(OpenRA.Server.Server server)
 		{
+			round17LanActive = false;
 			if (server.Settings.AdvertiseOnline)
 			{
-				// Announce that the game has ended to remove it from the list.
-				var gameServer = new GameServer(server);
-				UpdateMasterServer(server, gameServer.ToPOSTData(false));
+				GameServer gameServer = new GameServer(server);
+				UpdateMasterServer(server, gameServer.ToPOSTData(lanGame: false));
 			}
 
 			LanGameBeacon?.Stop();
@@ -110,10 +126,10 @@ namespace OpenRA.Mods.Common.Server
 			lastChanged = Game.RunTime;
 		}
 
-		public void GameEnded(S server)
+		public void GameEnded(OpenRA.Server.Server server)
 		{
+			round17LanActive = false;
 			LanGameBeacon?.Stop();
-
 			lastChanged = Game.RunTime;
 		}
 
@@ -176,5 +192,9 @@ namespace OpenRA.Mods.Common.Server
 				isBusy = false;
 			});
 		}
+
+		private bool round17LanActive;
+
+		private bool round17LanAnnounced;
 	}
 }

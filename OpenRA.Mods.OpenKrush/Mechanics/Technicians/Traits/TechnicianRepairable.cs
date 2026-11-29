@@ -76,15 +76,21 @@ public class TechnicianRepairable : ConditionalTrait<TechnicianRepairableInfo>, 
 
 	void ITick.Tick(Actor self)
 	{
-		foreach (var repairTask in this.repairTasks.ToList())
+		if (repairTasks.Count == 0)
 		{
-			var amount = repairTask.Amount / repairTask.Duration;
-			repairTask.Amount -= amount;
-			repairTask.Duration -= 1;
-			self.InflictDamage(self, new(-amount));
+			return;
+		}
 
-			if (repairTask.Duration == 0)
-				this.repairTasks.Remove(repairTask);
+		foreach (RepairTask item in repairTasks.ToList())
+		{
+			int num = item.Amount / item.Duration;
+			item.Amount -= num;
+			item.Duration--;
+			self.InflictDamage(self, new Damage(-num));
+			if (item.Duration == 0)
+			{
+				repairTasks.Remove(item);
+			}
 		}
 	}
 

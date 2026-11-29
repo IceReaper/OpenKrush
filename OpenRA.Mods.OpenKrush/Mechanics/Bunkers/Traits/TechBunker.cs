@@ -144,62 +144,52 @@ public class TechBunker : AdvancedProduction, ITick
 
 	void ITick.Tick(Actor self)
 	{
-		switch (this.State)
+		switch (State)
 		{
 			case TechBunkerState.ClosedLocked:
-				if (this.timer++ >= this.info.UnlockAfter && self.World.SharedRandom.Next(0, this.info.UnlockChance) == 0)
+				if (timer++ >= info.UnlockAfter && self.World.SharedRandom.Next(0, info.UnlockChance) == 0)
 				{
-					this.State = TechBunkerState.ClosedUnlocked;
-					this.timer = 0;
+					State = TechBunkerState.ClosedUnlocked;
+					timer = 0;
 				}
 
 				break;
-
 			case TechBunkerState.ClosedUnlocked:
-				if (this.usage.Usage != TechBunkerUsageType.Proximity)
-					break;
-
-				var nearbyActors = self.World.FindActorsInCircle(self.CenterPosition, this.info.TriggerRadius)
-					.Where(actor => !actor.Owner.NonCombatant)
-					.ToArray();
-
-				if (!nearbyActors.Any())
-					return;
-
-				this.Use(self, nearbyActors[self.World.SharedRandom.Next(0, nearbyActors.Length - 1)].Owner);
-
-				break;
-
-			case TechBunkerState.Opened:
-				if (this.uses.Uses == TechBunkerUsesType.Infinitely && this.info.LockAfter != -1 && this.timer++ >= this.info.LockAfter)
+				if (usage.Usage == TechBunkerUsageType.Proximity)
 				{
-					this.State = TechBunkerState.Closing;
-					this.timer = 0;
-
-					this.withSpriteBody.PlayCustomAnimationBackwards(
-						self,
-						this.info.SequenceOpening,
-						() =>
-						{
-							this.State = TechBunkerState.ClosedLocked;
-							this.withSpriteBody.CancelCustomAnimation(self);
-						}
-					);
-
-					if (this.info.SoundClose.Any())
-						Game.Sound.Play(SoundType.World, this.info.SoundClose.Random(self.World.SharedRandom), self.CenterPosition);
+					Actor[] array = (
+						from actor in self.World.FindActorsInCircle(self.CenterPosition, info.TriggerRadius)
+						where !actor.Owner.NonCombatant
+						select actor).ToArray();
+					if (array.Any())
+					{
+						Use(self, array[self.World.SharedRandom.Next(0, array.Length)].Owner);
+					}
 				}
 
 				break;
+			case TechBunkerState.Opened:
+				if (uses.Uses == TechBunkerUsesType.Infinitely && info.LockAfter != -1 && timer++ >= info.LockAfter)
+				{
+					State = TechBunkerState.Closing;
+					timer = 0;
+					withSpriteBody.PlayCustomAnimationBackwards(self, info.SequenceOpening, () =>
+					{
+						State = TechBunkerState.ClosedLocked;
+						withSpriteBody.CancelCustomAnimation(self);
+					});
+					if (info.SoundClose.Any())
+					{
+						Game.Sound.Play(SoundType.World, info.SoundClose.Random(self.World.SharedRandom), self.CenterPosition);
+					}
+				}
 
-			case TechBunkerState.Opening:
 				break;
-
+			default:
+				throw new ArgumentOutOfRangeException(Enum.GetName(State));
+			case TechBunkerState.Opening:
 			case TechBunkerState.Closing:
 				break;
-
-			default:
-				throw new ArgumentOutOfRangeException(Enum.GetName(this.State));
 		}
 	}
 

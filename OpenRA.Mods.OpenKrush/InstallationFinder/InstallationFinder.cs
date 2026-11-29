@@ -163,37 +163,35 @@ public static class InstallationFinder
 
 	private static Dictionary<string, string> ParseGameManifest(string path)
 	{
-		var regex = new Regex("^\\s*\"(?<key>[^\"]*)\"\\s*\"(?<value>[^\"]*)\"\\s*$");
-		var result = new Dictionary<string, string>();
-
-		using var s = new FileStream(path, FileMode.Open);
-
-		foreach (var line in s.ReadAllLines())
+		Regex regex = new Regex("^\\s*\"(?<key>[^\"]*)\"\\s*\"(?<value>[^\"]*)\"\\s*$");
+		Dictionary<string, string> dictionary = new Dictionary<string, string>();
+		using FileStream s = new FileStream(path, FileMode.Open, FileAccess.Read);
+		foreach (string item in s.ReadAllLines())
 		{
-			var match = regex.Match(line);
-
+			Match match = regex.Match(item);
 			if (match.Success)
-				result[match.Groups["key"].Value] = match.Groups["value"].Value;
+			{
+				dictionary[match.Groups["key"].Value] = match.Groups["value"].Value;
+			}
 		}
 
-		return result;
+		return dictionary;
 	}
 
 	private static List<Tuple<string, string>> ParseLibraryManifest(string path)
 	{
-		var regex = new Regex("^\\s*\"(?<key>[^\"]*)\"\\s*\"(?<value>[^\"]*)\"\\s*$");
-		var result = new List<Tuple<string, string>>();
-
-		using var s = new FileStream(path, FileMode.Open);
-
-		foreach (var line in s.ReadAllLines())
+		Regex regex = new Regex("^\\s*\"(?<key>[^\"]*)\"\\s*\"(?<value>[^\"]*)\"\\s*$");
+		List<Tuple<string, string>> list = new List<Tuple<string, string>>();
+		using FileStream s = new FileStream(path, FileMode.Open, FileAccess.Read);
+		foreach (string item in s.ReadAllLines())
 		{
-			var match = regex.Match(line);
-
+			Match match = regex.Match(item);
 			if (match.Success)
-				result.Add(new(match.Groups["key"].Value, match.Groups["value"].Value));
+			{
+				list.Add(new Tuple<string, string>(match.Groups["key"].Value, match.Groups["value"].Value));
+			}
 		}
 
-		return result;
+		return list;
 	}
 }

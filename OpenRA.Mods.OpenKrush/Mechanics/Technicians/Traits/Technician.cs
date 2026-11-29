@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoGarrison;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Technicians.Traits;
 
 using Activities;
@@ -76,16 +77,11 @@ public class Technician : IIssueOrder, IResolveOrder, IOrderVoice
 
 	void IResolveOrder.ResolveOrder(Actor self, Order order)
 	{
-		if (order.OrderString != TechnicianEnterOrderTargeter.Id)
-			return;
-
-		if (order.Target.Type != TargetType.Actor || order.Target.Actor == null)
-			return;
-
-		if (!TechnicianUtils.CanEnter(self, order.Target.Actor, out _))
-			return;
-
-		self.QueueActivity(order.Queued, new TechnicianEnter(self, order.Target, this.info.TargetLineColor));
+		AutoGarrisonInput.ManualOrder(self);
+		if (!(order.OrderString != "TechnicianEnter") && order.Target.Type == TargetType.Actor && order.Target.Actor != null && TechnicianUtils.CanEnter(self, order.Target.Actor, out var _))
+		{
+			self.QueueActivity(order.Queued, new TechnicianEnter(self, order.Target, info.TargetLineColor));
+		}
 	}
 
 	string? IOrderVoice.VoicePhraseForOrder(Actor self, Order order)

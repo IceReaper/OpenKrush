@@ -16,6 +16,7 @@ using OpenRA.Activities;
 using OpenRA.GameRules;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -82,19 +83,19 @@ namespace OpenRA.Mods.Common.Traits
 
 		protected bool CanAimAtTarget(Actor self, in Target target, bool forceAttack)
 		{
-			if (target.Type == TargetType.Actor && !target.Actor.CanBeViewedByPlayer(self.Owner))
+			if ((target.Type == TargetType.Actor && !target.Actor.CanBeViewedByPlayer(self.Owner)) || (target.Type == TargetType.FrozenActor && !target.FrozenActor.IsValid))
+			{
 				return false;
+			}
 
-			if (target.Type == TargetType.FrozenActor && !target.FrozenActor.IsValid)
-				return false;
-
-			var pos = self.CenterPosition;
-			var armaments = ChooseArmamentsForTarget(target, forceAttack);
-			foreach (var a in armaments)
-				if (target.IsInRange(pos, a.MaxRange()) && (a.Weapon.MinRange == WDist.Zero || !target.IsInRange(pos, a.Weapon.MinRange)))
-					if (TargetInFiringArc(self, target, Info.FacingTolerance))
-						if (!(a.Weapon.Projectile is IBlockableProjectile blockableProjectile) || !blockableProjectile.IsBlockable() || !BlocksProjectiles.AnyBlockingActorsBetween(self.World, self.Owner, self.CenterPosition, target.CenterPosition, WDist.FromCells(1) / 2, out _))
-							return true;
+			WPos centerPosition = self.CenterPosition;
+			foreach (Armament item in Round16Select(target, forceAttack))
+			{
+				if (target.IsInRange(centerPosition, item.MaxRange()) && (item.Weapon.MinRange == WDist.Zero || !target.IsInRange(centerPosition, item.Weapon.MinRange)) && TargetInFiringArc(self, in target, Info.FacingTolerance) && (!(item.Weapon.Projectile is IBlockableProjectile blockableProjectile) || !blockableProjectile.IsBlockable() || !ProjectileLinePerformance.InstantHitBlocking(self.World, self.Owner, self.CenterPosition, target.CenterPosition, WDist.FromCells(1) / 2, out var _, self)))
+				{
+					return true;
+				}
+			}
 
 			return false;
 		}
@@ -265,94 +266,88 @@ namespace OpenRA.Mods.Common.Traits
 			public override bool Tick(Actor self)
 			{
 				if (IsCanceling)
+				{
 					return true;
+				}
 
-				// Check that AttackFollow hasn't cancelled the target by modifying attack.Target
-				// Having both this and AttackFollow modify that field is a horrible hack.
 				if (hasTicked && attack.RequestedTarget.Type == TargetType.Invalid)
+				{
 					return true;
+				}
 
 				if (attack.IsTraitPaused)
-					return false;
-
-				target = target.Recalculate(self.Owner, out var targetIsHiddenActor);
-				attack.SetRequestedTarget(self, target, forceAttack);
-				hasTicked = true;
-
-				if (!targetIsHiddenActor && target.Type == TargetType.Actor)
 				{
-					lastVisibleTarget = Target.FromTargetPositions(target);
-					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(target);
-					lastVisibleMinimumRange = attack.GetMinimumRange();
-					lastVisibleOwner = target.Actor.Owner;
-					lastVisibleTargetTypes = target.Actor.GetEnabledTargetTypes();
+					return false;
+				}
 
-					var leeway = attack.Info.RangeMargin.Length;
-					if (leeway != 0 && move != null && target.Actor.Info.HasTraitInfo<IMoveInfo>())
+				this.target = TargetExtensions.Recalculate(this.target, self.Owner, out var targetIsHiddenActor);
+				attack.SetRequestedTarget(self, in this.target, forceAttack);
+				hasTicked = true;
+				if (!targetIsHiddenActor && this.target.Type == TargetType.Actor)
+				{
+					lastVisibleTarget = Target.FromTargetPositions(in this.target);
+					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(in this.target);
+					lastVisibleMinimumRange = attack.GetMinimumRange();
+					lastVisibleOwner = this.target.Actor.Owner;
+					lastVisibleTargetTypes = this.target.Actor.GetEnabledTargetTypes();
+					int length = attack.Info.RangeMargin.Length;
+					if (length != 0 && move != null && this.target.Actor.Info.HasTraitInfo<IMoveInfo>())
 					{
-						var preferMinRange = Math.Min(lastVisibleMinimumRange.Length + leeway, lastVisibleMaximumRange.Length);
-						var preferMaxRange = Math.Max(lastVisibleMaximumRange.Length - leeway, lastVisibleMinimumRange.Length);
-						lastVisibleMaximumRange = new WDist((lastVisibleMaximumRange.Length - leeway).Clamp(preferMinRange, preferMaxRange));
+						int min = Math.Min(lastVisibleMinimumRange.Length + length, lastVisibleMaximumRange.Length);
+						int max = Math.Max(lastVisibleMaximumRange.Length - length, lastVisibleMinimumRange.Length);
+						lastVisibleMaximumRange = new WDist((lastVisibleMaximumRange.Length - length).Clamp(min, max));
+					}
+				}
+				else if (this.target.Type == TargetType.FrozenActor && !lastVisibleTarget.IsValidFor(self))
+				{
+					lastVisibleTarget = Target.FromTargetPositions(in this.target);
+					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(in this.target);
+					lastVisibleOwner = this.target.FrozenActor.Owner;
+					lastVisibleTargetTypes = this.target.FrozenActor.TargetTypes;
+				}
+
+				WDist wDist = lastVisibleMaximumRange;
+				WDist wDist2 = lastVisibleMinimumRange;
+				useLastVisibleTarget = targetIsHiddenActor || !this.target.IsValidFor(self);
+				if (this.target.Type == TargetType.FrozenActor && !attack.Info.TargetFrozenActors && !forceAttack)
+				{
+					WDist wDist3 = revealsShroud.Where(Exts.IsTraitEnabled).MaxByOrDefault((RevealsShroud s) => s.Range)?.Range ?? WDist.FromCells(2);
+					if (wDist3 < wDist)
+					{
+						wDist = wDist3;
 					}
 				}
 
-				// The target may become hidden in the same tick the AttackActivity constructor is called,
-				// causing lastVisible* to remain uninitialized.
-				// Fix the fallback values based on the frozen actor properties
-				else if (target.Type == TargetType.FrozenActor && !lastVisibleTarget.IsValidFor(self))
+				if (wasMovingWithinRange & targetIsHiddenActor)
 				{
-					lastVisibleTarget = Target.FromTargetPositions(target);
-					lastVisibleMaximumRange = attack.GetMaximumRangeVersusTarget(target);
-					lastVisibleOwner = target.FrozenActor.Owner;
-					lastVisibleTargetTypes = target.FrozenActor.TargetTypes;
-				}
-
-				var maxRange = lastVisibleMaximumRange;
-				var minRange = lastVisibleMinimumRange;
-				useLastVisibleTarget = targetIsHiddenActor || !target.IsValidFor(self);
-
-				// Most actors want to be able to see their target before shooting
-				if (target.Type == TargetType.FrozenActor && !attack.Info.TargetFrozenActors && !forceAttack)
-				{
-					var rs = revealsShroud
-						.Where(Exts.IsTraitEnabled)
-						.MaxByOrDefault(s => s.Range);
-
-					// Default to 2 cells if there are no active traits
-					var sightRange = rs != null ? rs.Range : WDist.FromCells(2);
-					if (sightRange < maxRange)
-						maxRange = sightRange;
-				}
-
-				// If we are ticking again after previously sequencing a MoveWithRange then that move must have completed
-				// Either we are in range and can see the target, or we've lost track of it and should give up
-				if (wasMovingWithinRange && targetIsHiddenActor)
 					return true;
+				}
 
-				// Target is hidden or dead, and we don't have a fallback position to move towards
 				if (useLastVisibleTarget && !lastVisibleTarget.IsValidFor(self))
+				{
 					return true;
+				}
 
-				var pos = self.CenterPosition;
-				var checkTarget = useLastVisibleTarget ? lastVisibleTarget : target;
-				var ignoreBlockers = !self.TraitsImplementing<Armament>().All(armament => armament.Weapon.Projectile is IBlockableProjectile blockableProjectile && blockableProjectile.IsBlockable());
-
-				// We've reached the required range - if the target is visible and valid then we wait
-				// otherwise if it is hidden or dead we give up
-				if (checkTarget.IsInRange(pos, maxRange) && !checkTarget.IsInRange(pos, minRange) && (ignoreBlockers || !BlocksProjectiles.AnyBlockingActorsBetween(self.World, self.Owner, pos, checkTarget.CenterPosition, WDist.FromCells(1) / 2, out _)))
+				WPos centerPosition = self.CenterPosition;
+				Target target = (useLastVisibleTarget ? lastVisibleTarget : this.target);
+				bool flag = !self.TraitsImplementing<Armament>().All((Armament armament) => armament.Weapon.Projectile is IBlockableProjectile blockableProjectile && blockableProjectile.IsBlockable());
+				if (target.IsInRange(centerPosition, wDist) && !target.IsInRange(centerPosition, wDist2) && (flag || !ProjectileLinePerformance.InstantHitBlocking(self.World, self.Owner, centerPosition, target.CenterPosition, WDist.FromCells(1) / 2, out var _, self)))
 				{
 					if (useLastVisibleTarget)
+					{
 						return true;
+					}
 
 					return false;
 				}
 
-				// We can't move into range, so give up
-				if (move == null || maxRange == WDist.Zero || maxRange < minRange)
+				if (move == null || wDist == WDist.Zero || wDist < wDist2)
+				{
 					return true;
+				}
 
 				wasMovingWithinRange = true;
-				QueueChild(move.MoveWithinRange(target, minRange, maxRange, false, checkTarget.CenterPosition));
+				QueueChild(move.MoveWithinRange(in this.target, wDist2, wDist, ignoreBlockers: false, target.CenterPosition));
 				return false;
 			}
 

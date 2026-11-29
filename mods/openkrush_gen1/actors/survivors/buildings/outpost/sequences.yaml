@@ -1,31 +1,31 @@
 survivors_building_outpost:
 	animation: sprites.lvl|Outpost.mobd
-		Length: 120
+		Length: 8
 		Tick: 120
 		Offset: -10,-27
 		ZOffset: -500
 	damaged-idle: sprites.lvl|Outpost.mobd
-		Start: 169
+		Start: 8
 		Offset: -10,-27
 		ZOffset: -500
 	idle: sprites.lvl|Outpost.mobd
-		Start: 170
+		Start: 9
 		Offset: -10,-27
 		ZOffset: -500
 	make0: sprites.lvl|Outpost.mobd
-		Start: 171
+		Start: 10
 		Offset: -10,-27
 		ZOffset: -500
 	make1: sprites.lvl|Outpost.mobd
-		Start: 172
+		Start: 11
 		Offset: -10,-27
 		ZOffset: -500
 	make2: sprites.lvl|Outpost.mobd
-		Start: 173
+		Start: 12
 		Offset: -10,-27
 		ZOffset: -500
 	deploy: sprites.lvl|Outpost.mobd
-		Start: 175
+		Start: 14
 		Length: 9
 		Tick: 120
 		Offset: -10,-27

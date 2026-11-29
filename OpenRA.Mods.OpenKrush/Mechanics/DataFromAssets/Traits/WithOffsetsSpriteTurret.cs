@@ -89,14 +89,20 @@ public class WithOffsetsSpriteTurret : WithSpriteTurret
 
 	protected override WVec TurretOffset(Actor self)
 	{
-		var sequence = this.wsb.DefaultAnimation.CurrentSequence as OffsetsSpriteSequence;
-		var sprite = this.wsb.DefaultAnimation.Image;
+		OffsetsSpriteSequence offsetsSpriteSequence = wsb.DefaultAnimation.CurrentSequence as OffsetsSpriteSequence;
+		Sprite image = wsb.DefaultAnimation.Image;
+		if (offsetsSpriteSequence != null && offsetsSpriteSequence.EmbeddedOffsets.TryGetValue(image, out Offset[] value))
+		{
+			Offset[] array = value;
+			foreach (Offset offset in array)
+			{
+				if (offset.Id == 0)
+				{
+					return new WVec(offset.X * 32, offset.Y * 32, base.TurretOffset(self).Z);
+				}
+			}
+		}
 
-		if (sequence == null || !sequence.EmbeddedOffsets.ContainsKey(sprite))
-			return base.TurretOffset(self);
-
-		var point = sequence.EmbeddedOffsets[sprite].FirstOrDefault(p => p.Id == 0);
-
-		return point != null ? new(point.X * 32, point.Y * 32, base.TurretOffset(self).Z) : base.TurretOffset(self);
+		return base.TurretOffset(self);
 	}
 }

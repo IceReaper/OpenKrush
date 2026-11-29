@@ -67,12 +67,20 @@ namespace OpenRA.Mods.Common
 
 		public static void NotifyBlocker(this Actor self, CPos position)
 		{
-			NotifyBlocker(self, self.World.ActorMap.GetActorsAt(position));
+			IActorMap actorMap = self.World.ActorMap;
+			if (actorMap != null && actorMap.GetType() == typeof(ActorMap))
+			{
+				((ActorMap)actorMap).Round15NotifyAt(self, position);
+			}
+			else
+			{
+				NotifyBlocker(self, actorMap.GetActorsAt(position));
+			}
 		}
 
 		public static void NotifyBlocker(this Actor self, IEnumerable<CPos> positions)
 		{
-			NotifyBlocker(self, positions.SelectMany(p => self.World.ActorMap.GetActorsAt(p)));
+			NotifyBlocker(self, positions.SelectMany((CPos p) => self.World.ActorMap.GetActorsAt(p)));
 		}
 
 		public static CPos ClosestCell(this Actor self, IEnumerable<CPos> cells)

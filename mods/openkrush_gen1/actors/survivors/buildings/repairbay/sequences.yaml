@@ -17,15 +17,15 @@ survivors_building_repairbay:
 		Offset: -6,-35
 		ZOffset: -500
 	make0: sprites.lvl|RepairBay.mobd
-		Start: 30
+		Start: 21
 		Offset: -6,-35
 		ZOffset: -500
 	make1: sprites.lvl|RepairBay.mobd
-		Start: 31
+		Start: 22
 		Offset: -6,-35
 		ZOffset: -500
 	make2: sprites.lvl|RepairBay.mobd
-		Start: 32
+		Start: 23
 		Offset: -6,-35
 		ZOffset: -500
 	critical-idle: actors/survivors/buildings/repairbay/frames.png

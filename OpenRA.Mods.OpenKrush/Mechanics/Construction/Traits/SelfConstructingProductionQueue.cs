@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.Round9Performance;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Construction.Traits;
 
 using Common.Traits;
@@ -111,25 +112,26 @@ public class SelfConstructingProductionQueue : AdvancedProductionQueue
 
 	protected override bool ProducerHasRequirements(ActorInfo prod, BuildableInfo buildable)
 	{
-		var producers = this.Actor.World.ActorsWithTrait<Production>()
-			.Where(x => !x.Trait.IsTraitDisabled && x.Actor.Owner == this.Actor.Owner)
-			.Select(x => x.Actor);
-
-		return producers.Any(
-			producer =>
+		bool flag = buildable is TechLevelBuildableInfo;
+		Player owner = Actor.Owner;
+		foreach (TraitPair<OpenRA.Mods.Common.Traits.Production> item in Actor.World.ActorsWithTrait<OpenRA.Mods.Common.Traits.Production>())
+		{
+			if (!item.Trait.IsTraitDisabled && item.Actor.Owner == owner && ProductionRuleFacts.For(item.Actor.Info).Provides(buildable))
 			{
-				if (!producer.Info.TraitInfos<ProvidesPrerequisiteInfo>()
-					.Any(providesPrerequisite => buildable.Prerequisites.Contains(providesPrerequisite.Prerequisite)))
-					return false;
-
-				if (buildable is not TechLevelBuildableInfo)
+				if (!flag)
+				{
 					return true;
+				}
 
-				var researchable = producer.TraitOrDefault<Researchable>();
-
-				return researchable.IsResearched(TechLevelBuildableInfo.Prefix + prod.Name);
+				Researchable researchable = item.Actor.TraitOrDefault<Researchable>();
+				if (researchable != null && researchable.IsResearched(ProductionRuleFacts.For(prod).ResearchKey))
+				{
+					return true;
+				}
 			}
-		);
+		}
+
+		return false;
 	}
 }
 

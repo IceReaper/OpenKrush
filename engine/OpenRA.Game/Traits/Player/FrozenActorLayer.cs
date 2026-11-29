@@ -14,6 +14,8 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
+using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
 
 namespace OpenRA.Traits
 {
@@ -44,7 +46,14 @@ namespace OpenRA.Traits
 
 		public Player Owner { get; private set; }
 		public BitSet<TargetableType> TargetTypes { get; private set; }
-		public IEnumerable<WPos> TargetablePositions => targetablePositions;
+		public IEnumerable<WPos> TargetablePositions
+		{
+			get
+			{
+				IEnumerable<WPos> enumerable = round9SharedPositions;
+				return enumerable ?? targetablePositions;
+			}
+		}
 
 		public ITooltipInfo TooltipInfo { get; private set; }
 		public Player TooltipOwner { get; private set; }
@@ -66,7 +75,19 @@ namespace OpenRA.Traits
 		public bool Hidden = false;
 
 		public bool Shrouded { get; private set; }
-		public bool NeedRenderables { get; set; }
+		bool needRenderables;
+		public bool NeedRenderables
+		{
+			get => needRenderables;
+			set
+			{
+				if (needRenderables == value)
+					return;
+
+				needRenderables = value;
+				round19RenderObserver?.Round19NeedRenderablesChanged(value);
+			}
+		}
 		public IRenderable[] Renderables = NoRenderables;
 		public Rectangle[] ScreenBounds = NoBounds;
 
@@ -120,23 +141,26 @@ namespace OpenRA.Traits
 
 		public void RefreshState()
 		{
+			round12LastSnapshot = null;
+			round9SharedPositions = null;
+			round9HasTooltip = false;
 			Owner = actor.Owner;
 			TargetTypes = actor.GetEnabledTargetTypes();
 			targetablePositions.Clear();
-			targetablePositions.AddRange(actor.GetTargetablePositions());
+			Actor.AppendTargetablePositions(targetablePositions, actor);
 			Hidden = !actor.CanBeViewedByPlayer(viewer);
-
 			if (health != null)
 			{
 				HP = health.HP;
 				DamageState = health.DamageState;
 			}
 
-			var tooltip = tooltips.FirstEnabledTraitOrDefault();
+			ITooltip tooltip = tooltips.FirstEnabledTraitOrDefault();
 			if (tooltip != null)
 			{
 				TooltipInfo = tooltip.TooltipInfo;
 				TooltipOwner = tooltip.Owner;
+				round9HasTooltip = true;
 			}
 		}
 
@@ -223,6 +247,209 @@ namespace OpenRA.Traits
 		{
 			return $"{Info.Name} {ID}{(IsValid ? "" : " (invalid)")}";
 		}
+
+		private ReadOnlyCollection<WPos> round9SharedPositions;
+
+		private bool round9HasTooltip;
+
+		private FrozenBuildingSnapshot round12LastSnapshot;
+
+		private PPos[] round17ExploredFootprint;
+
+		private long round17ExploredRevision;
+
+		private bool round17ExploredDisabled;
+
+		private bool round17Explored;
+
+		private IRound19FrozenRenderObserver round19RenderObserver;
+
+		public void RefreshTargetStateFrom(FrozenActor source)
+		{
+			round12LastSnapshot = null;
+			round9SharedPositions = null;
+			round9HasTooltip = false;
+			if (source == null || source == this || source.actor != actor)
+			{
+				RefreshState();
+				return;
+			}
+
+			Owner = actor.Owner;
+			TargetTypes = source.TargetTypes;
+			targetablePositions.Clear();
+			targetablePositions.AddRange(source.TargetablePositions);
+			Hidden = !actor.CanBeViewedByPlayer(viewer);
+			if (health != null)
+			{
+				HP = health.HP;
+				DamageState = health.DamageState;
+			}
+
+			ITooltip tooltip = tooltips.FirstEnabledTraitOrDefault();
+			if (tooltip != null)
+			{
+				TooltipInfo = tooltip.TooltipInfo;
+				TooltipOwner = tooltip.Owner;
+				round9HasTooltip = true;
+			}
+		}
+
+		public void RefreshStateForSharing()
+		{
+			ReadOnlyCollection<WPos> readOnlyCollection = round9SharedPositions;
+			RefreshState();
+			bool flag = readOnlyCollection != null && readOnlyCollection.Count == targetablePositions.Count;
+			int num = 0;
+			while (flag && num < targetablePositions.Count)
+			{
+				flag = readOnlyCollection[num] == targetablePositions[num];
+				num++;
+			}
+
+			round9SharedPositions = (flag ? readOnlyCollection : Array.AsReadOnly(targetablePositions.ToArray()));
+		}
+
+		public void RefreshStateFromShared(FrozenActor source)
+		{
+			round12LastSnapshot = null;
+			if (source == null || source.actor != actor || source.round9SharedPositions == null)
+			{
+				RefreshState();
+				return;
+			}
+
+			Owner = source.Owner;
+			TargetTypes = source.TargetTypes;
+			round9SharedPositions = source.round9SharedPositions;
+			Hidden = !actor.CanBeViewedByPlayer(viewer);
+			if (health != null)
+			{
+				HP = source.HP;
+				DamageState = source.DamageState;
+			}
+
+			round9HasTooltip = source.round9HasTooltip;
+			if (round9HasTooltip)
+			{
+				TooltipInfo = source.TooltipInfo;
+				TooltipOwner = source.TooltipOwner;
+			}
+		}
+
+		public FrozenBuildingSnapshot Round12PublishSnapshot(FrozenBuildingSnapshot last)
+		{
+			RefreshStateForSharing();
+			if (last == null || !last.Matches(this, round9SharedPositions, round9HasTooltip))
+			{
+				last = new FrozenBuildingSnapshot(this, round9SharedPositions, round9HasTooltip);
+			}
+
+			round9SharedPositions = last.Positions;
+			round12LastSnapshot = last;
+			return last;
+		}
+
+		public void Round12ApplySnapshot(FrozenBuildingSnapshot shared)
+		{
+			Round17ApplySnapshotData(shared);
+			Hidden = !actor.CanBeViewedByPlayer(viewer);
+		}
+
+		public FrozenBuildingSnapshot Round15PublishWithStablePositions(FrozenBuildingSnapshot last)
+		{
+			Owner = actor.Owner;
+			TargetTypes = actor.GetEnabledTargetTypes();
+			round9SharedPositions = last.Positions;
+			Hidden = !actor.CanBeViewedByPlayer(viewer);
+			if (health != null)
+			{
+				HP = health.HP;
+				DamageState = health.DamageState;
+			}
+
+			ITooltip tooltip = tooltips.FirstEnabledTraitOrDefault();
+			round9HasTooltip = tooltip != null;
+			if (round9HasTooltip)
+			{
+				TooltipInfo = tooltip.TooltipInfo;
+				TooltipOwner = tooltip.Owner;
+			}
+
+			if (!last.Matches(this, round9SharedPositions, round9HasTooltip))
+			{
+				last = new FrozenBuildingSnapshot(this, round9SharedPositions, round9HasTooltip);
+			}
+
+			round12LastSnapshot = last;
+			return last;
+		}
+
+		public bool Round17AnyExplored(PPos[] footprint)
+		{
+			long num = shroud.Round17GetExplorationRevision();
+			bool disabled = shroud.Disabled;
+			if (round17ExploredFootprint == footprint && round17ExploredRevision == num && round17ExploredDisabled == disabled)
+			{
+				return round17Explored;
+			}
+
+			bool flag = false;
+			foreach (PPos puv in footprint)
+			{
+				if (shroud.IsExplored(puv))
+				{
+					flag = true;
+					break;
+				}
+			}
+
+			round17ExploredFootprint = footprint;
+			round17ExploredRevision = num;
+			round17ExploredDisabled = disabled;
+			return round17Explored = flag;
+		}
+
+		public void Round17ApplySnapshotWithVisibility(FrozenBuildingSnapshot shared, bool hidden)
+		{
+			Round17ApplySnapshotData(shared);
+			Hidden = hidden;
+		}
+
+		private void Round17ApplySnapshotData(FrozenBuildingSnapshot shared)
+		{
+			if (round12LastSnapshot != shared)
+			{
+				Owner = shared.Owner;
+				TargetTypes = shared.TargetTypes;
+				round9SharedPositions = shared.Positions;
+				if (health != null)
+				{
+					HP = shared.HP;
+					DamageState = shared.DamageState;
+				}
+
+				round9HasTooltip = shared.HasTooltip;
+				if (round9HasTooltip)
+				{
+					TooltipInfo = shared.TooltipInfo;
+					TooltipOwner = shared.TooltipOwner;
+				}
+
+				round12LastSnapshot = shared;
+			}
+		}
+
+		internal ReadOnlyCollection<WPos> Round18ReadSharedPositions()
+		{
+			return round9SharedPositions;
+		}
+
+		public bool Round19WatchRenderRequests(IRound19FrozenRenderObserver observer)
+		{
+			round19RenderObserver = observer;
+			return NeedRenderables;
+		}
 	}
 
 	public class FrozenActorLayer : IRender, ITick, ISync
@@ -246,11 +473,11 @@ namespace OpenRA.Traits
 			world = self.World;
 			owner = self.Owner;
 			frozenActorsById = new Dictionary<uint, FrozenActor>();
-
-			partitionedFrozenActorIds = new SpatiallyPartitioned<uint>(
-				world.Map.MapSize.X, world.Map.MapSize.Y, binSize);
-
-			self.Trait<Shroud>().OnShroudChanged += uv => dirtyFrozenActorIds.UnionWith(partitionedFrozenActorIds.At(new int2(uv.U, uv.V)));
+			partitionedFrozenActorIds = new SpatiallyPartitioned<uint>(world.Map.MapSize.X, world.Map.MapSize.Y, binSize);
+			self.Trait<Shroud>().OnShroudChanged += (PPos uv) =>
+			{
+				partitionedFrozenActorIds.Round13AppendAt(new int2(uv.U, uv.V), dirtyFrozenActorIds);
+			};
 		}
 
 		public void Add(FrozenActor fa)
@@ -362,6 +589,36 @@ namespace OpenRA.Traits
 				.Where(fa => fa.IsValid &&
 					(!onlyVisible || fa.Visible) &&
 					(fa.CenterPosition - origin).HorizontalLengthSquared <= r.LengthSquared);
+		}
+
+		private Stack<Round16FrozenQuery> round16Queries;
+
+		public Round16FrozenQuery Round16RentCircle(World world, WPos origin, WDist radius)
+		{
+			CPos cPos = world.Map.CellContaining(origin);
+			int num = (radius.Length + 1023) / 1024;
+			if (!(round16Queries ?? (round16Queries = new Stack<Round16FrozenQuery>())).TryPop(out var result))
+			{
+				result = new Round16FrozenQuery();
+			}
+
+			result.Layer = this;
+			try
+			{
+				Rectangle box = Rectangle.FromLTRB(cPos.X - num, cPos.Y - num, cPos.X + num, cPos.Y + num);
+				partitionedFrozenActorIds.Round16AppendOrdered(box, result.Ids, result.Seen);
+				return result;
+			}
+			catch
+			{
+				result.Dispose();
+				throw;
+			}
+		}
+
+		internal void Round16ReturnQuery(Round16FrozenQuery query)
+		{
+			round16Queries.Push(query);
 		}
 	}
 }

@@ -21,27 +21,53 @@ public static class ResearchUtils
 
 	public static ResearchAction GetAction(Actor self, Actor target)
 	{
+		if (!ResearchCleanup.CanResearch(self, target))
+		{
+			return ResearchAction.None;
+		}
+
 		if (target.IsDead || target.Disposed || !target.IsInWorld)
+		{
 			return ResearchAction.None;
+		}
 
-		if (target.Owner != self.Owner)
+		if (!self.Owner.IsAlliedWith(target.Owner))
+		{
 			return ResearchAction.None;
+		}
 
-		var researches = self.TraitOrDefault<Researches>();
-		var researchable = target.TraitOrDefault<Researchable>();
-
+		Researches researches = self.TraitOrDefault<Researches>();
+		Researchable researchable = target.TraitOrDefault<Researchable>();
 		if (researches == null || researches.IsTraitDisabled || researchable == null)
+		{
 			return ResearchAction.None;
+		}
 
 		if (researchable.IsTraitDisabled)
+		{
 			return ResearchAction.Blocked;
+		}
 
 		if (researchable.ResearchedBy != null)
+		{
+			if (researchable.ResearchedBy != self)
+			{
+				return ResearchAction.Blocked;
+			}
+
 			return ResearchAction.Stop;
+		}
 
 		if (researches.GetState() == ResarchState.Researching)
+		{
 			return ResearchAction.Blocked;
+		}
 
-		return researchable.Level >= researchable.MaxLevel ? ResearchAction.Blocked : ResearchAction.Start;
+		if (researchable.Level < researchable.MaxLevel)
+		{
+			return ResearchAction.Start;
+		}
+
+		return ResearchAction.Blocked;
 	}
 }

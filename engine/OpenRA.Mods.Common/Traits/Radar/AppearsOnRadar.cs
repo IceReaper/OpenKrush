@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Round7Performance;
 
 namespace OpenRA.Mods.Common.Traits.Radar
 {
@@ -41,13 +42,17 @@ namespace OpenRA.Mods.Common.Traits.Radar
 
 		public void PopulateRadarSignatureCells(Actor self, List<(CPos Cell, Color Color)> destinationBuffer)
 		{
-			var viewer = self.World.RenderPlayer ?? self.World.LocalPlayer;
-			if (IsTraitDisabled || (viewer != null && !Info.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(viewer))))
+			Player player = self.World.RenderPlayer ?? self.World.LocalPlayer;
+			if (IsTraitDisabled || (player != null && !Info.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(player))))
+			{
 				return;
+			}
 
-			var color = Game.Settings.Game.UsePlayerStanceColors ? self.Owner.PlayerRelationshipColor(self) : self.Owner.Color;
+			Color color = (Game.Settings.Game.UsePlayerStanceColors ? self.Owner.PlayerRelationshipColor(self) : self.Owner.Color);
 			if (modifier != null)
+			{
 				color = modifier.RadarColorOverride(self, color);
+			}
 
 			if (Info.UseLocation)
 			{
@@ -55,8 +60,34 @@ namespace OpenRA.Mods.Common.Traits.Radar
 				return;
 			}
 
-			foreach (var cell in self.OccupiesSpace.OccupiedCells())
-				destinationBuffer.Add((cell.Cell, color));
+			IOccupySpace occupiesSpace = self.OccupiesSpace;
+			if (MobileFootprint.TryRead(occupiesSpace, out var cells))
+			{
+				destinationBuffer.Add((cells.First, color));
+				if (cells.HasSecond)
+				{
+					destinationBuffer.Add((cells.Second, color));
+				}
+
+				return;
+			}
+
+			(CPos, SubCell)[] array = occupiesSpace.OccupiedCells();
+			for (int i = 0; i < array.Length; i++)
+			{
+				(CPos, SubCell) tuple = array[i];
+				destinationBuffer.Add((tuple.Item1, color));
+			}
+		}
+
+		public bool Round10HasStableSignature()
+		{
+			if (GetType() == typeof(AppearsOnRadar))
+			{
+				return modifier == null;
+			}
+
+			return false;
 		}
 	}
 }

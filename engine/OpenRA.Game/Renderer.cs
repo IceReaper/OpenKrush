@@ -532,5 +532,35 @@ namespace OpenRA
 		public int DisplayCount => Window.DisplayCount;
 
 		public int CurrentDisplay => Window.CurrentDisplay;
+
+		internal void DrawSolidVertexRange(Vertex[] source, int offset, int count)
+		{
+			tempBuffer.SetData(source, offset, 0, count);
+			DrawBatch(tempBuffer, 0, count, PrimitiveType.TriangleList);
+		}
+
+		public void Round13UploadRadarVertices(IVertexBuffer<Vertex> buffer, Vertex[] vertices, int count)
+		{
+			int tempBufferSize = TempBufferSize;
+			if (tempBufferSize <= 0)
+			{
+				throw new InvalidOperationException("The renderer has no space for a vertex upload.");
+			}
+
+			for (int i = 0; i < count; i += tempBufferSize)
+			{
+				buffer.SetData(vertices, i, i, Math.Min(tempBufferSize, count - i));
+			}
+		}
+
+		internal bool Round17TryBeginFrame()
+		{
+			if (Context is IRound17PresentationQueue round17PresentationQueue)
+			{
+				return round17PresentationQueue.Round17TryBeginFrame();
+			}
+
+			return true;
+		}
 	}
 }

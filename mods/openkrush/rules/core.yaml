@@ -213,6 +213,13 @@
 	RequiresBuildableArea:
 		AreaTypes: defence
 		Adjacent: 4
+	# Completed AI towers extend the construction area for ordinary buildings.
+	GrantConditionOnBotOwner@ai-expansion:
+		Condition: ai-tower-expansion
+		Bots: computer
+	GivesBuildableArea@ai-expansion:
+		AreaTypes: building
+		RequiresCondition: ai-tower-expansion && !selfconstructing && !deconstructing
 	# Towers will show an explosion upon being destroyed.
 	Explodes:
 		Weapon: dieTower
@@ -298,6 +305,10 @@
 
 # Base for all infantry.
 ^CoreInfantry:
+	InfantryRegeneration:
+		CombatDelay: 250
+		Interval: 25
+		Percentage: 1
 	Inherits: ^CoreUnit
 	# Applying "infantry"-damage to all actors based on this.
 	Armor:

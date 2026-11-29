@@ -246,5 +246,93 @@ namespace OpenRA.Graphics
 		{
 			shader.SetVec("AntialiasPixelsPerTexel", pxPerTx);
 		}
+
+		public void DrawPreparedColorVertices(Vertex[] source, int count, BlendMode blend)
+		{
+			if (count < 0 || count > source.Length || count % 3 != 0)
+			{
+				throw new ArgumentOutOfRangeException("count");
+			}
+
+			renderer.CurrentBatchRenderer = this;
+			if (currentBlend != blend)
+			{
+				Flush();
+			}
+
+			currentBlend = blend;
+			int num = 0;
+			while (num < count)
+			{
+				int num2 = vertices.Length - nv;
+				int num3 = Math.Min(count - num, num2 - num2 % 3);
+				if (num3 == 0)
+				{
+					Flush();
+					continue;
+				}
+
+				Array.Copy(source, num, vertices, nv, num3);
+				nv += num3;
+				num += num3;
+			}
+		}
+
+		internal void DrawSolidColorBatch(Vertex[] source, int count, BlendMode blend)
+		{
+			if (count <= vertices.Length / 4)
+			{
+				DrawPreparedColorVertices(source, count, blend);
+				return;
+			}
+
+			if (count > source.Length || count % 3 != 0)
+			{
+				throw new ArgumentOutOfRangeException("count");
+			}
+
+			int num = vertices.Length - vertices.Length % 3;
+			if (num == 0)
+			{
+				throw new InvalidOperationException("The renderer's temporary buffer cannot hold a triangle.");
+			}
+
+			renderer.CurrentBatchRenderer = this;
+			Flush();
+			currentBlend = blend;
+			renderer.Context.SetBlendMode(blend);
+			try
+			{
+				shader.PrepareRender();
+				int num2;
+				for (int i = 0; i < count; i += num2)
+				{
+					num2 = Math.Min(num, count - i);
+					renderer.DrawSolidVertexRange(source, i, num2);
+				}
+			}
+			finally
+			{
+				renderer.Context.SetBlendMode(BlendMode.None);
+			}
+		}
+
+		internal void Round13DrawCachedColorBatch(IVertexBuffer<Vertex> buffer, int count, BlendMode blend)
+		{
+			renderer.CurrentBatchRenderer = this;
+			Flush();
+			currentBlend = blend;
+			IGraphicsContext context = renderer.Context;
+			context.SetBlendMode(blend);
+			try
+			{
+				shader.PrepareRender();
+				renderer.DrawBatch(buffer, 0, count, PrimitiveType.TriangleList);
+			}
+			finally
+			{
+				context.SetBlendMode(BlendMode.None);
+			}
+		}
 	}
 }

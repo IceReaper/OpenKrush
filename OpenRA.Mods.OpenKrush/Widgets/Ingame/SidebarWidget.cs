@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 namespace OpenRA.Mods.OpenKrush.Widgets.Ingame;
 
 using Buttons;
@@ -37,30 +38,24 @@ public sealed class SidebarWidget : Widget
 
 	public SidebarWidget(IngameUiWidget ingameUi)
 	{
-		this.IngameUi = ingameUi;
-		this.Id = SidebarWidget.Identifier;
-
-		this.Buttons = new(this.IngameUi.World, $"sidebar-{this.IngameUi.World.LocalPlayer.Faction.InternalName}");
-		this.Font = new(this.IngameUi.World, "font");
-
-		ChromeMetrics.TryGet($"ButtonArea-{this.IngameUi.World.LocalPlayer.Faction.InternalName}", out this.ButtonArea);
-
-		this.AddChild(new ProductionCategoryButtonWidget(this, 0, new[] { "infantry" }, "Infantry"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 1, new[] { "vehicle", "beast" }, "Vehicles"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 2, new[] { "building" }, "Buildings"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 3, new[] { "tower" }, "Towers"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 4, new[] { "wall" }, "Walls"));
-
-		this.AddChild(this.bomber = new(this));
-
-		this.AddChild(this.sell = new(this));
-		this.AddChild(this.research = new(this));
-		this.AddChild(this.repair = new(this));
-
-		this.AddChild(this.radar = new(this));
-		this.AddChild(this.options = new(this));
-
-		this.Resize();
+		IngameUi = ingameUi;
+		Id = "OPENKRUSH_SIDEBAR";
+		Buttons = new Animation(IngameUi.World, "sidebar-" + IngameUi.World.LocalPlayer.Faction.InternalName);
+		Font = new Animation(IngameUi.World, "font");
+		ChromeMetrics.TryGet<Rectangle>("ButtonArea-" + IngameUi.World.LocalPlayer.Faction.InternalName, out ButtonArea);
+		AddChild(new ProductionCategoryButtonWidget(this, 0, new string[1] { "infantry" }, "Infantry"));
+		AddChild(new ProductionCategoryButtonWidget(this, 1, new string[2] { "vehicle", "beast" }, "Vehicles"));
+		AddChild(new ProductionCategoryButtonWidget(this, 2, new string[1] { "building" }, "Buildings"));
+		AddChild(new ProductionCategoryButtonWidget(this, 3, new string[1] { "tower" }, "Towers"));
+		AddChild(new ProductionCategoryButtonWidget(this, 4, new string[1] { "wall" }, "Walls"));
+		AddChild(bomber = new BomberButtonWidget(this));
+		AddChild(sell = new SellButtonWidget(this));
+		AddChild(research = new ResearchButtonWidget(this));
+		AddChild(repair = new RepairButtonWidget(this));
+		AddChild(radar = new RadarButtonWidget(this));
+		AddChild(options = new OptionsButtonWidget(this));
+		Resize();
+		VehicleServiceUI.Attach(this);
 	}
 
 	private void Resize()
@@ -75,38 +70,36 @@ public sealed class SidebarWidget : Widget
 
 	public override void Tick()
 	{
-		if (this.Bounds.Height < 14 * SidebarButtonWidget.Size)
+		if (Bounds.Height < 672)
 		{
-			this.bomber.Bounds.Y = 5 * SidebarButtonWidget.Size;
-			this.sell.Bounds.Y = 6 * SidebarButtonWidget.Size;
-			this.research.Bounds.Y = 7 * SidebarButtonWidget.Size;
-			this.repair.Bounds.Y = 8 * SidebarButtonWidget.Size;
-			this.radar.Bounds.Y = 9 * SidebarButtonWidget.Size;
-			this.options.Bounds.Y = 10 * SidebarButtonWidget.Size;
+			bomber.Bounds.Y = 240;
+			sell.Bounds.Y = 288;
+			research.Bounds.Y = 336;
+			repair.Bounds.Y = 384;
+			radar.Bounds.Y = 432;
+			options.Bounds.Y = 480;
+			VehicleServiceUI.Layout(this);
 		}
 		else
 		{
-			this.bomber.Bounds.Y = 6 * SidebarButtonWidget.Size;
-			this.sell.Bounds.Y = 8 * SidebarButtonWidget.Size;
-			this.research.Bounds.Y = 9 * SidebarButtonWidget.Size;
-			this.repair.Bounds.Y = 10 * SidebarButtonWidget.Size;
-			this.radar.Bounds.Y = 12 * SidebarButtonWidget.Size;
-			this.options.Bounds.Y = 13 * SidebarButtonWidget.Size;
+			bomber.Bounds.Y = 288;
+			sell.Bounds.Y = 384;
+			research.Bounds.Y = 432;
+			repair.Bounds.Y = 480;
+			radar.Bounds.Y = 576;
+			options.Bounds.Y = 624;
+			VehicleServiceUI.Layout(this);
 		}
 	}
 
 	public override void Draw()
 	{
-		for (var y = 0; y < this.Bounds.Height; y += SidebarButtonWidget.Size)
-		{
-			this.Buttons.PlayFetchIndex("button", () => 0);
-
-			WidgetUtils.DrawSpriteCentered(
-				this.Buttons.Image,
-				this.IngameUi.Palette,
-				new(this.RenderBounds.X + SidebarButtonWidget.Size / 2, y + SidebarButtonWidget.Size / 2)
-			);
-		}
+		if (Bounds.Height <= 0)
+			return;
+		Buttons.Round19PlayFrame("button", 0);
+		var image = Buttons.Image;
+		for (var y = 0; y < Bounds.Height; y += 48)
+			WidgetUtils.DrawSpriteCentered(image, IngameUi.Palette, new float2(RenderBounds.X + 24, y + 24));
 	}
 
 	public void CloseAllBut(SidebarButtonWidget keepOpen)

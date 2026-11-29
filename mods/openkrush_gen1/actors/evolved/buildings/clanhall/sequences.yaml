@@ -5,27 +5,27 @@ evolved_building_clanhall:
 		Offset: -3,-46
 		ZOffset: -500
 	damaged-idle: sprites.lvl|Clanhall.mobd
-		Start: 131
+		Start: 73
 		Offset: -3,-46
 		ZOffset: -500
 	idle: sprites.lvl|Clanhall.mobd
-		Start: 132
+		Start: 72
 		Offset: -3,-46
 		ZOffset: -500
 	make0: sprites.lvl|Clanhall.mobd
-		Start: 133
+		Start: 74
 		Offset: -3,-46
 		ZOffset: -500
 	make1: sprites.lvl|Clanhall.mobd
-		Start: 134
+		Start: 75
 		Offset: -3,-46
 		ZOffset: -500
 	make2: sprites.lvl|Clanhall.mobd
-		Start: 135
+		Start: 76
 		Offset: -3,-46
 		ZOffset: -500
 	deploy: sprites.lvl|Clanhall.mobd
-		Start: 137
+		Start: 78
 		Length: 9
 		Tick: 120
 		Offset: -3,-46

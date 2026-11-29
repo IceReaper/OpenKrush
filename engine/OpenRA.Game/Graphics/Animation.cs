@@ -13,6 +13,8 @@ using System;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Support;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace OpenRA.Graphics
 {
@@ -89,14 +91,7 @@ namespace OpenRA.Graphics
 
 		public Rectangle ScreenBounds(WorldRenderer wr, WPos pos, in WVec offset)
 		{
-			var scale = CurrentSequence.Scale;
-			var xy = wr.ScreenPxPosition(pos) + wr.ScreenPxOffset(offset);
-			var cb = CurrentSequence.Bounds;
-			return Rectangle.FromLTRB(
-				xy.X + (int)(cb.Left * scale),
-				xy.Y + (int)(cb.Top * scale),
-				xy.X + (int)(cb.Right * scale),
-				xy.Y + (int)(cb.Bottom * scale));
+			return Round14BoundsAt(wr, wr.ScreenPxPosition(pos), offset);
 		}
 
 		public IRenderable[] Render(WPos pos, PaletteReference palette)
@@ -242,6 +237,131 @@ namespace OpenRA.Graphics
 		public string GetRandomExistingSequence(string[] sequences, MersenneTwister random)
 		{
 			return sequences.Where(s => HasSequence(s)).RandomOrDefault(random);
+		}
+
+		private SpriteRenderable round12NativeSprite;
+
+		private SpriteRenderable round12Shadow;
+
+		private ISpriteSequence round14BoundsSequence;
+
+		private WVec round14BoundsOffset;
+
+		private Size round14BoundsTileSize;
+
+		private Rectangle round14RelativeBounds;
+
+		private bool round14StableSequence;
+
+		private Type round14SequenceType;
+
+		private int round19FixedFrame;
+
+		private Action round19FixedFrameTick;
+
+		internal void AppendRenderables(WPos pos, [In] ref WVec offset, int zOffset, PaletteReference palette, List<IRenderable> destination)
+		{
+			TintModifiers tint = (CurrentSequence.IgnoreWorldTint ? TintModifiers.IgnoreWorldTint : TintModifiers.None);
+			float alpha = CurrentSequence.GetAlpha(CurrentFrame);
+			SpriteRenderable item = Round12Reuse(ref round12NativeSprite, Image, pos, ref offset, CurrentSequence.ZOffset + zOffset, palette, CurrentSequence.Scale, alpha, tint, IsDecoration);
+			if (CurrentSequence.ShadowStart >= 0)
+			{
+				Sprite shadow = CurrentSequence.GetShadow(CurrentFrame, facingFunc());
+				destination.Add(Round12Reuse(ref round12Shadow, shadow, pos, ref offset, CurrentSequence.ShadowZOffset + zOffset, palette, CurrentSequence.Scale, 1f, tint, decoration: true));
+			}
+			else
+			{
+				round12Shadow = null;
+			}
+
+			destination.Add(item);
+		}
+
+		private static SpriteRenderable Round12Reuse(ref SpriteRenderable last, Sprite image, WPos pos, [In] ref WVec offset, int z, PaletteReference palette, float scale, float alpha, TintModifiers tint, bool decoration)
+		{
+			if (last == null || !last.Round12Matches(image, pos, ref offset, z, palette, scale, alpha, tint, decoration))
+			{
+				last = new SpriteRenderable(image, pos, offset, z, palette, scale, alpha, float3.Ones, tint, decoration);
+			}
+
+			return last;
+		}
+
+		public Rectangle Round14BoundsAt(WorldRenderer renderer, int2 center, WVec offset)
+		{
+			ISpriteSequence currentSequence = CurrentSequence;
+			if (currentSequence != round14BoundsSequence || !round14StableSequence || offset != round14BoundsOffset || renderer.TileSize != round14BoundsTileSize)
+			{
+				if (currentSequence != round14BoundsSequence)
+				{
+					Type type = currentSequence.GetType();
+					if (type != round14SequenceType)
+					{
+						string fullName = type.FullName;
+						string name = type.Assembly.GetName().Name;
+						round14StableSequence = (fullName == "OpenRA.Mods.Common.Graphics.DefaultSpriteSequence" && name == "OpenRA.Mods.Common") || (fullName == "OpenRA.Mods.OpenKrush.Mechanics.DataFromAssets.Graphics.OffsetsSpriteSequence" && name == "OpenRA.Mods.OpenKrush");
+						round14SequenceType = type;
+					}
+				}
+
+				float scale = currentSequence.Scale;
+				Rectangle bounds = currentSequence.Bounds;
+				int2 int3 = renderer.ScreenPxOffset(in offset);
+				round14RelativeBounds = Rectangle.FromLTRB(int3.X + (int)((float)bounds.Left * scale), int3.Y + (int)((float)bounds.Top * scale), int3.X + (int)((float)bounds.Right * scale), int3.Y + (int)((float)bounds.Bottom * scale));
+				round14BoundsSequence = currentSequence;
+				round14BoundsOffset = offset;
+				round14BoundsTileSize = renderer.TileSize;
+			}
+
+			Rectangle rectangle = round14RelativeBounds;
+			return Rectangle.FromLTRB(center.X + rectangle.Left, center.Y + rectangle.Top, center.X + rectangle.Right, center.Y + rectangle.Bottom);
+		}
+
+		public void Round15AppendProjectile(WPos pos, PaletteReference palette, List<IRenderable> destination)
+		{
+			var offset = WVec.Zero;
+			AppendRenderables(pos, ref offset, 0, palette, destination);
+		}
+
+		public void Round15AppendProjectileShadow(WPos pos, PaletteReference palette, float3 tint, float alpha, List<IRenderable> destination)
+		{
+			ISpriteSequence currentSequence = CurrentSequence;
+			TintModifiers tintModifiers = TintModifiers.ReplaceColor;
+			if (currentSequence.IgnoreWorldTint)
+			{
+				tintModifiers |= TintModifiers.IgnoreWorldTint;
+			}
+
+			currentSequence.GetAlpha(CurrentFrame);
+			SpriteRenderable item = new SpriteRenderable(Image, pos, WVec.Zero, currentSequence.ZOffset, palette, currentSequence.Scale, alpha, tint, tintModifiers, IsDecoration);
+			if (currentSequence.ShadowStart >= 0)
+			{
+				Sprite shadow = currentSequence.GetShadow(CurrentFrame, facingFunc());
+				destination.Add(new SpriteRenderable(shadow, pos, WVec.Zero, currentSequence.ShadowZOffset, palette, currentSequence.Scale, alpha, tint, tintModifiers, isDecoration: true));
+			}
+
+			destination.Add(item);
+		}
+
+		public void Round19PlayFrame(string sequenceName, int index)
+		{
+			backwards = false;
+			tickAlways = true;
+			PlaySequence(sequenceName);
+			frame = (round19FixedFrame = index);
+			tickFunc = round19FixedFrameTick ??= Round19RestoreFrame;
+		}
+
+		private void Round19RestoreFrame()
+		{
+			frame = round19FixedFrame;
+		}
+
+		public Rectangle Round19ReadLocalBounds(WorldRenderer renderer, WVec offset, out bool stable)
+		{
+			Round14BoundsAt(renderer, default, offset);
+			stable = round14StableSequence;
+			return round14RelativeBounds;
 		}
 	}
 }

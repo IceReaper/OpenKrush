@@ -15,6 +15,7 @@ using System.Linq;
 using OpenRA.Effects;
 using OpenRA.Graphics;
 using OpenRA.Primitives;
+using System.Collections;
 
 namespace OpenRA.Traits
 {
@@ -46,11 +47,11 @@ namespace OpenRA.Traits
 		readonly Func<Actor, bool> actorIsInWorld = a => a.IsInWorld;
 		readonly Func<Actor, ActorBoundsPair> selectActorAndBounds;
 		readonly Cache<Player, SpatiallyPartitioned<FrozenActor>> partitionedMouseFrozenActors;
-		readonly SpatiallyPartitioned<Actor> partitionedMouseActors;
+		private readonly Round15ScreenIndex partitionedMouseActors;
 		readonly Dictionary<Actor, ActorBoundsPair> partitionedMouseActorBounds = new Dictionary<Actor, ActorBoundsPair>();
 
 		readonly Cache<Player, SpatiallyPartitioned<FrozenActor>> partitionedRenderableFrozenActors;
-		readonly SpatiallyPartitioned<Actor> partitionedRenderableActors;
+		private readonly Round15ScreenIndex partitionedRenderableActors;
 		readonly SpatiallyPartitioned<IEffect> partitionedRenderableEffects;
 
 		// Updates are done in one pass to ensure all bound changes have been applied
@@ -63,22 +64,18 @@ namespace OpenRA.Traits
 
 		public ScreenMap(World world, ScreenMapInfo info)
 		{
-			var size = world.Map.Grid.TileSize;
-			var width = world.Map.MapSize.X * size.Width;
-			var height = world.Map.MapSize.Y * size.Height;
-
-			partitionedMouseFrozenActors = new Cache<Player, SpatiallyPartitioned<FrozenActor>>(
-				_ => new SpatiallyPartitioned<FrozenActor>(width, height, info.BinSize));
-			partitionedMouseActors = new SpatiallyPartitioned<Actor>(width, height, info.BinSize);
-			selectActorAndBounds = a => partitionedMouseActorBounds[a];
-
-			partitionedRenderableFrozenActors = new Cache<Player, SpatiallyPartitioned<FrozenActor>>(
-				_ => new SpatiallyPartitioned<FrozenActor>(width, height, info.BinSize));
-			partitionedRenderableActors = new SpatiallyPartitioned<Actor>(width, height, info.BinSize);
+			ScreenMap screenMap = this;
+			Size tileSize = world.Map.Grid.TileSize;
+			int width = world.Map.MapSize.X * tileSize.Width;
+			int height = world.Map.MapSize.Y * tileSize.Height;
+			partitionedMouseFrozenActors = new Cache<Player, SpatiallyPartitioned<FrozenActor>>((Player _) => new SpatiallyPartitioned<FrozenActor>(width, height, info.BinSize));
+			partitionedMouseActors = new Round15ScreenIndex(width, height, info.BinSize);
+			selectActorAndBounds = (Actor a) => screenMap.partitionedMouseActorBounds[a];
+			partitionedRenderableFrozenActors = new Cache<Player, SpatiallyPartitioned<FrozenActor>>((Player _) => new SpatiallyPartitioned<FrozenActor>(width, height, info.BinSize));
+			partitionedRenderableActors = new Round15ScreenIndex(width, height, info.BinSize);
 			partitionedRenderableEffects = new SpatiallyPartitioned<IEffect>(width, height, info.BinSize);
-
-			addOrUpdateFrozenActors = new Cache<Player, HashSet<FrozenActor>>(_ => new HashSet<FrozenActor>());
-			removeFrozenActors = new Cache<Player, HashSet<FrozenActor>>(_ => new HashSet<FrozenActor>());
+			addOrUpdateFrozenActors = new Cache<Player, HashSet<FrozenActor>>((Player _) => new HashSet<FrozenActor>());
+			removeFrozenActors = new Cache<Player, HashSet<FrozenActor>>((Player _) => new HashSet<FrozenActor>());
 		}
 
 		public void WorldLoaded(World w, WorldRenderer wr) { worldRenderer = wr; }
@@ -165,10 +162,11 @@ namespace OpenRA.Traits
 
 		public IEnumerable<ActorBoundsPair> ActorsAtMouse(int2 worldPx)
 		{
-			return partitionedMouseActors.At(worldPx)
-				.Where(actorIsInWorld)
-				.Select(selectActorAndBounds)
-				.Where(x => x.Bounds.Contains(worldPx));
+			return new Round11_003CActorsAtMouse_003Ed__4(-2)
+			{
+				_003C_003E4__this = this,
+				_003C_003E3__worldPx = worldPx
+			};
 		}
 
 		public IEnumerable<ActorBoundsPair> ActorsAtMouse(MouseInput mi)
@@ -188,10 +186,11 @@ namespace OpenRA.Traits
 
 		public IEnumerable<ActorBoundsPair> ActorsInMouseBox(Rectangle r)
 		{
-			return partitionedMouseActors.InBox(r)
-				.Where(actorIsInWorld)
-				.Select(selectActorAndBounds)
-				.Where(x => x.Bounds.IntersectsWith(r));
+			return new Round11_003CActorsInMouseBox_003Ed__5(-2)
+			{
+				_003C_003E4__this = this,
+				_003C_003E3__box = r
+			};
 		}
 
 		public IEnumerable<Actor> RenderableActorsInBox(int2 a, int2 b)
@@ -214,82 +213,105 @@ namespace OpenRA.Traits
 
 		public void TickRender()
 		{
-			foreach (var a in addOrUpdateActors)
+			foreach (Actor addOrUpdateActor in addOrUpdateActors)
 			{
-				var mouseBounds = a.MouseBounds(worldRenderer);
-				if (!mouseBounds.IsEmpty)
+				Polygon bounds = addOrUpdateActor.Round11IndexMouseBounds(worldRenderer);
+				if (!bounds.IsEmpty)
 				{
-					if (partitionedMouseActors.Contains(a))
-						partitionedMouseActors.Update(a, mouseBounds.BoundingRect);
+					if (partitionedMouseActors.Contains(addOrUpdateActor))
+					{
+						partitionedMouseActors.Update(addOrUpdateActor, bounds.BoundingRect);
+					}
 					else
-						partitionedMouseActors.Add(a, mouseBounds.BoundingRect);
+					{
+						partitionedMouseActors.Add(addOrUpdateActor, bounds.BoundingRect);
+					}
 
-					partitionedMouseActorBounds[a] = new ActorBoundsPair(a, mouseBounds);
+					partitionedMouseActorBounds[addOrUpdateActor] = new ActorBoundsPair(addOrUpdateActor, bounds);
 				}
 				else
-					partitionedMouseActors.Remove(a);
-
-				var screenBounds = a.ScreenBounds(worldRenderer).Union();
-				if (!screenBounds.Size.IsEmpty)
 				{
-					if (partitionedRenderableActors.Contains(a))
-						partitionedRenderableActors.Update(a, screenBounds);
+					partitionedMouseActors.Remove(addOrUpdateActor);
+				}
+
+				Rectangle bounds2 = addOrUpdateActor.ScreenBoundsUnion(worldRenderer);
+				if (!bounds2.Size.IsEmpty)
+				{
+					if (partitionedRenderableActors.Contains(addOrUpdateActor))
+					{
+						partitionedRenderableActors.Update(addOrUpdateActor, bounds2);
+					}
 					else
-						partitionedRenderableActors.Add(a, screenBounds);
+					{
+						partitionedRenderableActors.Add(addOrUpdateActor, bounds2);
+					}
 				}
 				else
-					partitionedRenderableActors.Remove(a);
+				{
+					partitionedRenderableActors.Remove(addOrUpdateActor);
+				}
 			}
 
-			foreach (var a in removeActors)
+			foreach (Actor removeActor in removeActors)
 			{
-				partitionedMouseActors.Remove(a);
-				partitionedMouseActorBounds.Remove(a);
-				partitionedRenderableActors.Remove(a);
+				partitionedMouseActors.Remove(removeActor);
+				partitionedMouseActorBounds.Remove(removeActor);
+				partitionedRenderableActors.Remove(removeActor);
 			}
 
 			addOrUpdateActors.Clear();
 			removeActors.Clear();
-
-			foreach (var kv in addOrUpdateFrozenActors)
+			foreach (KeyValuePair<Player, HashSet<FrozenActor>> addOrUpdateFrozenActor in addOrUpdateFrozenActors)
 			{
-				foreach (var fa in kv.Value)
+				foreach (FrozenActor item in addOrUpdateFrozenActor.Value)
 				{
-					var mouseBounds = fa.MouseBounds;
+					Polygon mouseBounds = item.MouseBounds;
 					if (!mouseBounds.IsEmpty)
 					{
-						if (partitionedMouseFrozenActors[kv.Key].Contains(fa))
-							partitionedMouseFrozenActors[kv.Key].Update(fa, mouseBounds.BoundingRect);
+						if (partitionedMouseFrozenActors[addOrUpdateFrozenActor.Key].Contains(item))
+						{
+							partitionedMouseFrozenActors[addOrUpdateFrozenActor.Key].Update(item, mouseBounds.BoundingRect);
+						}
 						else
-							partitionedMouseFrozenActors[kv.Key].Add(fa, mouseBounds.BoundingRect);
+						{
+							partitionedMouseFrozenActors[addOrUpdateFrozenActor.Key].Add(item, mouseBounds.BoundingRect);
+						}
 					}
 					else
-						partitionedMouseFrozenActors[kv.Key].Remove(fa);
-
-					var screenBounds = fa.ScreenBounds.Union();
-					if (!screenBounds.Size.IsEmpty)
 					{
-						if (partitionedRenderableFrozenActors[kv.Key].Contains(fa))
-							partitionedRenderableFrozenActors[kv.Key].Update(fa, screenBounds);
+						partitionedMouseFrozenActors[addOrUpdateFrozenActor.Key].Remove(item);
+					}
+
+					Rectangle bounds3 = item.ScreenBounds.Union();
+					if (!bounds3.Size.IsEmpty)
+					{
+						if (partitionedRenderableFrozenActors[addOrUpdateFrozenActor.Key].Contains(item))
+						{
+							partitionedRenderableFrozenActors[addOrUpdateFrozenActor.Key].Update(item, bounds3);
+						}
 						else
-							partitionedRenderableFrozenActors[kv.Key].Add(fa, screenBounds);
+						{
+							partitionedRenderableFrozenActors[addOrUpdateFrozenActor.Key].Add(item, bounds3);
+						}
 					}
 					else
-						partitionedRenderableFrozenActors[kv.Key].Remove(fa);
+					{
+						partitionedRenderableFrozenActors[addOrUpdateFrozenActor.Key].Remove(item);
+					}
 				}
 
-				kv.Value.Clear();
+				addOrUpdateFrozenActor.Value.Clear();
 			}
 
-			foreach (var kv in removeFrozenActors)
+			foreach (KeyValuePair<Player, HashSet<FrozenActor>> removeFrozenActor in removeFrozenActors)
 			{
-				foreach (var fa in kv.Value)
+				foreach (FrozenActor item2 in removeFrozenActor.Value)
 				{
-					partitionedMouseFrozenActors[kv.Key].Remove(fa);
-					partitionedRenderableFrozenActors[kv.Key].Remove(fa);
+					partitionedMouseFrozenActors[removeFrozenActor.Key].Remove(item2);
+					partitionedRenderableFrozenActors[removeFrozenActor.Key].Remove(item2);
 				}
 
-				kv.Value.Clear();
+				removeFrozenActor.Value.Clear();
 			}
 		}
 
@@ -303,8 +325,451 @@ namespace OpenRA.Traits
 
 		public IEnumerable<Polygon> MouseBounds(Player viewer)
 		{
-			var bounds = partitionedMouseActorBounds.Values.Select(a => a.Bounds);
-			return viewer != null ? bounds.Concat(partitionedMouseFrozenActors[viewer].Items.Select(fa => fa.MouseBounds)) : bounds;
+			return new Round11_003CMouseBounds_003Ed__6(-2)
+			{
+				_003C_003E4__this = this,
+				_003C_003E3__viewer = viewer
+			};
+		}
+
+		private sealed class Round11_003CActorsAtMouse_003Ed__4 : IEnumerable<ActorBoundsPair>, IEnumerable, IEnumerator<ActorBoundsPair>, IDisposable, IEnumerator
+		{
+			private int _003C_003E1__state;
+			private ActorBoundsPair _003C_003E2__current;
+			private int _003C_003El__initialThreadId;
+			public ScreenMap _003C_003E4__this;
+			private int2 worldPx;
+			public int2 _003C_003E3__worldPx;
+			private IEnumerator<Actor> _003C_003E7__wrap1;
+			ActorBoundsPair IEnumerator<ActorBoundsPair>.Current => _003C_003E2__current;
+
+			object IEnumerator.Current => _003C_003E2__current;
+
+			public Round11_003CActorsAtMouse_003Ed__4(int _003C_003E1__state)
+			{
+				this._003C_003E1__state = _003C_003E1__state;
+				_003C_003El__initialThreadId = Environment.CurrentManagedThreadId;
+			}
+
+			void IDisposable.Dispose()
+			{
+				int num = _003C_003E1__state;
+				if (num == -3 || num == 1)
+				{
+					try
+					{
+					}
+					finally
+					{
+						_003C_003Em__Finally1();
+					}
+				}
+
+				_003C_003E7__wrap1 = null;
+				_003C_003E1__state = -2;
+			}
+
+			private bool MoveNext()
+			{
+				try
+				{
+					int num = _003C_003E1__state;
+					ScreenMap screenMap = _003C_003E4__this;
+					switch (num)
+					{
+						default:
+							return false;
+						case 0:
+							_003C_003E1__state = -1;
+							_003C_003E7__wrap1 = screenMap.partitionedMouseActors.At(worldPx).GetEnumerator();
+							_003C_003E1__state = -3;
+							break;
+						case 1:
+							_003C_003E1__state = -3;
+							break;
+					}
+
+					while (_003C_003E7__wrap1.MoveNext())
+					{
+						Actor current = _003C_003E7__wrap1.Current;
+						if (current.IsInWorld)
+						{
+							Polygon bounds = screenMap.partitionedMouseActorBounds[current].Bounds;
+							if (bounds.Contains(worldPx))
+							{
+								_003C_003E2__current = new ActorBoundsPair(current, Round11ForQuery(bounds));
+								_003C_003E1__state = 1;
+								return true;
+							}
+						}
+					}
+
+					_003C_003Em__Finally1();
+					_003C_003E7__wrap1 = null;
+					return false;
+				}
+				catch
+				{
+					//try-fault
+					((IDisposable)this).Dispose();
+					throw;
+				}
+			}
+
+			bool IEnumerator.MoveNext()
+			{
+				//ILSpy generated this explicit interface implementation from .override directive in MoveNext
+				return this.MoveNext();
+			}
+
+			private void _003C_003Em__Finally1()
+			{
+				_003C_003E1__state = -1;
+				if (_003C_003E7__wrap1 != null)
+				{
+					_003C_003E7__wrap1.Dispose();
+				}
+			}
+
+			void IEnumerator.Reset()
+			{
+				throw new NotSupportedException();
+			}
+
+			IEnumerator<ActorBoundsPair> IEnumerable<ActorBoundsPair>.GetEnumerator()
+			{
+				Round11_003CActorsAtMouse_003Ed__4 obj;
+				if (_003C_003E1__state == -2 && _003C_003El__initialThreadId == Environment.CurrentManagedThreadId)
+				{
+					_003C_003E1__state = 0;
+					obj = this;
+				}
+				else
+				{
+					obj = new Round11_003CActorsAtMouse_003Ed__4(0);
+					obj._003C_003E4__this = _003C_003E4__this;
+				}
+
+				obj.worldPx = _003C_003E3__worldPx;
+				return obj;
+			}
+
+			IEnumerator IEnumerable.GetEnumerator()
+			{
+				return ((IEnumerable<ActorBoundsPair>)this).GetEnumerator();
+			}
+		}
+
+		private sealed class Round11_003CActorsInMouseBox_003Ed__5 : IEnumerable<ActorBoundsPair>, IEnumerable, IEnumerator<ActorBoundsPair>, IDisposable, IEnumerator
+		{
+			private int _003C_003E1__state;
+			private ActorBoundsPair _003C_003E2__current;
+			private int _003C_003El__initialThreadId;
+			public ScreenMap _003C_003E4__this;
+			private Rectangle box;
+			public Rectangle _003C_003E3__box;
+			private IEnumerator<Actor> _003C_003E7__wrap1;
+			ActorBoundsPair IEnumerator<ActorBoundsPair>.Current => _003C_003E2__current;
+
+			object IEnumerator.Current => _003C_003E2__current;
+
+			public Round11_003CActorsInMouseBox_003Ed__5(int _003C_003E1__state)
+			{
+				this._003C_003E1__state = _003C_003E1__state;
+				_003C_003El__initialThreadId = Environment.CurrentManagedThreadId;
+			}
+
+			void IDisposable.Dispose()
+			{
+				int num = _003C_003E1__state;
+				if (num == -3 || num == 1)
+				{
+					try
+					{
+					}
+					finally
+					{
+						_003C_003Em__Finally1();
+					}
+				}
+
+				_003C_003E7__wrap1 = null;
+				_003C_003E1__state = -2;
+			}
+
+			private bool MoveNext()
+			{
+				try
+				{
+					int num = _003C_003E1__state;
+					ScreenMap screenMap = _003C_003E4__this;
+					switch (num)
+					{
+						default:
+							return false;
+						case 0:
+							_003C_003E1__state = -1;
+							_003C_003E7__wrap1 = screenMap.partitionedMouseActors.InBox(box).GetEnumerator();
+							_003C_003E1__state = -3;
+							break;
+						case 1:
+							_003C_003E1__state = -3;
+							break;
+					}
+
+					while (_003C_003E7__wrap1.MoveNext())
+					{
+						Actor current = _003C_003E7__wrap1.Current;
+						if (current.IsInWorld)
+						{
+							Polygon bounds = screenMap.partitionedMouseActorBounds[current].Bounds;
+							if (bounds.IntersectsWith(box))
+							{
+								_003C_003E2__current = new ActorBoundsPair(current, Round11ForQuery(bounds));
+								_003C_003E1__state = 1;
+								return true;
+							}
+						}
+					}
+
+					_003C_003Em__Finally1();
+					_003C_003E7__wrap1 = null;
+					return false;
+				}
+				catch
+				{
+					//try-fault
+					((IDisposable)this).Dispose();
+					throw;
+				}
+			}
+
+			bool IEnumerator.MoveNext()
+			{
+				//ILSpy generated this explicit interface implementation from .override directive in MoveNext
+				return this.MoveNext();
+			}
+
+			private void _003C_003Em__Finally1()
+			{
+				_003C_003E1__state = -1;
+				if (_003C_003E7__wrap1 != null)
+				{
+					_003C_003E7__wrap1.Dispose();
+				}
+			}
+
+			void IEnumerator.Reset()
+			{
+				throw new NotSupportedException();
+			}
+
+			IEnumerator<ActorBoundsPair> IEnumerable<ActorBoundsPair>.GetEnumerator()
+			{
+				Round11_003CActorsInMouseBox_003Ed__5 obj;
+				if (_003C_003E1__state == -2 && _003C_003El__initialThreadId == Environment.CurrentManagedThreadId)
+				{
+					_003C_003E1__state = 0;
+					obj = this;
+				}
+				else
+				{
+					obj = new Round11_003CActorsInMouseBox_003Ed__5(0);
+					obj._003C_003E4__this = _003C_003E4__this;
+				}
+
+				obj.box = _003C_003E3__box;
+				return obj;
+			}
+
+			IEnumerator IEnumerable.GetEnumerator()
+			{
+				return ((IEnumerable<ActorBoundsPair>)this).GetEnumerator();
+			}
+		}
+
+		private sealed class Round11_003CMouseBounds_003Ed__6 : IEnumerable<Polygon>, IEnumerable, IEnumerator<Polygon>, IDisposable, IEnumerator
+		{
+			private int _003C_003E1__state;
+			private Polygon _003C_003E2__current;
+			private int _003C_003El__initialThreadId;
+			public ScreenMap _003C_003E4__this;
+			private Player viewer;
+			public Player _003C_003E3__viewer;
+			private Dictionary<Actor, ActorBoundsPair>.ValueCollection.Enumerator _003C_003E7__wrap1;
+			private IEnumerator<FrozenActor> _003C_003E7__wrap2;
+			Polygon IEnumerator<Polygon>.Current => _003C_003E2__current;
+
+			object IEnumerator.Current => _003C_003E2__current;
+
+			public Round11_003CMouseBounds_003Ed__6(int _003C_003E1__state)
+			{
+				this._003C_003E1__state = _003C_003E1__state;
+				_003C_003El__initialThreadId = Environment.CurrentManagedThreadId;
+			}
+
+			void IDisposable.Dispose()
+			{
+				switch (_003C_003E1__state)
+				{
+					case -3:
+					case 1:
+						try
+						{
+						}
+						finally
+						{
+							_003C_003Em__Finally1();
+						}
+
+						break;
+					case -4:
+					case 2:
+						try
+						{
+						}
+						finally
+						{
+							_003C_003Em__Finally2();
+						}
+
+						break;
+				}
+
+				_003C_003E7__wrap1 = default;
+				_003C_003E7__wrap2 = null;
+				_003C_003E1__state = -2;
+			}
+
+			private bool MoveNext()
+			{
+				try
+				{
+					int num = _003C_003E1__state;
+					ScreenMap screenMap = _003C_003E4__this;
+					switch (num)
+					{
+						default:
+							return false;
+						case 0:
+							_003C_003E1__state = -1;
+							_003C_003E7__wrap1 = screenMap.partitionedMouseActorBounds.Values.GetEnumerator();
+							_003C_003E1__state = -3;
+							goto IL_0081;
+						case 1:
+							_003C_003E1__state = -3;
+							goto IL_0081;
+						case 2:
+						{
+							_003C_003E1__state = -4;
+							goto IL_0100;
+						}
+
+							IL_0081:
+								if (_003C_003E7__wrap1.MoveNext())
+								{
+									_003C_003E2__current = Round11ForQuery(_003C_003E7__wrap1.Current.Bounds);
+									_003C_003E1__state = 1;
+									return true;
+								}
+
+							_003C_003Em__Finally1();
+							_003C_003E7__wrap1 = default;
+							if (viewer == null)
+							{
+								break;
+							}
+
+							_003C_003E7__wrap2 = screenMap.partitionedMouseFrozenActors[viewer].Items.GetEnumerator();
+							_003C_003E1__state = -4;
+							goto IL_0100;
+							IL_0100:
+								if (_003C_003E7__wrap2.MoveNext())
+								{
+									FrozenActor current = _003C_003E7__wrap2.Current;
+									_003C_003E2__current = current.MouseBounds;
+									_003C_003E1__state = 2;
+									return true;
+								}
+
+							_003C_003Em__Finally2();
+							_003C_003E7__wrap2 = null;
+							break;
+					}
+
+					return false;
+				}
+				catch
+				{
+					//try-fault
+					((IDisposable)this).Dispose();
+					throw;
+				}
+			}
+
+			bool IEnumerator.MoveNext()
+			{
+				//ILSpy generated this explicit interface implementation from .override directive in MoveNext
+				return this.MoveNext();
+			}
+
+			private void _003C_003Em__Finally1()
+			{
+				_003C_003E1__state = -1;
+				((IDisposable)_003C_003E7__wrap1 /*cast due to constrained. prefix*/).Dispose();
+			}
+
+			private void _003C_003Em__Finally2()
+			{
+				_003C_003E1__state = -1;
+				if (_003C_003E7__wrap2 != null)
+				{
+					_003C_003E7__wrap2.Dispose();
+				}
+			}
+
+			void IEnumerator.Reset()
+			{
+				throw new NotSupportedException();
+			}
+
+			IEnumerator<Polygon> IEnumerable<Polygon>.GetEnumerator()
+			{
+				Round11_003CMouseBounds_003Ed__6 obj;
+				if (_003C_003E1__state == -2 && _003C_003El__initialThreadId == Environment.CurrentManagedThreadId)
+				{
+					_003C_003E1__state = 0;
+					obj = this;
+				}
+				else
+				{
+					obj = new Round11_003CMouseBounds_003Ed__6(0);
+					obj._003C_003E4__this = _003C_003E4__this;
+				}
+
+				obj.viewer = _003C_003E3__viewer;
+				return obj;
+			}
+
+			IEnumerator IEnumerable.GetEnumerator()
+			{
+				return ((IEnumerable<Polygon>)this).GetEnumerator();
+			}
+		}
+
+		private static Polygon Round11ForQuery(Polygon bounds)
+		{
+			if (bounds.Vertices != null)
+			{
+				return bounds;
+			}
+
+			return new Polygon(bounds.BoundingRect);
+		}
+
+		internal void Round12AppendRenderableActors(int2 a, int2 b, HashSet<Actor> destination)
+		{
+			partitionedRenderableActors.Round12AppendIntersecting(RectWithCorners(a, b), destination, actorIsInWorld);
 		}
 	}
 }

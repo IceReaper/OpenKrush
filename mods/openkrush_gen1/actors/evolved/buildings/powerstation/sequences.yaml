@@ -13,15 +13,15 @@ evolved_building_powerstation:
 		Offset: -5,-29
 		ZOffset: -500
 	make0: sprites.lvl|MPowerStation.mobd
-		Start: 15
+		Start: 6
 		Offset: -5,-29
 		ZOffset: -500
 	make1: sprites.lvl|MPowerStation.mobd
-		Start: 16
+		Start: 7
 		Offset: -5,-29
 		ZOffset: -500
 	make2: sprites.lvl|MPowerStation.mobd
-		Start: 17
+		Start: 8
 		Offset: -5,-29
 		ZOffset: -500
 	critical-idle: actors/evolved/buildings/powerstation/frames.png

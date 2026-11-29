@@ -22,7 +22,7 @@ namespace OpenRA.Platforms.Default
 	/// Creates a dedicated thread for the graphics device. An internal message queue is used to perform actions on the
 	/// device. This allows calls to be enqueued to be processed asynchronously and thus free up the calling thread.
 	/// </summary>
-	sealed class ThreadedGraphicsContext : IGraphicsContext
+	sealed class ThreadedGraphicsContext : IGraphicsContext, IDisposable, IRound17PresentationQueue
 	{
 		// PERF: Maintain several object pools to reduce allocations.
 		readonly Stack<Vertex[]> verticesPool = new Stack<Vertex[]>();
@@ -262,6 +262,19 @@ namespace OpenRA.Platforms.Default
 				localEdi?.Throw();
 				return localResult;
 			}
+
+			public bool Round17IsReady()
+			{
+				return completed.WaitOne(0);
+			}
+
+			public void Round17ConsumeReady()
+			{
+				ExceptionDispatchInfo exceptionDispatchInfo = edi;
+				edi = null;
+				result = null;
+				exceptionDispatchInfo?.Throw();
+			}
 		}
 
 		Message GetMessage()
@@ -359,19 +372,27 @@ namespace OpenRA.Platforms.Default
 
 		public void Dispose()
 		{
-			// Use a null message to signal the rendering thread to clean up, then wait for it to complete.
-			QueueMessage(null);
-			renderThread.Join();
+			try
+			{
+				Round10CompletePresent();
+			}
+			finally
+			{
+				QueueMessage(null);
+				renderThread.Join();
+			}
 		}
 
 		public string GLVersion => Send(getGLVersion);
 
 		public void Clear()
 		{
-			// We send the clear even though we could just post it.
-			// This ensures all previous messages have been processed before we return.
-			// This prevents us from queuing up work faster than it can be processed if rendering is behind.
-			Send(doClear);
+			if (round10Clear == null)
+			{
+				round10Clear = Round10Clear;
+			}
+
+			Post(round10Clear);
 		}
 
 		public void ClearDepthBuffer()
@@ -431,7 +452,26 @@ namespace OpenRA.Platforms.Default
 
 		public void Present()
 		{
-			Post(doPresent);
+			if (renderThread == Thread.CurrentThread)
+			{
+				doPresent();
+				return;
+			}
+
+			if (round17MayQueueFrame)
+			{
+				round17MayQueueFrame = false;
+				round17OlderPresent = round10PendingPresent;
+			}
+			else
+			{
+				Round10CompletePresent();
+			}
+
+			Message message = GetMessage();
+			message.SetAction(round10Present ??= Round10Swap);
+			QueueMessage(message);
+			round10PendingPresent = message;
 		}
 
 		public void SetBlendMode(BlendMode mode)
@@ -442,6 +482,90 @@ namespace OpenRA.Platforms.Default
 		public void SetVSyncEnabled(bool enabled)
 		{
 			Post(doSetVSync, enabled);
+		}
+
+		private Message round10PendingPresent;
+
+		private Action round10Clear;
+
+		private Func<object> round10Present;
+
+		private Message round17OlderPresent;
+
+		private bool round17MayQueueFrame;
+
+		private void Round10Clear()
+		{
+			doClear();
+		}
+
+		private object Round10Swap()
+		{
+			doPresent();
+			return null;
+		}
+
+		private void Round10CompletePresent()
+		{
+			round17MayQueueFrame = false;
+			Message message = round17OlderPresent;
+			Message message2 = round10PendingPresent;
+			round17OlderPresent = null;
+			round10PendingPresent = null;
+			try
+			{
+				if (message != null)
+				{
+					Round17Recycle(message, ready: false);
+				}
+			}
+			finally
+			{
+				if (message2 != null)
+				{
+					Round17Recycle(message2, ready: false);
+				}
+			}
+		}
+
+		public bool Round17TryBeginFrame()
+		{
+			Message message = round17OlderPresent;
+			if (message != null)
+			{
+				if (!message.Round17IsReady())
+				{
+					return false;
+				}
+
+				round17OlderPresent = null;
+				Round17Recycle(message, ready: true);
+			}
+
+			round17MayQueueFrame = true;
+			return true;
+		}
+
+		private void Round17Recycle(Message message, bool ready)
+		{
+			try
+			{
+				if (ready)
+				{
+					message.Round17ConsumeReady();
+				}
+				else
+				{
+					message.Result();
+				}
+			}
+			finally
+			{
+				lock (messagePool)
+				{
+					messagePool.Push(message);
+				}
+			}
 		}
 	}
 

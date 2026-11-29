@@ -17,6 +17,8 @@ using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Primitives;
 using OpenRA.Support;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Round3Performance;
+using OpenRA.Mods.Common.Round5Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -128,7 +130,7 @@ namespace OpenRA.Mods.Common.Traits
 
 	public class Locomotor : IWorldLoaded
 	{
-		readonly struct CellCache
+		internal readonly struct CellCache
 		{
 			public readonly LongBitSet<PlayerBitMask> Immovable;
 			public readonly LongBitSet<PlayerBitMask> Crushable;
@@ -193,10 +195,8 @@ namespace OpenRA.Mods.Common.Traits
 
 		public int MovementSpeedForCell(CPos cell)
 		{
-			var index = cell.Layer == 0 ? world.Map.GetTerrainIndex(cell) :
-				world.GetCustomMovementLayers()[cell.Layer].GetTerrainIndex(cell);
-
-			return terrainInfos[index].Speed;
+			byte b = ((cell.Layer == 0) ? world.Map.GetTerrainIndex(cell) : ActorMapWorldExts.GetCustomMovementLayers(world)[cell.Layer].GetTerrainIndex(cell));
+			return terrainInfos[b].Speed;
 		}
 
 		public short MovementCostToEnterCell(Actor actor, CPos srcNode, CPos destNode, BlockedByActor check, Actor ignoreActor)
@@ -285,23 +285,32 @@ namespace OpenRA.Mods.Common.Traits
 
 		public SubCell GetAvailableSubCell(Actor self, CPos cell, BlockedByActor check, SubCell preferredSubCell = SubCell.Any, Actor ignoreActor = null)
 		{
-			if (MovementCostForCell(cell) == PathGraph.MovementCostForUnreachableCell)
+			if (MovementCostForCell(cell) == short.MaxValue)
+			{
 				return SubCell.Invalid;
+			}
 
 			if (check > BlockedByActor.None)
 			{
-				Func<Actor, bool> checkTransient = otherActor => IsBlockedBy(self, otherActor, ignoreActor, cell, check, GetCache(cell).CellFlag);
+				if (cell.Layer == 0 && world.Map.Grid.Type == MapGridType.Rectangular && this.actorMap is ActorMap actorMap && actorMap.GetType() == typeof(ActorMap))
+				{
+					return actorMap.Round14AvailableSubCell(this, self, cell, check, preferredSubCell, ignoreActor, sharesCell);
+				}
 
-				if (!sharesCell)
-					return world.ActorMap.AnyActorsAt(cell, SubCell.FullCell, checkTransient) ? SubCell.Invalid : SubCell.FullCell;
-
-				return world.ActorMap.FreeSubCell(cell, preferredSubCell, checkTransient);
+				return Round14GetCustomSubCell(self, cell, check, preferredSubCell, ignoreActor);
 			}
 
-			if (!sharesCell)
-				return world.ActorMap.AnyActorsAt(cell, SubCell.FullCell) ? SubCell.Invalid : SubCell.FullCell;
+			if (sharesCell)
+			{
+				return world.ActorMap.FreeSubCell(cell, preferredSubCell);
+			}
 
-			return world.ActorMap.FreeSubCell(cell, preferredSubCell);
+			if (!world.ActorMap.AnyActorsAt(cell, SubCell.FullCell))
+			{
+				return SubCell.FullCell;
+			}
+
+			return SubCell.Invalid;
 		}
 
 		bool IsBlockedBy(Actor actor, Actor otherActor, Actor ignoreActor, CPos cell, BlockedByActor check, CellFlag cellFlag)
@@ -363,154 +372,366 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void WorldLoaded(World w, WorldRenderer wr)
 		{
-			var map = w.Map;
+			Map map = w.Map;
 			actorMap = w.ActorMap;
 			actorMap.CellUpdated += CellUpdated;
-
-			cellsCost = new[] { new CellLayer<short>(map) };
-			blockingCache = new[] { new CellLayer<CellCache>(map) };
-
-			foreach (var cell in map.AllCells)
-				UpdateCellCost(cell);
+			cellsCost = new CellLayer<short>[1]
+			{
+				new CellLayer<short>(map)
+			};
+			blockingCache = new CellLayer<CellCache>[1]
+			{
+				new CellLayer<CellCache>(map)
+			};
+			foreach (CPos allCell in map.AllCells)
+			{
+				UpdateCellCost(allCell);
+			}
 
 			map.CustomTerrain.CellEntryChanged += UpdateCellCost;
 			map.Tiles.CellEntryChanged += UpdateCellCost;
-
-			// This section needs to run after WorldLoaded() because we need to be sure that all types of ICustomMovementLayer have been initialized.
-			w.AddFrameEndTask(_ =>
+			w.AddFrameEndTask((World _) =>
 			{
-				var customMovementLayers = world.GetCustomMovementLayers();
+				ICustomMovementLayer[] customMovementLayers = ActorMapWorldExts.GetCustomMovementLayers(world);
 				Array.Resize(ref cellsCost, customMovementLayers.Length);
 				Array.Resize(ref blockingCache, customMovementLayers.Length);
-				foreach (var cml in customMovementLayers)
+				ICustomMovementLayer[] array = customMovementLayers;
+				foreach (ICustomMovementLayer customMovementLayer in array)
 				{
-					if (cml == null)
-						continue;
-
-					var cellLayer = new CellLayer<short>(map);
-					cellsCost[cml.Index] = cellLayer;
-					blockingCache[cml.Index] = new CellLayer<CellCache>(map);
-
-					foreach (var cell in map.AllCells)
+					if (customMovementLayer != null)
 					{
-						var index = cml.GetTerrainIndex(cell);
+						CellLayer<short> cellLayer = new CellLayer<short>(map);
+						cellsCost[customMovementLayer.Index] = cellLayer;
+						blockingCache[customMovementLayer.Index] = new CellLayer<CellCache>(map);
+						foreach (CPos allCell2 in map.AllCells)
+						{
+							byte terrainIndex = customMovementLayer.GetTerrainIndex(allCell2);
+							short value = short.MaxValue;
+							if (terrainIndex != byte.MaxValue)
+							{
+								value = terrainInfos[terrainIndex].Cost;
+							}
 
-						var cost = PathGraph.MovementCostForUnreachableCell;
-
-						if (index != byte.MaxValue)
-							cost = terrainInfos[index].Cost;
-
-						cellLayer[cell] = cost;
+							cellLayer[allCell2] = value;
+						}
 					}
 				}
 			});
 		}
 
-		CellCache GetCache(CPos cell)
+		private CellCache GetCache(CPos cell)
 		{
-			if (dirtyCells.Remove(cell))
+			int num = GroundCacheIndex(cell);
+			if (num >= 0)
+			{
+				if (round6DirtyGround[num] != 0)
+				{
+					round6DirtyGround[num] = 0;
+					if (actorMap.GetType() == typeof(ActorMap) && ((ActorMap)actorMap).Round18TrySharedPassability(cell, world, sharesCell, !Info.Crushes.IsEmpty, out var result))
+					{
+						blockingCache[0][cell] = result;
+						return result;
+					}
+
+					UpdateCellBlocking(cell);
+				}
+			}
+			else if (dirtyCells.Remove(cell))
+			{
 				UpdateCellBlocking(cell);
+			}
 
-			var cache = blockingCache[cell.Layer];
-
-			return cache[cell];
+			return blockingCache[cell.Layer][cell];
 		}
 
-		void CellUpdated(CPos cell)
+		private void CellUpdated(CPos cell)
 		{
-			dirtyCells.Add(cell);
+			if (round6DirtyGround == null && cell.Layer == 0 && world.Map.Grid.Type == MapGridType.Rectangular)
+			{
+				round6GroundWidth = world.Map.MapSize.X;
+				round6GroundHeight = world.Map.MapSize.Y;
+				round6DirtyGround = new byte[round6GroundWidth * round6GroundHeight];
+			}
+
+			int num = GroundCacheIndex(cell);
+			if (num >= 0)
+			{
+				round6DirtyGround[num] = 1;
+			}
+			else
+			{
+				dirtyCells.Add(cell);
+			}
 		}
 
-		void UpdateCellCost(CPos cell)
+		private void UpdateCellCost(CPos cell)
 		{
-			var index = cell.Layer == 0
-				? world.Map.GetTerrainIndex(cell)
-				: world.GetCustomMovementLayers()[cell.Layer].GetTerrainIndex(cell);
+			byte b = ((cell.Layer == 0) ? world.Map.GetTerrainIndex(cell) : ActorMapWorldExts.GetCustomMovementLayers(world)[cell.Layer].GetTerrainIndex(cell));
+			short value = short.MaxValue;
+			if (b != byte.MaxValue)
+			{
+				value = terrainInfos[b].Cost;
+			}
 
-			var cost = PathGraph.MovementCostForUnreachableCell;
-
-			if (index != byte.MaxValue)
-				cost = terrainInfos[index].Cost;
-
-			var cache = cellsCost[cell.Layer];
-
-			cache[cell] = cost;
+			CellLayer<short> cellLayer = cellsCost[cell.Layer];
+			cellLayer[cell] = value;
 		}
 
-		void UpdateCellBlocking(CPos cell)
+		private void UpdateCellBlocking(CPos cell)
 		{
 			using (new PerfSample("locomotor_cache"))
 			{
-				var cache = blockingCache[cell.Layer];
-
-				var actors = actorMap.GetActorsAt(cell);
-				var cellFlag = CellFlag.HasFreeSpace;
-
-				if (!actors.Any())
+				if (Round8TryUpdateGroundBlocking(cell))
 				{
-					cache[cell] = new CellCache(default(LongBitSet<PlayerBitMask>), cellFlag);
 					return;
 				}
 
-				if (sharesCell && actorMap.HasFreeSubCell(cell))
+				using BlockingActorCursor blockingActorCursor = new BlockingActorCursor(actorMap, cell);
+				CellLayer<CellCache> cellLayer = blockingCache[cell.Layer];
+				CellFlag cellFlag = CellFlag.HasFreeSpace;
+				if (!blockingActorCursor.MoveNext() || (sharesCell && actorMap.HasFreeSubCell(cell)))
 				{
-					cache[cell] = new CellCache(default(LongBitSet<PlayerBitMask>), cellFlag);
+					cellLayer[cell] = new CellCache(default, cellFlag);
 					return;
 				}
 
-				var cellImmovablePlayers = default(LongBitSet<PlayerBitMask>);
-				var cellCrushablePlayers = world.AllPlayersMask;
-
-				foreach (var actor in actors)
+				LongBitSet<PlayerBitMask> immovable = default;
+				LongBitSet<PlayerBitMask> crushable = world.AllPlayersMask;
+				bool flag = false;
+				do
 				{
-					var actorImmovablePlayers = world.AllPlayersMask;
-					var actorCrushablePlayers = world.NoPlayersMask;
-
-					var crushables = actor.TraitsImplementing<ICrushable>();
-					var mobile = actor.OccupiesSpace as Mobile;
-					var isMovable = mobile != null && !mobile.IsTraitDisabled && !mobile.IsTraitPaused && !mobile.IsImmovable;
-					var isMoving = isMovable && mobile.CurrentMovementTypes.HasMovementType(MovementType.Horizontal);
-
-					var isTransitOnly = actor.OccupiesSpace is Building building && building.TransitOnlyCells().Contains(cell);
-
-					if (isTransitOnly)
+					Actor current = blockingActorCursor.Current;
+					Mobile mobile = current.OccupiesSpace as Mobile;
+					bool flag2 = mobile != null && !mobile.IsTraitDisabled && !mobile.IsTraitPaused && !mobile.IsImmovable;
+					bool flag3 = flag2 && mobile.CurrentMovementTypes.HasMovementType(MovementType.Horizontal);
+					if (current.OccupiesSpace is Building building && building.TransitOnlyCells().Contains(cell))
 					{
 						cellFlag |= CellFlag.HasTransitOnlyActor;
 						continue;
 					}
 
-					if (crushables.Any())
+					BlockingTraits blockingTraits = BlockingTraits.For(current);
+					LongBitSet<PlayerBitMask> longBitSet = world.NoPlayersMask;
+					if (blockingTraits.UsesNativeCrushables())
 					{
-						cellFlag |= CellFlag.HasCrushableActor;
-						foreach (var crushable in crushables)
-							actorCrushablePlayers = actorCrushablePlayers.Union(crushable.CrushableBy(actor, Info.Crushes));
+						ICrushable[] crushable2 = blockingTraits.Crushable;
+						if (crushable2.Length != 0)
+						{
+							cellFlag |= CellFlag.HasCrushableActor;
+							if (!Info.Crushes.IsEmpty)
+							{
+								ICrushable[] array = crushable2;
+								foreach (ICrushable crushable3 in array)
+								{
+									longBitSet = longBitSet.Union(crushable3.CrushableBy(current, Info.Crushes));
+								}
+							}
+						}
+					}
+					else
+					{
+						foreach (ICrushable item in blockingTraits.Crushables(current))
+						{
+							cellFlag |= CellFlag.HasCrushableActor;
+							longBitSet = longBitSet.Union(item.CrushableBy(current, Info.Crushes));
+						}
 					}
 
-					if (isMoving)
-						cellFlag |= CellFlag.HasMovingActor;
-					else
-						cellFlag |= CellFlag.HasStationaryActor;
-
-					if (isMovable)
+					cellFlag = (CellFlag)((uint)cellFlag | (uint)(flag3 ? 1 : 2));
+					LongBitSet<PlayerBitMask> longBitSet2 = world.AllPlayersMask;
+					if (flag2)
 					{
 						cellFlag |= CellFlag.HasMovableActor;
-						actorImmovablePlayers = actorImmovablePlayers.Except(actor.Owner.AlliedPlayersMask);
+						longBitSet2 = longBitSet2.Except(current.Owner.AlliedPlayersMask);
 					}
 
-					// PERF: Only perform ITemporaryBlocker trait look-up if mod/map rules contain any actors that are temporary blockers
-					if (world.RulesContainTemporaryBlocker)
+					if (world.RulesContainTemporaryBlocker && blockingTraits.HasTemporaryBlocker)
 					{
-						// If there is a temporary blocker in this cell.
-						if (actor.TraitOrDefault<ITemporaryBlocker>() != null)
-							cellFlag |= CellFlag.HasTemporaryBlocker;
+						cellFlag |= CellFlag.HasTemporaryBlocker;
 					}
 
-					cellCrushablePlayers = cellCrushablePlayers.Intersect(actorCrushablePlayers);
-					cellImmovablePlayers = cellImmovablePlayers.Union(actorImmovablePlayers);
+					if (flag)
+					{
+						crushable = crushable.Intersect(longBitSet);
+						immovable = immovable.Union(longBitSet2);
+					}
+					else
+					{
+						crushable = longBitSet;
+						immovable = longBitSet2;
+						flag = true;
+					}
 				}
-
-				cache[cell] = new CellCache(cellImmovablePlayers, cellFlag, cellCrushablePlayers);
+				while (blockingActorCursor.MoveNext());
+				cellLayer[cell] = new CellCache(immovable, cellFlag, crushable);
 			}
+		}
+
+		private sealed class Round14_003C_003Ec__DisplayClass10_0
+		{
+			public Locomotor _003C_003E4__this;
+			public Actor self;
+			public Actor ignore;
+			public CPos cell;
+			public BlockedByActor check;
+			internal bool _003CRound14GetCustomSubCell_003Eb__0(Actor other)
+			{
+				return _003C_003E4__this.Round14BlocksSubCell(self, other, ignore, cell, check);
+			}
+		}
+
+		private byte[] round6DirtyGround;
+
+		private int round6GroundWidth;
+
+		private int round6GroundHeight;
+
+		private int GroundCacheIndex(CPos cell)
+		{
+			if (cell.Layer != 0 || (uint)cell.X >= (uint)round6GroundWidth || (uint)cell.Y >= (uint)round6GroundHeight)
+			{
+				return -1;
+			}
+
+			return cell.Y * round6GroundWidth + cell.X;
+		}
+
+		private bool Round8TryUpdateGroundBlocking(CPos cell)
+		{
+			if (!(this.actorMap is ActorMap actorMap))
+			{
+				return false;
+			}
+
+			if (!actorMap.Round8TryReadGroundBlocker(cell, out var blocker))
+			{
+				return Round15TryUseCrowd(actorMap, cell);
+			}
+
+			if (blocker.Actor == null || (sharesCell && blocker.AllowsSharing))
+			{
+				blockingCache[0][cell] = new CellCache(default, CellFlag.HasFreeSpace);
+				return true;
+			}
+
+			CellFlag cellFlag = (blocker.Moving ? CellFlag.HasMovingActor : CellFlag.HasStationaryActor);
+			LongBitSet<PlayerBitMask> immovable = world.AllPlayersMask;
+			if (blocker.CanMove)
+			{
+				cellFlag |= CellFlag.HasMovableActor;
+				immovable = immovable.Except(blocker.Actor.Owner.AlliedPlayersMask);
+			}
+
+			LongBitSet<PlayerBitMask> crushable = world.NoPlayersMask;
+			if (blocker.Crushables.Length != 0)
+			{
+				cellFlag |= CellFlag.HasCrushableActor;
+				if (!Info.Crushes.IsEmpty)
+				{
+					ICrushable[] crushables = blocker.Crushables;
+					foreach (ICrushable crushable2 in crushables)
+					{
+						crushable = crushable.Union(crushable2.CrushableBy(blocker.Actor, Info.Crushes));
+					}
+				}
+			}
+
+			blockingCache[0][cell] = new CellCache(immovable, cellFlag, crushable);
+			return true;
+		}
+
+		internal bool Round14TryEmptyStep(CPos cell, SubCell preferred, out SubCell next)
+		{
+			next = SubCell.Invalid;
+			if (!(this.actorMap is ActorMap actorMap) || !actorMap.Round14GroundVacant(cell) || MovementCostForCell(cell) == short.MaxValue)
+			{
+				return false;
+			}
+
+			next = (sharesCell ? ((preferred == SubCell.Any) ? world.Map.Grid.DefaultSubCell : preferred) : SubCell.FullCell);
+			return true;
+		}
+
+		internal bool Round14BlocksSubCell(Actor mover, Actor other, Actor ignore, CPos cell, BlockedByActor check)
+		{
+			return IsBlockedBy(mover, other, ignore, cell, check, GetCache(cell).CellFlag);
+		}
+
+		private SubCell Round14GetCustomSubCell(Actor self, CPos cell, BlockedByActor check, SubCell preferred, Actor ignore)
+		{
+			Round14_003C_003Ec__DisplayClass10_0 CS_0024_003C_003E8__locals12 = new Round14_003C_003Ec__DisplayClass10_0();
+			CS_0024_003C_003E8__locals12._003C_003E4__this = this;
+			CS_0024_003C_003E8__locals12.self = self;
+			CS_0024_003C_003E8__locals12.ignore = ignore;
+			CS_0024_003C_003E8__locals12.cell = cell;
+			CS_0024_003C_003E8__locals12.check = check;
+			Func<Actor, bool> func = (Actor other) => CS_0024_003C_003E8__locals12._003C_003E4__this.Round14BlocksSubCell(CS_0024_003C_003E8__locals12.self, other, CS_0024_003C_003E8__locals12.ignore, CS_0024_003C_003E8__locals12.cell, CS_0024_003C_003E8__locals12.check);
+			if (sharesCell)
+			{
+				return world.ActorMap.FreeSubCell(CS_0024_003C_003E8__locals12.cell, preferred, func);
+			}
+
+			if (!world.ActorMap.AnyActorsAt(CS_0024_003C_003E8__locals12.cell, SubCell.FullCell, func))
+			{
+				return SubCell.FullCell;
+			}
+
+			return SubCell.Invalid;
+		}
+
+		private bool Round15TryUseCrowd(ActorMap map, CPos cell)
+		{
+			if (!map.Round15TryReadCrowd(cell, world.ActorQueryVersion, out var crowd))
+			{
+				return false;
+			}
+
+			if (sharesCell && crowd.HasFreeSubCell)
+			{
+				blockingCache[0][cell] = new CellCache(default, CellFlag.HasFreeSpace);
+				return true;
+			}
+
+			if ((!Info.Crushes.IsEmpty && (crowd.Flags & CellFlag.HasCrushableActor) != 0) || (crowd.AllMovable && crowd.MovableOwner == null))
+			{
+				return false;
+			}
+
+			LongBitSet<PlayerBitMask> immovable = world.AllPlayersMask;
+			if (crowd.AllMovable)
+			{
+				immovable = immovable.Except(crowd.MovableOwner.AlliedPlayersMask);
+			}
+
+			blockingCache[0][cell] = new CellCache(immovable, crowd.Flags, world.NoPlayersMask);
+			return true;
+		}
+
+		internal bool Round16CanSkipClosedCheck(CPos cell, BlockedByActor check)
+		{
+			if (check == BlockedByActor.None)
+			{
+				return true;
+			}
+
+			int num = GroundCacheIndex(cell);
+			if (num < 0 || round6DirtyGround[num] != 0)
+			{
+				return false;
+			}
+
+			CellFlag cellFlag = blockingCache[0][cell].CellFlag;
+			if ((cellFlag & (CellFlag.HasTemporaryBlocker | CellFlag.HasTransitOnlyActor)) != 0)
+			{
+				return false;
+			}
+
+			if (!Info.Crushes.IsEmpty)
+			{
+				return (cellFlag & CellFlag.HasCrushableActor) == 0;
+			}
+
+			return true;
 		}
 	}
 }

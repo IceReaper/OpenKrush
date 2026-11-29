@@ -69,28 +69,24 @@ public class DeploysOnActor : IIssueOrder, ITick
 
 	void ITick.Tick(Actor self)
 	{
-		if (this.issued || !self.IsIdle)
-			return;
+		if (self.IsIdle)
+		{
+			issued = false;
+		}
 
-		var actors = self.World.FindActorsOnCircle(self.CenterPosition, new(512))
-			.Where(
-				actor =>
-				{
-					if (actor.Equals(self))
-						return false;
+		Actor self2 = self;
+		if (!issued && self2.IsIdle && self2.World.FindActorsOnCircle(self2.CenterPosition, new WDist(512)).Where((Actor actor) =>
+		{
+			if (actor.Equals(self2))
+			{
+				return false;
+			}
 
-					if (!this.info.ValidTargets.Contains(actor.Info.Name))
-						return false;
-
-					return actor.CenterPosition - self.CenterPosition == WVec.Zero;
-				}
-			);
-
-		if (!actors.Any())
-			return;
-
-		this.issued = true;
-
-		self.QueueActivity(new Transform(this.info.IntoActor) { Faction = self.Owner.Faction.InternalName, Offset = this.info.Offset });
+			return Enumerable.Contains(info.ValidTargets, actor.Info.Name) && actor.CenterPosition - self2.CenterPosition == WVec.Zero;
+		}).Any())
+		{
+			issued = true;
+			self2.QueueActivity(new Transform(info.IntoActor) { Faction = self2.Owner.Faction.InternalName, Offset = info.Offset });
+		}
 	}
 }

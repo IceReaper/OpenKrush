@@ -13,6 +13,8 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using System;
+using OpenRA.Mods.Common.Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -175,32 +177,24 @@ namespace OpenRA.Mods.Common.Traits
 				conditionToken = self.GrantCondition(condition);
 		}
 
-		public AutoTarget(ActorInitializer init, AutoTargetInfo info)
-			: base(info)
+		public AutoTarget(ActorInitializer init, AutoTargetInfo info) : base(info)
 		{
-			var self = init.Self;
-			ActiveAttackBases = self.TraitsImplementing<AttackBase>().ToArray().Where(Exts.IsTraitEnabled);
-
-			stance = init.GetValue<StanceInit, UnitStance>(self.Owner.IsBot || !self.Owner.Playable ? info.InitialStanceAI : info.InitialStance);
-
+			Actor self = init.Self;
+			ActiveAttackBases = (round10AttackBases = self.TraitsImplementing<AttackBase>().ToArray()).Where(Exts.IsTraitEnabled);
+			stance = init.GetValue<StanceInit, UnitStance>((self.Owner.IsBot || !self.Owner.Playable) ? info.InitialStanceAI : info.InitialStance);
 			PredictedStance = stance;
-
 			allowMovement = Info.AllowMovement && self.TraitOrDefault<IMove>() != null;
 		}
 
 		protected override void Created(Actor self)
 		{
-			// AutoTargetPriority and their Priorities are fixed - so we can safely cache them with ToArray.
-			// IsTraitEnabled can change over time, and so must appear after the ToArray so it gets re-evaluated each time.
 			activeTargetPriorities =
-				self.TraitsImplementing<AutoTargetPriority>()
-					.OrderByDescending(ati => ati.Info.Priority).ToArray()
-					.Where(Exts.IsTraitEnabled).Select(atp => atp.Info);
-
+				from atp in (round10Priorities = (
+					from ati in self.TraitsImplementing<AutoTargetPriority>()orderby ati.Info.Priority descending
+					select ati).ToArray()).Where(Exts.IsTraitEnabled)select atp.Info;
 			disableAutoTarget = self.TraitsImplementing<IDisableAutoTarget>().ToArray();
 			notifyStanceChanged = self.TraitsImplementing<INotifyStanceChanged>().ToArray();
 			ApplyStanceCondition(self);
-
 			base.Created(self);
 		}
 
@@ -281,23 +275,52 @@ namespace OpenRA.Mods.Common.Traits
 
 		public Target ScanForTarget(Actor self, bool allowMove, bool allowTurn, bool ignoreScanInterval = false)
 		{
-			if ((ignoreScanInterval || nextScanTime <= 0) && ActiveAttackBases.Any())
+			if (!ignoreScanInterval && nextScanTime > 0)
 			{
-				foreach (var dat in disableAutoTarget)
-					if (dat.DisableAutoTarget(self))
-						return Target.Invalid;
+				return Target.Invalid;
+			}
 
-				if (!ignoreScanInterval)
-					nextScanTime = self.World.SharedRandom.Next(Info.MinimumScanTimeInterval, Info.MaximumScanTimeInterval);
+			AttackBase[] array = round10AttackBases;
+			int i;
+			for (i = 0; i < array.Length && array[i].IsTraitDisabled; i++)
+			{
+			}
 
-				foreach (var ab in ActiveAttackBases)
+			if (i == array.Length)
+			{
+				return Target.Invalid;
+			}
+
+			IDisableAutoTarget[] array2 = disableAutoTarget;
+			for (int j = 0; j < array2.Length; j++)
+			{
+				if (array2[j].DisableAutoTarget(self))
 				{
-					// If we can't attack right now, there's no need to try and find a target.
-					var attackStances = ab.UnforcedAttackTargetStances();
-					if (attackStances != OpenRA.Traits.PlayerRelationship.None)
+					return Target.Invalid;
+				}
+			}
+
+			AutoTargetInfo info = Info;
+			if (!ignoreScanInterval)
+			{
+				nextScanTime = self.World.SharedRandom.Next(info.MinimumScanTimeInterval, info.MaximumScanTimeInterval);
+			}
+
+			if (disableAutoTarget.Length != 0)
+			{
+				i = 0;
+			}
+
+			for (int k = i; k < array.Length; k++)
+			{
+				AttackBase attackBase = array[k];
+				if (!attackBase.IsTraitDisabled)
+				{
+					PlayerRelationship playerRelationship = attackBase.UnforcedAttackTargetStances();
+					if (playerRelationship != PlayerRelationship.None)
 					{
-						var range = Info.ScanRadius > 0 ? WDist.FromCells(Info.ScanRadius) : ab.GetMaximumRange();
-						return ChooseTarget(self, ab, attackStances, range, allowMove, allowTurn);
+						WDist scanRange = ((info.ScanRadius > 0) ? WDist.FromCells(info.ScanRadius) : attackBase.GetMaximumRange());
+						return ChooseTarget(self, attackBase, playerRelationship, scanRange, allowMove, allowTurn);
 					}
 				}
 			}
@@ -337,104 +360,75 @@ namespace OpenRA.Mods.Common.Traits
 			});
 		}
 
-		Target ChooseTarget(Actor self, AttackBase ab, PlayerRelationship attackStances, WDist scanRange, bool allowMove, bool allowTurn)
+		private Target ChooseTarget(Actor self, AttackBase ab, PlayerRelationship attackStances, WDist scanRange, bool allowMove, bool allowTurn)
 		{
-			var chosenTarget = Target.Invalid;
-			var chosenTargetPriority = int.MinValue;
-			int chosenTargetRange = 0;
-
-			var activePriorities = activeTargetPriorities.ToList();
-			if (activePriorities.Count == 0)
-				return chosenTarget;
-
-			var targetsInRange = self.World.FindActorsInCircle(self.CenterPosition, scanRange)
-				.Select(Target.FromActor);
-
-			if (allowMove || ab.Info.TargetFrozenActors)
-				targetsInRange = targetsInRange
-					.Concat(self.Owner.FrozenActorLayer.FrozenActorsInCircle(self.World, self.CenterPosition, scanRange)
-					.Select(Target.FromFrozenActor));
-
-			foreach (var target in targetsInRange)
+			PriorityScratch priorityScratch = round8PriorityScratch ?? (round8PriorityScratch = new PriorityScratch());
+			List<AutoTargetPriorityInfo> list = (priorityScratch.Busy ? new List<AutoTargetPriorityInfo>() : priorityScratch.Priorities);
+			priorityScratch.Busy = true;
+			try
 			{
-				BitSet<TargetableType> targetTypes;
-				Player owner;
-				if (target.Type == TargetType.Actor)
+				Round10AddPriorities(list, this);
+				if (list.Count == 0)
 				{
-					// PERF: Most units can only attack enemy units. If this is the case but the target is not an enemy, we
-					// can bail early and avoid the more expensive targeting checks and armament selection. For groups of
-					// allied units, this helps significantly reduce the cost of auto target scans. This is important as
-					// these groups will continuously rescan their allies until an enemy finally comes into range.
-					if (attackStances == PlayerRelationship.Enemy && !target.Actor.AppearsHostileTo(self))
-						continue;
-
-					// Check whether we can auto-target this actor
-					targetTypes = target.Actor.GetEnabledTargetTypes();
-
-					if (PreventsAutoTarget(self, target.Actor) || !target.Actor.CanBeViewedByPlayer(self.Owner))
-						continue;
-
-					owner = target.Actor.Owner;
+					return Target.Invalid;
 				}
-				else if (target.Type == TargetType.FrozenActor)
-				{
-					if (attackStances == PlayerRelationship.Enemy && self.Owner.RelationshipWith(target.FrozenActor.Owner) == PlayerRelationship.Ally)
-						continue;
 
-					targetTypes = target.FrozenActor.TargetTypes;
-					owner = target.FrozenActor.Owner;
+				TargetScore score = new TargetScore
+				{
+					Target = Target.Invalid,
+					Priority = int.MinValue
+				};
+				ActorMap actorMap = self.World.ActorMap as ActorMap;
+				bool num = actorMap != null && attackStances == PlayerRelationship.Enemy;
+				WPos centerPosition = self.CenterPosition;
+				IEnumerable<Actor> enumerable;
+				if (num)
+				{
+					enumerable = null;
 				}
 				else
-					continue;
-
-				var validPriorities = activePriorities.Where(ati =>
 				{
-					// Already have a higher priority target
-					if (ati.Priority < chosenTargetPriority)
-						return false;
+					enumerable = ((actorMap != null) ? actorMap.ActorsInCircle(centerPosition, scanRange) : self.World.FindActorsInCircle(centerPosition, scanRange));
+				}
 
-					// Incompatible relationship
-					if (!ati.ValidRelationships.HasRelationship(self.Owner.RelationshipWith(owner)))
-						return false;
-
-					// Incompatible target types
-					if (!ati.ValidTargets.Overlaps(targetTypes) || ati.InvalidTargets.Overlaps(targetTypes))
-						return false;
-
-					return true;
-				}).ToList();
-
-				if (validPriorities.Count == 0)
-					continue;
-
-				// Make sure that we can actually fire on the actor
-				var armaments = ab.ChooseArmamentsForTarget(target, false);
-				if (!allowMove)
-					armaments = armaments.Where(arm =>
-						target.IsInRange(self.CenterPosition, arm.MaxRange()) &&
-						!target.IsInRange(self.CenterPosition, arm.Weapon.MinRange));
-
-				if (!armaments.Any())
-					continue;
-
-				if (!allowTurn && !ab.TargetInFiringArc(self, target, ab.Info.FacingTolerance))
-					continue;
-
-				// Evaluate whether we want to target this actor
-				var targetRange = (target.CenterPosition - self.CenterPosition).Length;
-				foreach (var ati in validPriorities)
+				bool flag = allowMove || ab.Info.TargetFrozenActors;
+				FrozenActorLayer frozenActorLayer = (flag ? self.Owner.FrozenActorLayer : null);
+				WPos origin = (flag ? self.CenterPosition : default(WPos));
+				if (num)
 				{
-					if (chosenTarget.Type == TargetType.Invalid || chosenTargetPriority < ati.Priority
-						|| (chosenTargetPriority == ati.Priority && targetRange < chosenTargetRange))
+					Round8ScoreEnemies(actorMap, self, ab, centerPosition, scanRange, allowMove, allowTurn, list, ref score);
+				}
+				else
+				{
+					foreach (Actor item in enumerable)
 					{
-						chosenTarget = target;
-						chosenTargetPriority = ati.Priority;
-						chosenTargetRange = targetRange;
+						Round8ScoreTarget(self, ab, attackStances, allowMove, allowTurn, list, Target.FromActor(item), ref score);
 					}
 				}
-			}
 
-			return chosenTarget;
+				if (flag)
+				{
+					using Round16FrozenQuery round16FrozenQuery = frozenActorLayer.Round16RentCircle(self.World, origin, scanRange);
+					for (int i = 0; i < round16FrozenQuery.Count; i++)
+					{
+						FrozenActor frozenActor = round16FrozenQuery.At(i, origin, scanRange);
+						if (frozenActor != null)
+						{
+							Round8ScoreTarget(self, ab, attackStances, allowMove, allowTurn, list, Target.FromFrozenActor(frozenActor), ref score);
+						}
+					}
+				}
+
+				return score.Target;
+			}
+			finally
+			{
+				if (list == priorityScratch.Priorities)
+				{
+					list.Clear();
+					priorityScratch.Busy = false;
+				}
+			}
 		}
 
 		bool PreventsAutoTarget(Actor attacker, Actor target)
@@ -444,6 +438,138 @@ namespace OpenRA.Mods.Common.Traits
 					return true;
 
 			return false;
+		}
+
+		private sealed class PriorityScratch
+		{
+			public readonly List<AutoTargetPriorityInfo> Priorities = new List<AutoTargetPriorityInfo>();
+			public bool Busy;
+		}
+
+		private struct TargetScore
+		{
+			public Target Target;
+			public int Priority;
+			public int Distance;
+		}
+
+		private PriorityScratch round8PriorityScratch;
+
+		private readonly AttackBase[] round10AttackBases;
+
+		private AutoTargetPriority[] round10Priorities;
+
+		private void Round8ScoreEnemies(ActorMap map, Actor self, AttackBase attack, WPos origin, WDist radius, bool allowMove, bool allowTurn, List<AutoTargetPriorityInfo> priorities, ref TargetScore score)
+		{
+			Rectangle rectangle = map.CircleQueryBins(origin, radius);
+			int num = Math.Min(origin.X - radius.Length, origin.X + radius.Length);
+			int num2 = Math.Max(origin.X - radius.Length, origin.X + radius.Length);
+			int num3 = Math.Min(origin.Y - radius.Length, origin.Y + radius.Length);
+			int num4 = Math.Max(origin.Y - radius.Length, origin.Y + radius.Length);
+			long lengthSquared = radius.LengthSquared;
+			for (int i = rectangle.Top; i <= rectangle.Bottom; i++)
+			{
+				for (int j = rectangle.Left; j <= rectangle.Right; j++)
+				{
+					foreach (Actor item in map.CircleQueryBin(i, j))
+					{
+						if (!item.IsInWorld)
+						{
+							continue;
+						}
+
+						if (item.Owner != null && self.Owner.RelationshipWith(item.Owner) == PlayerRelationship.Ally)
+						{
+							Type type = item.OccupiesSpace?.GetType();
+							if (type == typeof(Mobile) || type == typeof(Building) || type == typeof(Aircraft))
+							{
+								continue;
+							}
+						}
+
+						WPos a = item.CenterPosition;
+						if (num <= a.X && a.X <= num2 && num3 <= a.Y && a.Y <= num4 && (a - origin).HorizontalLengthSquared <= lengthSquared)
+						{
+							Round8ScoreTarget(self, attack, PlayerRelationship.Enemy, allowMove, allowTurn, priorities, Target.FromActor(item), ref score);
+						}
+					}
+				}
+			}
+		}
+
+		private void Round8ScoreTarget(Actor self, AttackBase attack, PlayerRelationship stances, bool allowMove, bool allowTurn, List<AutoTargetPriorityInfo> priorities, Target target, ref TargetScore score)
+		{
+			BitSet<TargetableType> other;
+			Player owner;
+			if (target.Type == TargetType.Actor)
+			{
+				Actor actor = target.Actor;
+				if (stances == PlayerRelationship.Enemy && !ActorExts.AppearsHostileTo(actor, self))
+				{
+					return;
+				}
+
+				other = actor.GetEnabledTargetTypes();
+				if (PreventsAutoTarget(self, actor) || !actor.CanBeViewedByPlayer(self.Owner))
+				{
+					return;
+				}
+
+				owner = actor.Owner;
+			}
+			else
+			{
+				if (target.Type != TargetType.FrozenActor)
+				{
+					return;
+				}
+
+				owner = target.FrozenActor.Owner;
+				if (stances == PlayerRelationship.Enemy && self.Owner.RelationshipWith(owner) == PlayerRelationship.Ally)
+				{
+					return;
+				}
+
+				other = target.FrozenActor.TargetTypes;
+			}
+
+			bool flag = false;
+			int priority = score.Priority;
+			PlayerRelationship relationship = self.Owner.RelationshipWith(owner);
+			foreach (AutoTargetPriorityInfo priority2 in priorities)
+			{
+				if (priority2.Priority >= priority && priority2.ValidRelationships.HasRelationship(relationship) && priority2.ValidTargets.Overlaps(other) && !priority2.InvalidTargets.Overlaps(other))
+				{
+					priority = priority2.Priority;
+					flag = true;
+				}
+			}
+
+			if (flag && LocalDefense.HasUsableAutoTargetArmament(attack, self, target, allowMove) && (allowTurn || attack.TargetInFiringArc(self, in target, attack.Info.FacingTolerance)))
+			{
+				int length = (target.CenterPosition - self.CenterPosition).Length;
+				if (score.Target.Type == TargetType.Invalid || priority > score.Priority || (priority == score.Priority && length < score.Distance))
+				{
+					score = new TargetScore
+					{
+						Target = target,
+						Priority = priority,
+						Distance = length
+					};
+				}
+			}
+		}
+
+		private static void Round10AddPriorities(List<AutoTargetPriorityInfo> destination, AutoTarget source)
+		{
+			AutoTargetPriority[] array = source.round10Priorities;
+			foreach (AutoTargetPriority autoTargetPriority in array)
+			{
+				if (!autoTargetPriority.IsTraitDisabled)
+				{
+					destination.Add(autoTargetPriority.Info);
+				}
+			}
 		}
 	}
 

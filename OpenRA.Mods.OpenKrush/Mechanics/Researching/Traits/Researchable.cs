@@ -11,6 +11,7 @@
 
 #endregion
 
+using System.Runtime.CompilerServices;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Researching.Traits;
 
 using Common.Traits;
@@ -48,7 +49,7 @@ public class ResearchableInfo : ConditionalTraitInfo, Requires<RenderSpritesInfo
 	}
 }
 
-public class Researchable : ConditionalTrait<ResearchableInfo>, INotifyAddedToWorld
+public class Researchable : ConditionalTrait<ResearchableInfo>, INotifyAddedToWorld, IRenderAnnotations
 {
 	private class Technology
 	{
@@ -75,32 +76,21 @@ public class Researchable : ConditionalTrait<ResearchableInfo>, INotifyAddedToWo
 	public Actor? ResearchedBy;
 	public Researches? ResearchedByResearches;
 
-	public Researchable(ActorInitializer init, ResearchableInfo info)
-		: base(info)
+	public Researchable(ActorInitializer init, ResearchableInfo info) : base(info)
 	{
+		Researchable researchable = this;
 		this.info = info;
-
-		var renderSprites = init.Self.TraitOrDefault<RenderSprites>();
-		var bodyOrientation = init.Self.TraitOrDefault<BodyOrientation>();
-
-		var hidden = new Func<bool>(() => this.ResearchedBy == null || !init.Self.Owner.IsAlliedWith(init.Self.World.LocalPlayer));
-
-		this.overlay = new(init.Self.World, "indicators", hidden);
-		this.overlay.PlayRepeating(info.Sequence + 0);
-
-		var anim = new AnimationWithOffset(
-			this.overlay,
-			() => bodyOrientation.LocalToWorld(
-				new WVec(info.Offset.Y * -32, info.Offset.X * -32, 0).Rotate(bodyOrientation.QuantizeOrientation(init.Self, init.Self.Orientation))
-			),
-			hidden,
-			p => RenderUtils.ZOffsetFromCenter(init.Self, p, 1)
-		);
-
+		RenderSprites renderSprites = init.Self.TraitOrDefault<RenderSprites>();
+		BodyOrientation bodyOrientation = init.Self.TraitOrDefault<BodyOrientation>();
+		Func<bool> func = () => true;
+		overlay = new Animation(init.Self.World, "indicators", func);
+		overlay.PlayRepeating(info.Sequence + 0);
+		AnimationWithOffset anim = new AnimationWithOffset(overlay, () => bodyOrientation.LocalToWorld(new WVec(info.Offset.Y * -32, info.Offset.X * -32, 0).Rotate(bodyOrientation.QuantizeOrientation(init.Self, init.Self.Orientation))), func, (WPos p) => RenderUtils.ZOffsetFromCenter(init.Self, p, 1));
 		renderSprites.Add(anim);
-
-		while (this.overlay.HasSequence(info.Sequence + this.researchSteps))
-			this.researchSteps++;
+		while (overlay.HasSequence(info.Sequence + researchSteps))
+		{
+			researchSteps++;
+		}
 	}
 
 	public void SetProgress(float progress)
@@ -189,13 +179,30 @@ public class Researchable : ConditionalTrait<ResearchableInfo>, INotifyAddedToWo
 
 	public bool IsResearched(string id)
 	{
-		var technology = this.technologies.FirstOrDefault(t => t.Id == id);
-
-		return technology is { Researched: true };
+		foreach (var tech in technologies)
+			if (tech.Id == id)
+				return tech.Researched;
+		return false;
 	}
 
 	public int NextTechLevel()
 	{
-		return this.technologies.FirstOrDefault(technology => !technology.Researched)?.Level ?? 0;
+		foreach (var tech in technologies)
+			if (!tech.Researched)
+				return tech.Level;
+		return 0;
+	}
+
+	IEnumerable<IRenderable> IRenderAnnotations.RenderAnnotations(Actor self, WorldRenderer wr)
+	{
+		return ResearchVisual.RenderTarget(self, this, wr);
+	}
+
+	bool IRenderAnnotations.SpatiallyPartitionable
+	{
+		get
+		{
+			return true;
+		}
 	}
 }

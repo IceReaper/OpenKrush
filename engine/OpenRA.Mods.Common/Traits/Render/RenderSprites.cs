@@ -78,7 +78,7 @@ namespace OpenRA.Mods.Common.Traits.Render
 		}
 	}
 
-	public class RenderSprites : IRender, ITick, INotifyOwnerChanged, INotifyEffectiveOwnerChanged, IActorPreviewInitModifier
+	public class RenderSprites : IRender, ITick, INotifyOwnerChanged, INotifyEffectiveOwnerChanged, IActorPreviewInitModifier, IAccumulateScreenBounds, IAppendRenderables
 	{
 		static readonly (DamageState DamageState, string Prefix)[] DamagePrefixes =
 		{
@@ -137,6 +137,16 @@ namespace OpenRA.Mods.Common.Traits.Render
 
 				return updated;
 			}
+
+			public byte Round19Visibility;
+
+			public bool Round19StableSequence;
+
+			public ISpriteSequence Round19Sequence;
+
+			public WVec Round19Offset;
+
+			public Rectangle Round19RelativeBounds;
 		}
 
 		public readonly RenderSpritesInfo Info;
@@ -279,6 +289,139 @@ namespace OpenRA.Mods.Common.Traits.Render
 		{
 			if (!inits.Contains<FactionInit>())
 				inits.Add(new FactionInit(faction));
+		}
+
+		private const byte Round19Visible = 1;
+
+		private const byte Round19Hidden = 2;
+
+		private int round19BoundsLayerCount;
+
+		private Size round19BoundsTileSize;
+
+		private Rectangle round19CombinedBounds;
+
+		private bool round19BoundsValid;
+
+		public bool TryAccumulateScreenBounds(Actor self, WorldRenderer renderer, ref Rectangle bounds)
+		{
+			if (GetType() != typeof(RenderSprites))
+				return false;
+			if (self.OccupiesSpace?.GetType() != typeof(Mobile))
+			{
+				foreach (var layer in anims)
+					if (layer.IsVisible)
+						Round19Union(ref bounds, layer.Animation.ScreenBounds(self, renderer));
+				return true;
+			}
+
+			var center = renderer.ScreenPxPosition(self.CenterPosition);
+			var layerCount = anims.Count;
+			if (layerCount <= 1)
+			{
+				if (layerCount == 1 && anims[0].IsVisible)
+				{
+					var animation = anims[0].Animation;
+					var offset = animation.OffsetFunc?.Invoke() ?? WVec.Zero;
+					Round19Union(ref bounds, animation.Animation.Round14BoundsAt(renderer, center, offset));
+				}
+
+				return true;
+			}
+
+			var sameTileSize = renderer.TileSize == round19BoundsTileSize;
+			var changed = !round19BoundsValid || round19BoundsLayerCount != layerCount || !sameTileSize;
+			foreach (var layer in anims)
+			{
+				if (!layer.IsVisible)
+				{
+					changed |= layer.Round19Visibility != Round19Hidden;
+					layer.Round19Visibility = Round19Hidden;
+					continue;
+				}
+
+				var animation = layer.Animation;
+				var offset = animation.OffsetFunc?.Invoke() ?? WVec.Zero;
+				var sequence = animation.Animation.CurrentSequence;
+				var wasVisible = layer.Round19Visibility == Round19Visible;
+				if (wasVisible && sameTileSize && layer.Round19StableSequence && ReferenceEquals(sequence, layer.Round19Sequence) && offset == layer.Round19Offset)
+					continue;
+				var relative = animation.Animation.Round19ReadLocalBounds(renderer, offset, out var stable);
+				changed |= !wasVisible || relative != layer.Round19RelativeBounds;
+				layer.Round19Visibility = Round19Visible;
+				layer.Round19Sequence = sequence;
+				layer.Round19StableSequence = stable;
+				layer.Round19Offset = offset;
+				layer.Round19RelativeBounds = relative;
+			}
+
+			if (changed)
+			{
+				var combined = Rectangle.Empty;
+				round19BoundsValid = false;
+				foreach (var layer in anims)
+				{
+					if (layer.Round19Visibility != Round19Visible)
+						continue;
+					var relative = layer.Round19RelativeBounds;
+					// A zero-area rectangle at the screen origin can change IsEmpty after translation.
+					if (relative.Width <= 0 || relative.Height <= 0)
+					{
+						Round19AccumulateUnusualBounds(center, ref bounds);
+						return true;
+					}
+
+					Round19Union(ref combined, relative);
+				}
+
+				round19CombinedBounds = combined;
+				round19BoundsLayerCount = layerCount;
+				round19BoundsTileSize = renderer.TileSize;
+				round19BoundsValid = true;
+			}
+
+			if (!round19CombinedBounds.IsEmpty)
+				Round19Union(ref bounds, Round19Translate(round19CombinedBounds, center));
+			return true;
+		}
+
+		public bool TryAppendRenderables(Actor self, WorldRenderer renderer, List<IRenderable> destination)
+		{
+			if (GetType() != typeof(RenderSprites))
+			{
+				return false;
+			}
+
+			foreach (AnimationWrapper anim in anims)
+			{
+				if (anim.IsVisible)
+				{
+					if (anim.PaletteReference == null)
+					{
+						IEffectiveOwner effectiveOwner = self.EffectiveOwner;
+						anim.CachePalette(renderer, (effectiveOwner != null && effectiveOwner.Disguised) ? effectiveOwner.Owner : self.Owner);
+					}
+
+					anim.Animation.AppendRenderables(self, anim.PaletteReference, destination);
+				}
+			}
+
+			return true;
+		}
+
+		void Round19AccumulateUnusualBounds(int2 center, ref Rectangle bounds)
+		{
+			foreach (var layer in anims)
+				if (layer.Round19Visibility == Round19Visible)
+					Round19Union(ref bounds, Round19Translate(layer.Round19RelativeBounds, center));
+		}
+
+		static Rectangle Round19Translate(Rectangle relative, int2 center) => new Rectangle(relative.X + center.X, relative.Y + center.Y, relative.Width, relative.Height);
+
+		static void Round19Union(ref Rectangle bounds, Rectangle rectangle)
+		{
+			if (!rectangle.IsEmpty)
+				bounds = bounds.IsEmpty ? rectangle : Rectangle.Union(rectangle, bounds);
 		}
 	}
 }

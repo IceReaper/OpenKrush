@@ -11,6 +11,9 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.LatePerformance;
+using OpenRA.Mods.OpenKrush.Mechanics.Round4Performance;
+using OpenRA.Mods.OpenKrush.Mechanics.Round5Performance;
 namespace OpenRA.Mods.OpenKrush.Widgets.Ingame;
 
 using Common.Traits;
@@ -92,28 +95,7 @@ public class RadarWidget : Widget
 
 	private void UpdateShroud()
 	{
-		var rp = this.ingameUi.World.RenderPlayer;
-
-		for (var y = 0; y < this.ingameUi.World.Map.MapSize.Y; y++)
-		for (var x = 0; x < this.ingameUi.World.Map.MapSize.X; x++)
-		{
-			var color = Color.FromArgb(0, Color.Black);
-
-			if (rp != null)
-			{
-				var pos = new MPos(x, y);
-
-				if (!rp.Shroud.IsExplored(pos))
-					color = Color.FromArgb(255, Color.Black);
-				else if (!rp.Shroud.IsVisible(pos))
-					color = Color.FromArgb(128, Color.Black);
-			}
-
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4] = color.B;
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 1] = color.G;
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 2] = color.R;
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 3] = color.A;
-		}
+		RadarShroudPerformance.Update(this, ingameUi, radarSheet, radarData);
 	}
 
 	public override string GetCursor(int2 pos)
@@ -161,82 +143,32 @@ public class RadarWidget : Widget
 
 	public override void Draw()
 	{
-		this.UpdateShroud();
-
-		WidgetUtils.FillRectWithColor(
-			new(
-				this.RenderBounds.X - RadarWidget.Scale,
-				this.RenderBounds.Y - RadarWidget.Scale,
-				this.RenderBounds.Width + RadarWidget.Scale * 2,
-				this.RenderBounds.Height + RadarWidget.Scale * 2
-			),
-			Color.White
-		);
-
-		this.radarSheet.CommitBufferedData();
-
-		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.terrainSprite, new int2(this.RenderBounds.X, this.RenderBounds.Y), RadarWidget.Scale);
-		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.shroudSprite, new int2(this.RenderBounds.X, this.RenderBounds.Y), RadarWidget.Scale);
-
-		var cells = new List<(CPos, Color)>();
-
-		foreach (var e in this.ingameUi.World.ActorsWithTrait<IRadarSignature>())
+		UpdateShroud();
+		Rectangle renderBounds = RenderBounds;
+		WidgetUtils.FillRectWithColor(new Rectangle(renderBounds.X - 2, renderBounds.Y - 2, renderBounds.Width + 4, renderBounds.Height + 4), Color.White);
+		RadarShroudPerformance.Commit(this, radarSheet);
+		Game.Renderer.RgbaSpriteRenderer.DrawSprite(terrainSprite, (float3)new int2(renderBounds.X, renderBounds.Y), 2f);
+		Game.Renderer.RgbaSpriteRenderer.DrawSprite(shroudSprite, (float3)new int2(renderBounds.X, renderBounds.Y), 2f);
+		RadarPointBatch.Draw(this, ingameUi, renderBounds, useStanceColor, ShowStances);
+		Game.Renderer.EnableScissor(renderBounds);
+		Game.Renderer.RgbaColorRenderer.DrawRect((float3)(new int2(renderBounds.X, renderBounds.Y) + ingameUi.WorldRenderer.Viewport.TopLeft / 32 * 2), (float3)(new int2(renderBounds.X, renderBounds.Y) + ingameUi.WorldRenderer.Viewport.BottomRight / 32 * 2), 2f, Color.White);
+		foreach (RadarPing ping in ingameUi.RadarPings.Pings)
 		{
-			if (!e.Actor.IsInWorld
-				|| e.Actor.IsDead
-				|| this.ingameUi.World.ShroudObscures(e.Actor.CenterPosition)
-				|| this.ingameUi.World.FogObscures(e.Actor)
-				|| e.Actor.Owner == null)
-				continue;
-
-			if (!this.ShowStances.HasRelationship(PlayerRelationship.Ally)
-				&& e.Actor.Owner.RelationshipWith(this.ingameUi.World.LocalPlayer).HasRelationship(PlayerRelationship.Ally))
-				continue;
-
-			if (!this.ShowStances.HasRelationship(PlayerRelationship.Enemy)
-				&& e.Actor.Owner.RelationshipWith(this.ingameUi.World.LocalPlayer).HasRelationship(PlayerRelationship.Enemy))
-				continue;
-
-			cells.Clear();
-			e.Trait.PopulateRadarSignatureCells(e.Actor, cells);
-
-			foreach (var cell in cells.Select(c => c.Item1))
+			if (ping.IsVisible())
 			{
-				if (!this.ingameUi.World.Map.Contains(cell))
-					continue;
-
-				var pos = cell.ToMPos(this.ingameUi.World.Map.Grid.Type);
-				var color = this.useStanceColor ? Color.FromArgb(e.Actor.Owner.PlayerRelationshipColor(e.Actor).ToArgb()) : e.Actor.Owner.Color;
-
-				WidgetUtils.FillRectWithColor(
-					new(this.RenderBounds.X + pos.U * RadarWidget.Scale, this.RenderBounds.Y + pos.V * RadarWidget.Scale, RadarWidget.Scale, RadarWidget.Scale),
-					color
-				);
+				MPos mPos = ingameUi.World.Map.CellContaining(ping.Position).ToMPos(ingameUi.World.Map.Grid.Type);
+				float2[] vertices = ping.Points(new int2(renderBounds.X + mPos.U * 2, renderBounds.Y + mPos.V * 2)).ToArray();
+				Game.Renderer.RgbaColorRenderer.DrawPolygon(vertices, 2f, ping.Color);
 			}
 		}
 
-		Game.Renderer.EnableScissor(this.RenderBounds);
-
-		Game.Renderer.RgbaColorRenderer.DrawRect(
-			new int2(this.RenderBounds.X, this.RenderBounds.Y) + this.ingameUi.WorldRenderer.Viewport.TopLeft / 32 * RadarWidget.Scale,
-			new int2(this.RenderBounds.X, this.RenderBounds.Y) + this.ingameUi.WorldRenderer.Viewport.BottomRight / 32 * RadarWidget.Scale,
-			RadarWidget.Scale,
-			Color.White
-		);
-
-		foreach (var ping in this.ingameUi.RadarPings.Pings)
-		{
-			if (!ping.IsVisible())
-				continue;
-
-			var center = this.ingameUi.World.Map.CellContaining(ping.Position).ToMPos(this.ingameUi.World.Map.Grid.Type);
-
-			var points = ping.Points(new int2(this.RenderBounds.X + center.U * RadarWidget.Scale, this.RenderBounds.Y + center.V * RadarWidget.Scale))
-				.ToArray();
-
-			Game.Renderer.RgbaColorRenderer.DrawPolygon(points, 2, ping.Color);
-		}
-
 		Game.Renderer.DisableScissor();
+	}
+
+	public override void Removed()
+	{
+		RadarPointStream.Round13Release(this);
+		RadarShroudPerformance.Removed(this);
+		base.Removed();
 	}
 }

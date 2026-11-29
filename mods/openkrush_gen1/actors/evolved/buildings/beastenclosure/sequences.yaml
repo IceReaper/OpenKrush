@@ -13,15 +13,15 @@ evolved_building_beastenclosure:
 		Offset: -5,-48
 		ZOffset: -500
 	make0: sprites.lvl|BeastEnclosure.mobd
-		Start: 15
+		Start: 6
 		Offset: -5,-48
 		ZOffset: -500
 	make1: sprites.lvl|BeastEnclosure.mobd
-		Start: 16
+		Start: 7
 		Offset: -5,-48
 		ZOffset: -500
 	make2: sprites.lvl|BeastEnclosure.mobd
-		Start: 17
+		Start: 8
 		Offset: -5,-48
 		ZOffset: -500
 	critical-idle: actors/evolved/buildings/beastenclosure/frames.png

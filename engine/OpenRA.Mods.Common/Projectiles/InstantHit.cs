@@ -15,6 +15,7 @@ using OpenRA.GameRules;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Performance;
 
 namespace OpenRA.Mods.Common.Projectiles
 {
@@ -68,23 +69,26 @@ namespace OpenRA.Mods.Common.Projectiles
 
 		public void Tick(World world)
 		{
-			// If GuidedTarget has become invalid due to getting killed the same tick,
-			// we need to set target to args.PassiveTarget to prevent target.CenterPosition below from crashing.
 			if (target.Type == TargetType.Invalid)
+			{
 				target = Target.FromPos(args.PassiveTarget);
+			}
 
-			// Check for blocking actors
-			if (info.Blockable && BlocksProjectiles.AnyBlockingActorsBetween(world, args.SourceActor.Owner, args.Source, target.CenterPosition, info.Width, out var blockedPos))
-				target = Target.FromPos(blockedPos);
+			if (info.Blockable && ProjectileLinePerformance.InstantHitBlocking(world, args.SourceActor.Owner, args.Source, target.CenterPosition, info.Width, out var hit, args.SourceActor))
+			{
+				target = Target.FromPos(hit);
+			}
 
-			var warheadArgs = new WarheadArgs(args)
+			WarheadArgs warheadArgs = new WarheadArgs(args)
 			{
 				ImpactOrientation = new WRot(WAngle.Zero, Util.GetVerticalAngle(args.Source, target.CenterPosition), args.Facing),
-				ImpactPosition = target.CenterPosition,
+				ImpactPosition = target.CenterPosition
 			};
-
-			args.Weapon.Impact(target, warheadArgs);
-			world.AddFrameEndTask(w => w.Remove(this));
+			args.Weapon.Impact(in target, warheadArgs);
+			world.AddFrameEndTask((World w) =>
+			{
+				w.Remove(this);
+			});
 		}
 
 		public IEnumerable<IRenderable> Render(WorldRenderer wr)

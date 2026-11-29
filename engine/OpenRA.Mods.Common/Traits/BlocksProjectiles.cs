@@ -11,6 +11,7 @@
 
 using System.Linq;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -46,29 +47,7 @@ namespace OpenRA.Mods.Common.Traits
 
 		public static bool AnyBlockingActorsBetween(World world, Player owner, WPos start, WPos end, WDist width, out WPos hit)
 		{
-			var actors = world.FindBlockingActorsOnLine(start, end, width);
-			var length = (end - start).Length;
-
-			foreach (var a in actors)
-			{
-				var blockers = a.TraitsImplementing<IBlocksProjectiles>()
-					.Where(Exts.IsTraitEnabled).Where(t => t.ValidRelationships.HasRelationship(a.Owner.RelationshipWith(owner)))
-					.ToList();
-
-				if (!blockers.Any())
-					continue;
-
-				var hitPos = WorldExtensions.MinimumPointLineProjection(start, end, a.CenterPosition);
-				var dat = world.Map.DistanceAboveTerrain(hitPos);
-				if ((hitPos - start).Length < length && blockers.Any(t => t.BlockingHeight > dat))
-				{
-					hit = hitPos;
-					return true;
-				}
-			}
-
-			hit = WPos.Zero;
-			return false;
+			return ProjectileLinePerformance.AnyBlockingActorsBetween(world, owner, start, end, width, out hit);
 		}
 	}
 }

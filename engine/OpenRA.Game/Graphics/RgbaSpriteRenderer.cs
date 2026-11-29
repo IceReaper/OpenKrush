@@ -53,5 +53,20 @@ namespace OpenRA.Graphics
 
 			parent.DrawSprite(s, 0, a, b, c, d, tint, alpha);
 		}
+
+		public void DrawPreparedColorVertices(Vertex[] source, int count, BlendMode blend)
+		{
+			parent.DrawPreparedColorVertices(source, count, blend);
+		}
+
+		public void DrawSolidColorBatch(Vertex[] source, int count, BlendMode blend)
+		{
+			parent.DrawSolidColorBatch(source, count, blend);
+		}
+
+		public void Round13DrawCachedColorBatch(IVertexBuffer<Vertex> buffer, int count, BlendMode blend)
+		{
+			parent.Round13DrawCachedColorBatch(buffer, count, blend);
+		}
 	}
 }

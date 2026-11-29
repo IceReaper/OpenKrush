@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.InfantryRegeneration;
 namespace OpenRA.Mods.OpenKrush.Mechanics.Veterancy.Traits;
 
 using Common.Traits;
@@ -116,10 +117,9 @@ public class Veterancy : INotifyAppliedDamage, IDamageModifier, IInaccuracyModif
 
 	void ITick.Tick(Actor self)
 	{
-		if (this.info.HealRates.Length == 0 || this.Level == 0)
-			return;
-
-		if (self.CurrentActivity == null && self.World.WorldTick % this.info.HealDelay == 0)
-			this.health.InflictDamage(self, self, new(-this.info.HealRates[this.Level - 1], this.info.DamageTypes), true);
+		if (!InfantryRegenerationPolicy.UsesPassive(self) && info.HealRates.Length != 0 && Level != 0 && self.CurrentActivity == null && self.World.WorldTick % info.HealDelay == 0)
+		{
+			health.InflictDamage(self, self, new Damage(-info.HealRates[Level - 1], info.DamageTypes), ignoreModifiers: true);
+		}
 	}
 }

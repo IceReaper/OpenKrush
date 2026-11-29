@@ -3145,10 +3145,10 @@ Actors:
 		Location: 15,63
 	Actor1361: mpspawn
 		Owner: Neutral
-		Location: 40,78
+		Location: 39,78
 	Actor1362: mpspawn
 		Owner: Neutral
-		Location: 130,20
+		Location: 129,20
 	Actor1350: mpspawn
 		Owner: Neutral
 		Location: 155,35

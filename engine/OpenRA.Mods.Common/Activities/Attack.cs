@@ -17,6 +17,7 @@ using OpenRA.GameRules;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Performance;
 
 namespace OpenRA.Mods.Common.Activities
 {
@@ -51,26 +52,19 @@ namespace OpenRA.Mods.Common.Activities
 			this.target = target;
 			this.targetLineColor = targetLineColor;
 			this.forceAttack = forceAttack;
-
-			attackTraits = self.TraitsImplementing<AttackFrontal>().ToArray().Where(Exts.IsTraitEnabled);
+			AttackFrontal[] array;
+			AttackFrontal[] source = (array = self.TraitsImplementing<AttackFrontal>().ToArray());
+			round16AttackTraits = array;
+			attackTraits = source.Where(Exts.IsTraitEnabled);
 			revealsShroud = self.TraitsImplementing<RevealsShroud>().ToArray();
 			facing = self.Trait<IFacing>();
 			positionable = self.Trait<IPositionable>();
-
-			move = allowMovement ? self.TraitOrDefault<IMove>() : null;
-
-			// The target may become hidden between the initial order request and the first tick (e.g. if queued)
-			// Moving to any position (even if quite stale) is still better than immediately giving up
-			if ((target.Type == TargetType.Actor && target.Actor.CanBeViewedByPlayer(self.Owner))
-			    || target.Type == TargetType.FrozenActor || target.Type == TargetType.Terrain)
+			move = (allowMovement ? self.TraitOrDefault<IMove>() : null);
+			if ((target.Type == TargetType.Actor && target.Actor.CanBeViewedByPlayer(self.Owner)) || target.Type == TargetType.FrozenActor || target.Type == TargetType.Terrain)
 			{
 				lastVisibleTarget = Target.FromPos(target.CenterPosition);
-
-				// Lambdas can't use 'in' variables, so capture a copy for later
-				var rangeTarget = target;
-				lastVisibleMaximumRange = attackTraits.Where(x => !x.IsTraitDisabled)
-					.Min(x => x.GetMaximumRangeVersusTarget(rangeTarget));
-
+				Target rangeTarget = target;
+				lastVisibleMaximumRange = attackTraits.Where((AttackFrontal x) => !x.IsTraitDisabled).Min((AttackFrontal x) => x.GetMaximumRangeVersusTarget(in rangeTarget));
 				if (target.Type == TargetType.Actor)
 				{
 					lastVisibleOwner = target.Actor.Owner;
@@ -86,161 +80,150 @@ namespace OpenRA.Mods.Common.Activities
 
 		protected virtual Target RecalculateTarget(Actor self, out bool targetIsHiddenActor)
 		{
-			return target.Recalculate(self.Owner, out targetIsHiddenActor);
+			return TargetExtensions.Recalculate(target, self.Owner, out targetIsHiddenActor);
 		}
 
 		public override bool Tick(Actor self)
 		{
 			if (IsCanceling)
+			{
 				return true;
+			}
 
-			if (!attackTraits.Any())
+			if (!Round16HasEnabledAttack())
 			{
 				Cancel(self);
 				return false;
 			}
 
 			target = RecalculateTarget(self, out var targetIsHiddenActor);
-
 			if (!targetIsHiddenActor && target.Type == TargetType.Actor)
 			{
-				lastVisibleTarget = Target.FromTargetPositions(target);
-				lastVisibleMaximumRange = attackTraits.Min(x => x.GetMaximumRangeVersusTarget(target));
-
+				lastVisibleTarget = Target.FromTargetPositions(in target);
+				lastVisibleMaximumRange = Round16VisibleMaximumRange();
 				lastVisibleOwner = target.Actor.Owner;
 				lastVisibleTargetTypes = target.Actor.GetEnabledTargetTypes();
 			}
 
 			useLastVisibleTarget = targetIsHiddenActor || !target.IsValidFor(self);
-
-			// If we are ticking again after previously sequencing a MoveWithRange then that move must have completed
-			// Either we are in range and can see the target, or we've lost track of it and should give up
-			if (wasMovingWithinRange && targetIsHiddenActor)
+			if ((wasMovingWithinRange & targetIsHiddenActor) || (useLastVisibleTarget && !lastVisibleTarget.IsValidFor(self)))
+			{
 				return true;
-
-			// Target is hidden or dead, and we don't have a fallback position to move towards
-			if (useLastVisibleTarget && !lastVisibleTarget.IsValidFor(self))
-				return true;
+			}
 
 			wasMovingWithinRange = false;
-			var pos = self.CenterPosition;
-			var checkTarget = useLastVisibleTarget ? lastVisibleTarget : target;
-
-			// We don't know where the target actually is, so move to where we last saw it
+			WPos centerPosition = self.CenterPosition;
 			if (useLastVisibleTarget)
 			{
-				// We've reached the assumed position but it is not there or we can't move any further - give up
-				if (checkTarget.IsInRange(pos, lastVisibleMaximumRange) || move == null || lastVisibleMaximumRange == WDist.Zero)
+				if (lastVisibleTarget.IsInRange(centerPosition, lastVisibleMaximumRange) || move == null || lastVisibleMaximumRange == WDist.Zero)
+				{
 					return true;
+				}
 
-				// Move towards the last known position
 				wasMovingWithinRange = true;
-				QueueChild(move.MoveWithinRange(target, WDist.Zero, lastVisibleMaximumRange, true, checkTarget.CenterPosition, Color.Red));
+				QueueChild(move.MoveWithinRange(in target, WDist.Zero, lastVisibleMaximumRange, ignoreBlockers: true, lastVisibleTarget.CenterPosition, Color.Red));
 				return false;
 			}
 
-			attackStatus = AttackStatus.UnableToAttack;
-
-			foreach (var attack in attackTraits)
+			this.attackStatus = AttackStatus.UnableToAttack;
+			AttackFrontal[] array = round16AttackTraits;
+			foreach (AttackFrontal attackFrontal in array)
 			{
-				var status = TickAttack(self, attack);
-				attack.IsAiming = status == AttackStatus.Attacking || status == AttackStatus.NeedsToTurn;
+				if (attackFrontal.IsTraitEnabled())
+				{
+					AttackStatus attackStatus = TickAttack(self, attackFrontal);
+					attackFrontal.IsAiming = attackStatus == AttackStatus.Attacking || attackStatus == AttackStatus.NeedsToTurn;
+				}
 			}
 
-			if (attackStatus.HasFlag(AttackStatus.NeedsToMove))
+			if ((this.attackStatus & AttackStatus.NeedsToMove) != 0)
+			{
 				wasMovingWithinRange = true;
+			}
 
-			if (attackStatus >= AttackStatus.NeedsToTurn)
-				return false;
-
-			return true;
+			return this.attackStatus < AttackStatus.NeedsToTurn;
 		}
 
 		protected override void OnLastRun(Actor self)
 		{
-			foreach (var attack in attackTraits)
-				attack.IsAiming = false;
+			AttackFrontal[] array = round16AttackTraits;
+			foreach (AttackFrontal attackFrontal in array)
+			{
+				if (attackFrontal.IsTraitEnabled())
+				{
+					attackFrontal.IsAiming = false;
+				}
+			}
 		}
 
 		protected virtual AttackStatus TickAttack(Actor self, AttackFrontal attack)
 		{
-			if (!target.IsValidFor(self))
+			if (!target.IsValidFor(self) || (attack.Info.AttackRequiresEnteringCell && !positionable.CanEnterCell(target.Actor.Location, null, BlockedByActor.None)))
+			{
 				return AttackStatus.UnableToAttack;
-
-			if (attack.Info.AttackRequiresEnteringCell && !positionable.CanEnterCell(target.Actor.Location, null, BlockedByActor.None))
-				return AttackStatus.UnableToAttack;
+			}
 
 			if (!attack.Info.TargetFrozenActors && !forceAttack && target.Type == TargetType.FrozenActor)
 			{
-				// Try to move within range, drop the target otherwise
 				if (move == null)
-					return AttackStatus.UnableToAttack;
-
-				var rs = revealsShroud
-					.Where(Exts.IsTraitEnabled)
-					.MaxByOrDefault(s => s.Range);
-
-				// Default to 2 cells if there are no active traits
-				var sightRange = rs != null ? rs.Range : WDist.FromCells(2);
-
-				attackStatus |= AttackStatus.NeedsToMove;
-				QueueChild(move.MoveWithinRange(target, sightRange, true, target.CenterPosition, Color.Red));
-				return AttackStatus.NeedsToMove;
-			}
-
-			// Drop the target once none of the weapons are effective against it
-			var armaments = attack.ChooseArmamentsForTarget(target, forceAttack).ToList();
-			if (armaments.Count == 0)
-				return AttackStatus.UnableToAttack;
-
-			// Update ranges
-			minRange = armaments.Max(a => a.Weapon.MinRange);
-			maxRange = armaments.Min(a => a.MaxRange());
-
-			var pos = self.CenterPosition;
-			var ignoreBlockers = !armaments.All(armament => armament.Weapon.Projectile is IBlockableProjectile blockableProjectile && blockableProjectile.IsBlockable());
-
-			if (!target.IsInRange(pos, maxRange)
-				|| (minRange.Length != 0 && target.IsInRange(pos, minRange))
-				|| (move is Mobile mobile && !mobile.CanInteractWithGroundLayer(self))
-				|| (!ignoreBlockers && BlocksProjectiles.AnyBlockingActorsBetween(self.World, self.Owner, pos, target.CenterPosition, WDist.FromCells(1) / 2, out _)))
-			{
-				// Try to move within range, drop the target otherwise
-				if (move == null)
-					return AttackStatus.UnableToAttack;
-
-				attackStatus |= AttackStatus.NeedsToMove;
-				var checkTarget = useLastVisibleTarget ? lastVisibleTarget : target;
-				QueueChild(move.MoveWithinRange(target, minRange, maxRange, ignoreBlockers, checkTarget.CenterPosition, Color.Red));
-				return AttackStatus.NeedsToMove;
-			}
-
-			if (!attack.TargetInFiringArc(self, target, attack.Info.FacingTolerance))
-			{
-				var desiredFacing = (attack.GetTargetPosition(pos, target) - pos).Yaw;
-
-				// Don't queue a turn activity: Executing a child takes an additional tick during which the target may have moved again
-				facing.Facing = Util.TickFacing(facing.Facing, desiredFacing, facing.TurnSpeed);
-
-				// Check again if we turned enough and directly continue attacking if we did
-				if (!attack.TargetInFiringArc(self, target, attack.Info.FacingTolerance))
 				{
-					attackStatus |= AttackStatus.NeedsToTurn;
-					return AttackStatus.NeedsToTurn;
+					return AttackStatus.UnableToAttack;
+				}
+
+				WDist range = revealsShroud.Where(Exts.IsTraitEnabled).MaxByOrDefault((RevealsShroud s) => s.Range)?.Range ?? WDist.FromCells(2);
+				attackStatus |= AttackStatus.NeedsToMove;
+				QueueChild(move.MoveWithinRange(in target, range, ignoreBlockers: true, target.CenterPosition, Color.Red));
+				return AttackStatus.NeedsToMove;
+			}
+
+			bool flag = GetType() == typeof(Attack);
+			List<Armament> list = (flag ? (round16Armaments ?? new List<Armament>()) : new List<Armament>());
+			if (flag)
+			{
+				round16Armaments = null;
+			}
+
+			try
+			{
+				((AttackBase)attack).Round16AppendArmaments(target, forceAttack, list);
+				if (list.Count == 0)
+				{
+					return AttackStatus.UnableToAttack;
+				}
+
+				return Round16AttackWith(self, attack, list);
+			}
+			finally
+			{
+				if (flag)
+				{
+					list.Clear();
+					round16Armaments = list;
 				}
 			}
-
-			attackStatus |= AttackStatus.Attacking;
-			DoAttack(self, attack, armaments);
-
-			return AttackStatus.Attacking;
 		}
 
 		protected virtual void DoAttack(Actor self, AttackFrontal attack, IEnumerable<Armament> armaments)
 		{
-			if (!attack.IsTraitPaused)
-				foreach (var a in armaments)
-					a.CheckFire(self, facing, target);
+			if (attack.IsTraitPaused)
+			{
+				return;
+			}
+
+			if (armaments is List<Armament> list && list.GetType() == typeof(List<Armament>))
+			{
+				foreach (Armament item in list)
+				{
+					item.CheckFire(self, facing, in target);
+				}
+
+				return;
+			}
+
+			foreach (Armament armament in armaments)
+			{
+				armament.CheckFire(self, facing, in target);
+			}
 		}
 
 		void IActivityNotifyStanceChanged.StanceChanged(Actor self, AutoTarget autoTarget, UnitStance oldStance, UnitStance newStance)
@@ -258,6 +241,114 @@ namespace OpenRA.Mods.Common.Activities
 		{
 			if (targetLineColor != null)
 				yield return new TargetLineNode(useLastVisibleTarget ? lastVisibleTarget : target, targetLineColor.Value);
+		}
+
+		private readonly AttackFrontal[] round16AttackTraits;
+
+		private List<Armament> round16Armaments;
+
+		private bool Round16HasEnabledAttack()
+		{
+			AttackFrontal[] array = round16AttackTraits;
+			for (int i = 0; i < array.Length; i++)
+			{
+				if (array[i].IsTraitEnabled())
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private WDist Round16VisibleMaximumRange()
+		{
+			bool flag = false;
+			WDist wDist = WDist.MaxValue;
+			AttackFrontal[] array = round16AttackTraits;
+			foreach (AttackFrontal attackFrontal in array)
+			{
+				if (attackFrontal.IsTraitEnabled())
+				{
+					WDist maximumRangeVersusTarget = attackFrontal.GetMaximumRangeVersusTarget(in target);
+					if (!flag || maximumRangeVersusTarget < wDist)
+					{
+						wDist = maximumRangeVersusTarget;
+					}
+
+					flag = true;
+				}
+			}
+
+			if (!flag)
+			{
+				throw new InvalidOperationException("Sequence contains no elements");
+			}
+
+			return wDist;
+		}
+
+		private AttackStatus Round16AttackWith(Actor self, AttackFrontal attack, List<Armament> arms)
+		{
+			WDist wDist = arms[0].Weapon.MinRange;
+			for (int i = 1; i < arms.Count; i++)
+			{
+				if (arms[i].Weapon.MinRange > wDist)
+				{
+					wDist = arms[i].Weapon.MinRange;
+				}
+			}
+
+			minRange = wDist;
+			WDist wDist2 = arms[0].MaxRange();
+			for (int j = 1; j < arms.Count; j++)
+			{
+				WDist wDist3 = arms[j].MaxRange();
+				if (wDist3 < wDist2)
+				{
+					wDist2 = wDist3;
+				}
+			}
+
+			maxRange = wDist2;
+			WPos b = self.CenterPosition;
+			bool flag = false;
+			foreach (Armament arm in arms)
+			{
+				if (!(arm.Weapon.Projectile is IBlockableProjectile blockableProjectile) || !blockableProjectile.IsBlockable())
+				{
+					flag = true;
+					break;
+				}
+			}
+
+			if (!this.target.IsInRange(b, maxRange) || (minRange.Length != 0 && this.target.IsInRange(b, minRange)) || (move is Mobile mobile && !mobile.CanInteractWithGroundLayer(self)) || (!flag && ProjectileLinePerformance.InstantHitBlocking(self.World, self.Owner, b, this.target.CenterPosition, WDist.FromCells(1) / 2, out var _, self)))
+			{
+				if (move == null)
+				{
+					return AttackStatus.UnableToAttack;
+				}
+
+				attackStatus |= AttackStatus.NeedsToMove;
+				Target target = (useLastVisibleTarget ? lastVisibleTarget : this.target);
+				QueueChild(move.MoveWithinRange(in this.target, minRange, maxRange, flag, target.CenterPosition, Color.Red));
+				return AttackStatus.NeedsToMove;
+			}
+
+			if (!attack.TargetInFiringArc(self, in this.target, attack.Info.FacingTolerance))
+			{
+				WAngle yaw = (attack.GetTargetPosition(b, in this.target) - b).Yaw;
+				facing.Facing = Util.TickFacing(facing.Facing, yaw, facing.TurnSpeed);
+				if (!attack.TargetInFiringArc(self, in this.target, attack.Info.FacingTolerance))
+				{
+					attackStatus |= AttackStatus.NeedsToTurn;
+					return AttackStatus.NeedsToTurn;
+				}
+			}
+
+			attackStatus |= AttackStatus.Attacking;
+			DoAttack(self, attack, arms);
+			return AttackStatus.Attacking;
 		}
 	}
 }

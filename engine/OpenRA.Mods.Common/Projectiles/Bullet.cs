@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.GameRules;
+using OpenRA.Effects;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Effects;
 using OpenRA.Mods.Common.Graphics;
@@ -113,7 +114,7 @@ namespace OpenRA.Mods.Common.Projectiles
 		public bool IsBlockable() { return Blockable; }
 	}
 
-	public class Bullet : IProjectile, ISync
+	public class Bullet : IProjectile, IEffect, ISync, IRound15AppendEffectRenderables
 	{
 		readonly BulletInfo info;
 		readonly ProjectileArgs args;
@@ -343,6 +344,52 @@ namespace OpenRA.Mods.Common.Projectiles
 			}
 
 			return false;
+		}
+
+		public bool TryAppendRenderables(WorldRenderer renderer, List<IRenderable> destination)
+		{
+			if (GetType() != typeof(Bullet))
+			{
+				return false;
+			}
+
+			if (info.ContrailLength > 0)
+			{
+				destination.Add(contrail);
+			}
+
+			if (anim == null || ticks >= length)
+			{
+				return true;
+			}
+
+			World world = args.SourceActor.World;
+			if (world.FogObscures(pos))
+			{
+				return true;
+			}
+
+			string text = info.Palette;
+			if (text != null && info.IsPlayerPalette)
+			{
+				text += args.SourceActor.Owner.InternalName;
+			}
+
+			PaletteReference palette = renderer.Palette(text);
+			if (info.Shadow)
+			{
+				WDist wDist = world.Map.DistanceAboveTerrain(pos);
+				WPos wPos = pos - ILSpyHelper_AsRefReadOnly(new WVec(0, 0, wDist.Length));
+				anim.Round15AppendProjectileShadow(wPos, palette, shadowColor, shadowAlpha, destination);
+			}
+
+			anim.Round15AppendProjectile(pos, palette, destination);
+			return true;
+			static ref readonly T ILSpyHelper_AsRefReadOnly<T>(in T temp)
+			{
+				//ILSpy generated this function to help ensure overload resolution can pick the overload using 'in'
+				return ref temp;
+			}
 		}
 	}
 }

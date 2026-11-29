@@ -18,6 +18,7 @@ using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Primitives;
 using OpenRA.Support;
 using OpenRA.Traits;
+using OpenRA.Mods.Common.Round3Performance;
 
 namespace OpenRA.Mods.Common.Traits
 {
@@ -153,6 +154,11 @@ namespace OpenRA.Mods.Common.Traits
 					return (init?.Value ?? InitialFacing).Angle;
 				},
 				(actor, value) => actor.ReplaceInit(new FacingInit(new WAngle((int)value))));
+		}
+
+		internal bool Round14UsesLocomotor(Locomotor candidate)
+		{
+			return locomotor == candidate;
 		}
 	}
 
@@ -422,14 +428,12 @@ namespace OpenRA.Mods.Common.Traits
 
 		public bool CanInteractWithGroundLayer(Actor self)
 		{
-			// TODO: Think about extending this to support arbitrary layer-layer checks
-			// in a way that is compatible with the other IMove types.
-			// This would then allow us to e.g. have units attack other units inside tunnels.
 			if (ToCell.Layer == 0)
+			{
 				return true;
+			}
 
-			var layer = self.World.GetCustomMovementLayers()[ToCell.Layer];
-			return layer == null || layer.InteractsWithDefaultLayer;
+			return ActorMapWorldExts.GetCustomMovementLayers(self.World)[ToCell.Layer]?.InteractsWithDefaultLayer ?? true;
 		}
 
 		#endregion
@@ -463,12 +467,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			subCell = GetValidSubCell(subCell);
 			SetLocation(cell, subCell, cell, subCell);
-
-			var position = cell.Layer == 0 ? self.World.Map.CenterOfCell(cell) :
-				self.World.GetCustomMovementLayers()[cell.Layer].CenterOfCell(cell);
-
-			var subcellOffset = self.World.Map.Grid.OffsetOfSubCell(subCell);
-			SetCenterPosition(self, position + subcellOffset);
+			SetCenterPosition(self, ((cell.Layer == 0) ? self.World.Map.CenterOfCell(cell) : ActorMapWorldExts.GetCustomMovementLayers(self.World)[cell.Layer].CenterOfCell(cell)) + self.World.Map.Grid.OffsetOfSubCell(subCell));
 			FinishedMoving(self);
 		}
 
@@ -556,22 +555,19 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void FinishedMoving(Actor self)
 		{
-			// Need to check both fromCell and toCell because FinishedMoving is called multiple times during the move
 			if (fromCell.Layer == toCell.Layer)
-				foreach (var n in notifyFinishedMoving)
-					n.FinishedMoving(self, fromCell.Layer, toCell.Layer);
+			{
+				INotifyFinishedMoving[] array = notifyFinishedMoving;
+				for (int i = 0; i < array.Length; i++)
+				{
+					array[i].FinishedMoving(self, fromCell.Layer, toCell.Layer);
+				}
+			}
 
-			// Only make actor crush if it is on the ground
-			if (!self.IsAtGroundLevel())
-				return;
-
-			var actors = self.World.ActorMap.GetActorsAt(ToCell, ToSubCell).Where(a => a != self).ToList();
-			if (!AnyCrushables(actors))
-				return;
-
-			var notifiers = actors.SelectMany(a => a.TraitsImplementing<INotifyCrushed>().Select(t => new TraitPair<INotifyCrushed>(a, t)));
-			foreach (var notifyCrushed in notifiers)
-				notifyCrushed.Trait.OnCrush(notifyCrushed.Actor, self, Info.LocomotorInfo.Crushes);
+			if (ActorExts.IsAtGroundLevel(self))
+			{
+				Round18NotifyCrush(self, warn: false);
+			}
 		}
 
 		bool AnyCrushables(List<Actor> actors)
@@ -741,10 +737,16 @@ namespace OpenRA.Mods.Common.Traits
 
 		public int MovementSpeedForCell(Actor self, CPos cell)
 		{
-			var terrainSpeed = Locomotor.MovementSpeedForCell(cell);
-			var modifiers = speedModifiers.Value.Append(terrainSpeed);
+			int num = Locomotor.MovementSpeedForCell(cell);
+			ISpeedModifier[] array = round6SpeedTraits ?? (round6SpeedTraits = this.self.TraitsImplementing<ISpeedModifier>().ToArray());
+			decimal num2 = Info.Speed;
+			ISpeedModifier[] array2 = array;
+			foreach (ISpeedModifier speedModifier in array2)
+			{
+				num2 *= (decimal)speedModifier.GetSpeedModifier() / 100m;
+			}
 
-			return Util.ApplyPercentageModifiers(Info.Speed, modifiers);
+			return (int)(num2 * ((decimal)num / 100m));
 		}
 
 		public CPos NearestMoveableCell(CPos target, int minRange, int maxRange)
@@ -786,17 +788,10 @@ namespace OpenRA.Mods.Common.Traits
 
 		public void EnteringCell(Actor self)
 		{
-			// Only make actor crush if it is on the ground
-			if (!self.IsAtGroundLevel())
-				return;
-
-			var actors = self.World.ActorMap.GetActorsAt(ToCell).Where(a => a != self).ToList();
-			if (!AnyCrushables(actors))
-				return;
-
-			var notifiers = actors.SelectMany(a => a.TraitsImplementing<INotifyCrushed>().Select(t => new TraitPair<INotifyCrushed>(a, t)));
-			foreach (var notifyCrushed in notifiers)
-				notifyCrushed.Trait.WarnCrush(notifyCrushed.Actor, self, Info.LocomotorInfo.Crushes);
+			if (ActorExts.IsAtGroundLevel(self))
+			{
+				Round18NotifyCrush(self, warn: true);
+			}
 		}
 
 		public Activity MoveTo(Func<BlockedByActor, List<CPos>> pathFunc) { return new Move(self, pathFunc); }
@@ -851,34 +846,38 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (self.Location.Layer == 0)
 			{
-				// Make sure that units aren't left idling in a transit-only cell
-				// HACK: activities should be making sure that this can't happen in the first place!
 				if (!Locomotor.CanStayInCell(self.Location))
-					self.QueueActivity(MoveTo(self.Location, evaluateNearestMovableCell: true));
+				{
+					self.QueueActivity(MoveTo(self.Location, 0, null, evaluateNearestMovableCell: true));
+				}
+
 				return;
 			}
 
-			var cml = self.World.GetCustomMovementLayers()[self.Location.Layer];
-			if (!cml.ReturnToGroundLayerOnIdle)
-				return;
-
-			var moveTo = ClosestGroundCell();
-			if (moveTo != null)
-				self.QueueActivity(MoveTo(moveTo.Value, 0));
+			ICustomMovementLayer customMovementLayer = ActorMapWorldExts.GetCustomMovementLayers(self.World)[self.Location.Layer];
+			if (customMovementLayer.ReturnToGroundLayerOnIdle)
+			{
+				CPos? cPos = ClosestGroundCell();
+				if (cPos.HasValue)
+				{
+					self.QueueActivity(MoveTo(cPos.Value));
+				}
+			}
 		}
 
 		void INotifyBlockingMove.OnNotifyBlockingMove(Actor self, Actor blocking)
 		{
-			if (!self.AppearsFriendlyTo(blocking))
-				return;
-
-			if (self.IsIdle)
+			if (ActorExts.AppearsFriendlyTo(self, blocking))
 			{
-				Nudge(blocking);
-				return;
+				if (self.IsIdle)
+				{
+					Nudge(blocking);
+				}
+				else
+				{
+					IsBlocking = true;
+				}
 			}
-
-			IsBlocking = true;
 		}
 
 		public override IEnumerable<VariableObserver> GetVariableObservers()
@@ -927,23 +926,27 @@ namespace OpenRA.Mods.Common.Traits
 		void IResolveOrder.ResolveOrder(Actor self, Order order)
 		{
 			if (IsTraitDisabled)
+			{
 				return;
+			}
 
 			if (order.OrderString == "Move")
 			{
-				var cell = self.World.Map.Clamp(this.self.World.Map.CellContaining(order.Target.CenterPosition));
-				if (!Info.LocomotorInfo.MoveIntoShroud && !self.Owner.Shroud.IsExplored(cell))
-					return;
-
-				self.QueueActivity(order.Queued, WrapMove(new Move(self, cell, WDist.FromCells(8), null, true, Info.TargetLineColor)));
-				self.ShowTargetLines();
+				CPos cPos = self.World.Map.Clamp(this.self.World.Map.CellContaining(order.Target.CenterPosition));
+				if (Info.LocomotorInfo.MoveIntoShroud || self.Owner.Shroud.IsExplored(cPos))
+				{
+					self.QueueActivity(order.Queued, WrapMove(new Move(self, cPos, WDist.FromCells(8), null, evaluateNearestMovableCell: true, Info.TargetLineColor)));
+					LineTargetExts.ShowTargetLines(self);
+				}
 			}
-
-			// TODO: This should only cancel activities queued by this trait
 			else if (order.OrderString == "Stop")
+			{
 				self.CancelActivity();
+			}
 			else if (order.OrderString == "Scatter")
+			{
 				Nudge(self);
+			}
 		}
 
 		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
@@ -993,7 +996,7 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				mobile = unit;
 				locomotorInfo = mobile.Info.LocomotorInfo;
-				rejectMove = !self.AcceptsOrder("Move");
+				rejectMove = !RejectsOrdersExts.AcceptsOrder(self, "Move");
 			}
 
 			public string OrderID => "Move";
@@ -1019,6 +1022,120 @@ namespace OpenRA.Mods.Common.Traits
 					cursor = mobile.Info.Cursor;
 
 				return true;
+			}
+		}
+
+		private sealed class Round18_003C_003Ec__DisplayClass7_0
+		{
+			public Actor self;
+			internal bool _003CRound18LegacyCrush_003Eb__0(Actor a)
+			{
+				return a != self;
+			}
+		}
+
+		private ISpeedModifier[] round6SpeedTraits;
+
+		private void Round18NotifyCrush(Actor self, bool warn)
+		{
+			Mobile mobile = this;
+			IActorMap actorMap = self.World.ActorMap;
+			CPos cell = mobile.ToCell;
+			SubCell subCell = ((!warn) ? mobile.ToSubCell : SubCell.FullCell);
+			BitSet<CrushClass> crushes = mobile.Info.LocomotorInfo.Crushes;
+			if (actorMap.GetType() != typeof(ActorMap))
+			{
+				Round18LegacyCrush(self, warn, cell, subCell);
+				return;
+			}
+
+			ActorMap actorMap2 = (ActorMap)actorMap;
+			ActorMap.Round18Occupants round18Occupants = new ActorMap.Round18Occupants(actorMap2, cell, subCell);
+			bool flag = false;
+			while (round18Occupants.MoveNext())
+			{
+				Actor current = round18Occupants.Current;
+				if (current == self)
+				{
+					continue;
+				}
+
+				BlockingTraits blockingTraits = BlockingTraits.For(current);
+				if (!blockingTraits.UsesNativeCrushables())
+				{
+					Round18LegacyCrush(self, warn, cell, subCell);
+					return;
+				}
+
+				if (flag)
+				{
+					continue;
+				}
+
+				ICrushable[] crushable = blockingTraits.Crushable;
+				for (int i = 0; i < crushable.Length; i++)
+				{
+					if (crushable[i].CrushableBy(current, self, crushes))
+					{
+						flag = true;
+						break;
+					}
+				}
+			}
+
+			if (!flag)
+			{
+				return;
+			}
+
+			List<Actor> list = actorMap2.Round18RentCrushOccupants();
+			try
+			{
+				round18Occupants = new ActorMap.Round18Occupants(actorMap2, cell, subCell);
+				while (round18Occupants.MoveNext())
+				{
+					if (round18Occupants.Current != self)
+					{
+						list.Add(round18Occupants.Current);
+					}
+				}
+
+				Round18ApplyCrushEffects(self, list, warn);
+			}
+			finally
+			{
+				actorMap2.Round18ReturnCrushOccupants(list);
+			}
+		}
+
+		private void Round18LegacyCrush(Actor self, bool warn, CPos cell, SubCell subCell)
+		{
+			Round18_003C_003Ec__DisplayClass7_0 CS_0024_003C_003E8__locals4 = new Round18_003C_003Ec__DisplayClass7_0();
+			CS_0024_003C_003E8__locals4.self = self;
+			IActorMap actorMap = CS_0024_003C_003E8__locals4.self.World.ActorMap;
+			List<Actor> list = (warn ? actorMap.GetActorsAt(cell) : actorMap.GetActorsAt(cell, subCell)).Where((Actor a) => a != CS_0024_003C_003E8__locals4.self).ToList();
+			if (AnyCrushables(list))
+			{
+				Round18ApplyCrushEffects(CS_0024_003C_003E8__locals4.self, list, warn);
+			}
+		}
+
+		private void Round18ApplyCrushEffects(Actor self, List<Actor> snapshot, bool warn)
+		{
+			BitSet<CrushClass> crushes = Info.LocomotorInfo.Crushes;
+			foreach (Actor item in snapshot)
+			{
+				foreach (INotifyCrushed item2 in item.TraitsImplementing<INotifyCrushed>())
+				{
+					if (warn)
+					{
+						item2.WarnCrush(item, self, crushes);
+					}
+					else
+					{
+						item2.OnCrush(item, self, crushes);
+					}
+				}
 			}
 		}
 	}

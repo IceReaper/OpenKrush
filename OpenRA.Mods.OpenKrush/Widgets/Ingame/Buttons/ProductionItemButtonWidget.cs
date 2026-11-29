@@ -11,6 +11,7 @@
 
 #endregion
 
+using OpenRA.Mods.OpenKrush.Mechanics.AutoGarrison;
 namespace OpenRA.Mods.OpenKrush.Widgets.Ingame.Buttons;
 
 using Common;
@@ -49,8 +50,12 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 
 	protected override bool HandleRightClick(MouseInput mi)
 	{
-		this.ClickedRight?.Invoke(mi);
+		if (AutoGarrisonUI.RightClick(this, mi))
+		{
+			return true;
+		}
 
+		ClickedRight?.Invoke(mi);
 		return true;
 	}
 
@@ -68,77 +73,60 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 
 	public override void Tick()
 	{
-		this.Active = this.IsActive?.Invoke() ?? false;
+		Active = IsActive?.Invoke() ?? false;
+		if (actorPreviewWidget != null && isHovered)
+		{
+			actorPreviewWidget.Tick();
+		}
 
-		if (this.actorPreviewWidget != null && this.isHovered)
-			this.actorPreviewWidget.Tick();
+		AutoGarrisonUI.Update(this);
 	}
 
 	public override void Draw()
 	{
 		base.Draw();
-
-		if (this.Progress == null)
-			return;
-
-		var progress = this.Progress();
-
-		if (progress == -1)
-			return;
-
-		progress = progress * (SidebarButtonWidget.Size - 10) / 100;
-		var o = SidebarButtonWidget.Size - 10 - progress;
-		WidgetUtils.FillRectWithColor(new(this.RenderBounds.X + 2, this.RenderBounds.Y + 4, 7, SidebarButtonWidget.Size - 6), Color.Black);
-
-		WidgetUtils.FillRectWithColor(
-			new(this.RenderBounds.X + 3, this.RenderBounds.Y + 5, 5, SidebarButtonWidget.Size - 8),
-			this.Sidebar.IngameUi.Palette.Palette.GetColor(10)
-		);
-
-		WidgetUtils.FillRectWithColor(
-			new(this.RenderBounds.X + 4, this.RenderBounds.Y + 6, 3, SidebarButtonWidget.Size - 10),
-			this.Sidebar.IngameUi.Palette.Palette.GetColor(8)
-		);
-
-		WidgetUtils.FillRectWithColor(
-			new(this.RenderBounds.X + 4, this.RenderBounds.Y + 6 + o, 3, progress),
-			this.Sidebar.IngameUi.Palette.Palette.GetColor(12)
-		);
-
-		var amount = this.Amount?.Invoke() ?? 0;
-
-		switch (amount)
+		if (Progress == null)
 		{
-			case -1:
-				this.Sidebar.Font.PlayFetchIndex("production", () => 10);
+			AutoGarrisonUI.Draw(this);
+			return;
+		}
 
-				WidgetUtils.DrawSpriteCentered(
-					this.Sidebar.Font.Image,
-					this.Sidebar.IngameUi.Palette,
-					new int2(this.RenderBounds.X + 14 + 4, this.RenderBounds.Y + 40)
-				);
+		var progress = Progress();
+		if (progress == -1)
+		{
+			AutoGarrisonUI.Draw(this);
+			return;
+		}
 
-				break;
-
-			case > 1:
+		var height = progress * 38 / 100;
+		var offset = 38 - height;
+		WidgetUtils.FillRectWithColor(new Rectangle(RenderBounds.X + 2, RenderBounds.Y + 4, 7, 42), Color.Black);
+		WidgetUtils.FillRectWithColor(new Rectangle(RenderBounds.X + 3, RenderBounds.Y + 5, 5, 40), Sidebar.IngameUi.Palette.Palette.GetColor(10));
+		WidgetUtils.FillRectWithColor(new Rectangle(RenderBounds.X + 4, RenderBounds.Y + 6, 3, 38), Sidebar.IngameUi.Palette.Palette.GetColor(8));
+		WidgetUtils.FillRectWithColor(new Rectangle(RenderBounds.X + 4, RenderBounds.Y + 6 + offset, 3, height), Sidebar.IngameUi.Palette.Palette.GetColor(12));
+		var amount = Amount?.Invoke() ?? 0;
+		if (amount == -1)
+		{
+			Sidebar.Font.Round19PlayFrame("production", 10);
+			WidgetUtils.DrawSpriteCentered(Sidebar.Font.Image, Sidebar.IngameUi.Palette, new int2(RenderBounds.X + 18, RenderBounds.Y + 40));
+		}
+		else if (amount > 1)
+		{
+			if (round19Amount != amount)
 			{
-				var numberString = amount.ToString();
+				round19Amount = amount;
+				round19AmountDigits = amount.ToString();
+			}
 
-				for (var i = 0; i < numberString.Length; i++)
-				{
-					var j = i;
-					this.Sidebar.Font.PlayFetchIndex("production", () => numberString[j] - 0x30);
-
-					WidgetUtils.DrawSpriteCentered(
-						this.Sidebar.Font.Image,
-						this.Sidebar.IngameUi.Palette,
-						new int2(this.RenderBounds.X + 14 + i * 8, this.RenderBounds.Y + 40)
-					);
-				}
-
-				break;
+			var digits = round19AmountDigits;
+			for (var i = 0; i < digits.Length; i++)
+			{
+				Sidebar.Font.Round19PlayFrame("production", digits[i] - '0');
+				WidgetUtils.DrawSpriteCentered(Sidebar.Font.Image, Sidebar.IngameUi.Palette, new int2(RenderBounds.X + 14 + i * 8, RenderBounds.Y + 40));
 			}
 		}
+
+		AutoGarrisonUI.Draw(this);
 	}
 
 	public override void PrepareRenderables()
@@ -222,4 +210,8 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 			Game.Renderer.DisableScissor();
 		}
 	}
+
+	private int round19Amount;
+
+	private string? round19AmountDigits;
 }

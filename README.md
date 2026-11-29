@@ -1,12 +1,12 @@
 This repository contains the OpenKrush project on the [OpenRA](https://github.com/OpenRA/OpenRA) engine.
 
-These scripts and support files wrap and automatically manage a copy of the OpenRA game engine and common files during development, and generates Windows installers, macOS .app bundles, and Linux [AppImages](https://appimage.org/) for distribution.
+The build compiles the OpenRA sources in `engine/` alongside the mod. This tree uses OpenRA revision `6bed54b4e17c77a5a5ea9c214cc9d9ef3e1902c6`, the revision used by OpenKrush `playtest-20220222-3`, with the local gameplay and engine changes applied as C# source. Use a .NET SDK with C# 11 support to build and a .NET 6 runtime to run the development build.
 
 The key scripts in this SDK are:
 
 | Windows               | Linux / macOS            | Purpose
 | --------------------- | ------------------------ | ------------- |
-| make.cmd              | Makefile                 | Compiles your project and fetches dependencies (including the OpenRA engine).
+| make.cmd              | Makefile                 | Builds the included engine and the mod, and restores NuGet dependencies.
 | launch-game.cmd       | launch-game.sh           | Launches your project from the SDK directory.
 | launch-server.cmd     | launch-server.sh         | Launches a dedicated server for your project from the SDK directory.
 | utility.cmd           | utility.sh         | Launches the OpenRA Utility for your project.

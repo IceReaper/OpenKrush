@@ -43,8 +43,10 @@ namespace OpenRA.Mods.Common.Traits
 		protected override void Created(Actor self)
 		{
 			base.Created(self);
-
-			rangeModifiers = self.TraitsImplementing<IRevealsShroudModifier>().ToArray().Select(x => x.GetRevealsShroudModifier());
+			IRevealsShroudModifier[] array;
+			IRevealsShroudModifier[] source = (array = self.TraitsImplementing<IRevealsShroudModifier>().ToArray());
+			round7RangeIsUnmodified = array.Length == 0;
+			rangeModifiers = source.Select((IRevealsShroudModifier x) => x.GetRevealsShroudModifier());
 		}
 
 		protected override void AddCellsToPlayerShroud(Actor self, Player p, PPos[] uv)
@@ -67,6 +69,13 @@ namespace OpenRA.Mods.Common.Traits
 				var range = Util.ApplyPercentageModifiers(Info.Range.Length, rangeModifiers);
 				return new WDist(range);
 			}
+		}
+
+		internal bool round7RangeIsUnmodified;
+
+		internal bool Round14FixedRange()
+		{
+			return round7RangeIsUnmodified;
 		}
 	}
 }

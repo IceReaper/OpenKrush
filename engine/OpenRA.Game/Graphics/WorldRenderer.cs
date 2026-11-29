@@ -15,6 +15,7 @@ using System.Linq;
 using OpenRA.Effects;
 using OpenRA.Primitives;
 using OpenRA.Traits;
+using System.Reflection;
 
 namespace OpenRA.Graphics
 {
@@ -119,33 +120,35 @@ namespace OpenRA.Graphics
 		}
 
 		// PERF: Avoid LINQ.
-		void GenerateRenderables()
+		private void GenerateRenderables()
 		{
-			foreach (var actor in onScreenActors)
-				renderablesBuffer.AddRange(actor.Render(this));
+			foreach (Actor onScreenActor in onScreenActors)
+			{
+				Actor.AppendPreparedRenderables(renderablesBuffer, onScreenActor, this);
+			}
 
 			renderablesBuffer.AddRange(World.WorldActor.Render(this));
-
 			if (World.RenderPlayer != null)
+			{
 				renderablesBuffer.AddRange(World.RenderPlayer.PlayerActor.Render(this));
+			}
 
 			if (World.OrderGenerator != null)
+			{
 				renderablesBuffer.AddRange(World.OrderGenerator.Render(this, World));
+			}
 
-			// Unpartitioned effects
-			foreach (var e in World.UnpartitionedEffects)
-				renderablesBuffer.AddRange(e.Render(this));
+			foreach (IEffect unpartitionedEffect in World.UnpartitionedEffects)
+			{
+				Round15AppendEffect(renderablesBuffer, unpartitionedEffect, this);
+			}
 
-			// Partitioned, currently on-screen effects
-			foreach (var e in World.ScreenMap.RenderableEffectsInBox(Viewport.TopLeft, Viewport.BottomRight))
-				renderablesBuffer.AddRange(e.Render(this));
+			foreach (IEffect item in World.ScreenMap.RenderableEffectsInBox(Viewport.TopLeft, Viewport.BottomRight))
+			{
+				Round15AppendEffect(renderablesBuffer, item, this);
+			}
 
-			// Renderables must be ordered using a stable sorting algorithm to avoid flickering artefacts
-			foreach (var renderable in renderablesBuffer.OrderBy(RenderableZPositionComparisonKey))
-				preparedRenderables.Add(renderable.PrepareRender(this));
-
-			// PERF: Reuse collection to avoid allocations.
-			renderablesBuffer.Clear();
+			Round13FinalizeRenderables();
 		}
 
 		// PERF: Avoid LINQ.
@@ -191,62 +194,98 @@ namespace OpenRA.Graphics
 		}
 
 		// PERF: Avoid LINQ.
-		void GenerateAnnotationRenderables()
+		private void GenerateAnnotationRenderables()
 		{
-			foreach (var a in World.ActorsWithTrait<IRenderAnnotations>())
+			WorldRenderer worldRenderer = this;
+			Round18AnnotationPlan round18AnnotationPlan = round18Annotations ?? (round18Annotations = new Round18AnnotationPlan());
+			round18AnnotationPlan.Refresh(World);
+			if (onScreenActors.Count < round18AnnotationPlan.Ranges.Count)
 			{
-				if (!a.Actor.IsInWorld || a.Actor.Disposed || (a.Trait.SpatiallyPartitionable && !onScreenActors.Contains(a.Actor)))
-					continue;
-
-				foreach (var renderAnnotation in a.Trait.RenderAnnotations(a.Actor, this))
-					preparedAnnotationRenderables.Add(renderAnnotation.PrepareRender(this));
-			}
-
-			foreach (var a in World.Selection.Actors)
-			{
-				if (!a.IsInWorld || a.Disposed)
-					continue;
-
-				foreach (var t in a.TraitsImplementing<IRenderAnnotationsWhenSelected>())
+				round18AnnotationPlan.Query(onScreenActors);
+				int num = 0;
+				foreach (Round18AnnotationPlan.Entry item in round18AnnotationPlan.Visible)
 				{
-					if (t.SpatiallyPartitionable && !onScreenActors.Contains(a))
-						continue;
+					while (num < round18AnnotationPlan.Global.Count && round18AnnotationPlan.Global[num].Order < item.Order)
+					{
+						Round18AnnotationPlan.Entry entry = round18AnnotationPlan.Global[num++];
+						Round18AppendAnnotation(entry.Actor, entry.Trait, worldRenderer, testViewport: true);
+					}
 
-					foreach (var renderAnnotation in t.RenderAnnotations(a, this))
-						preparedAnnotationRenderables.Add(renderAnnotation.PrepareRender(this));
+					Round18AppendAnnotation(item.Actor, item.Trait, worldRenderer, testViewport: false);
+				}
+
+				while (num < round18AnnotationPlan.Global.Count)
+				{
+					Round18AnnotationPlan.Entry entry2 = round18AnnotationPlan.Global[num++];
+					Round18AppendAnnotation(entry2.Actor, entry2.Trait, worldRenderer, testViewport: true);
+				}
+
+				round18AnnotationPlan.Visible.Clear();
+			}
+			else
+			{
+				foreach (TraitPair<IRenderAnnotations> item2 in World.ActorsWithTrait<IRenderAnnotations>())
+				{
+					Round18AppendAnnotation(item2.Actor, item2.Trait, worldRenderer, testViewport: true);
 				}
 			}
 
-			foreach (var e in World.Effects)
+			foreach (Actor actor in World.Selection.Actors)
 			{
-				var ea = e as IEffectAnnotation;
-				if (ea == null)
+				if (!actor.IsInWorld || actor.Disposed)
+				{
 					continue;
+				}
 
-				foreach (var renderAnnotation in ea.RenderAnnotation(this))
-					preparedAnnotationRenderables.Add(renderAnnotation.PrepareRender(this));
+				foreach (IRenderAnnotationsWhenSelected item3 in actor.TraitsImplementing<IRenderAnnotationsWhenSelected>())
+				{
+					if (item3.SpatiallyPartitionable && !onScreenActors.Contains(actor))
+					{
+						continue;
+					}
+
+					foreach (IRenderable item4 in item3.RenderAnnotations(actor, worldRenderer))
+					{
+						preparedAnnotationRenderables.Add(item4.PrepareRender(worldRenderer));
+					}
+				}
 			}
 
-			if (World.OrderGenerator != null)
-				foreach (var renderAnnotation in World.OrderGenerator.RenderAnnotations(this, World))
-					preparedAnnotationRenderables.Add(renderAnnotation.PrepareRender(this));
+			foreach (IEffect effect in World.Effects)
+			{
+				if (!(effect is IEffectAnnotation effectAnnotation))
+				{
+					continue;
+				}
+
+				foreach (IRenderable item5 in effectAnnotation.RenderAnnotation(worldRenderer))
+				{
+					preparedAnnotationRenderables.Add(item5.PrepareRender(worldRenderer));
+				}
+			}
+
+			if (World.OrderGenerator == null)
+			{
+				return;
+			}
+
+			foreach (IRenderable item6 in World.OrderGenerator.RenderAnnotations(worldRenderer, World))
+			{
+				preparedAnnotationRenderables.Add(item6.PrepareRender(worldRenderer));
+			}
 		}
 
 		public void PrepareRenderables()
 		{
-			if (World.WorldActor.Disposed)
-				return;
-
-			RefreshPalette();
-
-			// PERF: Reuse collection to avoid allocations.
-			onScreenActors.UnionWith(World.ScreenMap.RenderableActorsInBox(Viewport.TopLeft, Viewport.BottomRight));
-
-			GenerateRenderables();
-			GenerateOverlayRenderables();
-			GenerateAnnotationRenderables();
-
-			onScreenActors.Clear();
+			if (!World.WorldActor.Disposed)
+			{
+				RefreshPalette();
+				World.ScreenMap.Round12AppendRenderableActors(Viewport.TopLeft, Viewport.BottomRight, onScreenActors);
+				GenerateRenderables();
+				GenerateOverlayRenderables();
+				GenerateAnnotationRenderables();
+				onScreenActors.Clear();
+			}
 		}
 
 		public void Draw()
@@ -424,6 +463,170 @@ namespace OpenRA.Graphics
 			World.Dispose();
 
 			palette.Dispose();
+		}
+
+		readonly struct RankedRenderable : IComparable<RankedRenderable>
+		{
+			public readonly IRenderable Renderable;
+			readonly int depth;
+			readonly int order;
+
+			public RankedRenderable(IRenderable renderable, int depth, int order)
+			{
+				Renderable = renderable;
+				this.depth = depth;
+				this.order = order;
+			}
+
+			public int CompareTo(RankedRenderable other)
+			{
+				var comparison = depth.CompareTo(other.depth);
+				return comparison != 0 ? comparison : order.CompareTo(other.order);
+			}
+		}
+
+		sealed class Round18AnnotationPlan
+		{
+			internal readonly struct Entry
+			{
+				public readonly Actor Actor;
+				public readonly IRenderAnnotations Trait;
+				public readonly int Order;
+
+				public Entry(TraitPair<IRenderAnnotations> pair, int order)
+				{
+					Actor = pair.Actor;
+					Trait = pair.Trait;
+					Order = order;
+				}
+			}
+
+			static readonly Comparison<Entry> ByOrder = (a, b) => a.Order.CompareTo(b.Order);
+			readonly Dictionary<Type, bool> spatialTypes = new Dictionary<Type, bool>();
+			internal readonly Dictionary<Actor, (int Start, int Count)> Ranges = new Dictionary<Actor, (int, int)>();
+			internal readonly List<Entry> Spatial = new List<Entry>();
+			internal readonly List<Entry> Global = new List<Entry>();
+			internal readonly List<Entry> Visible = new List<Entry>();
+			long version = long.MinValue;
+
+			static bool IsAlwaysSpatial(Type type)
+			{
+				try
+				{
+					var contract = type.GetInterfaceMap(typeof(IRenderAnnotations));
+					for (var i = 0; i < contract.InterfaceMethods.Length; i++)
+					{
+						if (contract.InterfaceMethods[i].Name != "get_SpatiallyPartitionable")
+							continue;
+
+						// Only an unconditional, side-effect-free getter can be skipped off screen.
+						var code = contract.TargetMethods[i].GetMethodBody()?.GetILAsByteArray();
+						return code?.Length == 2 && code[0] == 0x17 && code[1] == 0x2a;
+					}
+				}
+				catch (NotSupportedException) { }
+				catch (InvalidOperationException) { }
+
+				return false;
+			}
+
+			internal void Refresh(World world)
+			{
+				if (version == world.ActorQueryVersion)
+					return;
+
+				Ranges.Clear();
+				Spatial.Clear();
+				Global.Clear();
+				var order = 0;
+				foreach (var pair in world.ActorsWithTrait<IRenderAnnotations>())
+				{
+					var entry = new Entry(pair, order++);
+					var type = pair.Trait.GetType();
+					if (!spatialTypes.TryGetValue(type, out var spatial))
+						spatialTypes.Add(type, spatial = IsAlwaysSpatial(type));
+
+					if (!spatial)
+					{
+						Global.Add(entry);
+						continue;
+					}
+
+					if (Ranges.TryGetValue(pair.Actor, out var range))
+						Ranges[pair.Actor] = (range.Start, range.Count + 1);
+					else
+						Ranges.Add(pair.Actor, (Spatial.Count, 1));
+					Spatial.Add(entry);
+				}
+
+				version = world.ActorQueryVersion;
+			}
+
+			internal void Query(HashSet<Actor> onScreen)
+			{
+				Visible.Clear();
+				foreach (var actor in onScreen)
+					if (Ranges.TryGetValue(actor, out var range))
+						for (var i = range.Start; i < range.Start + range.Count; i++)
+							Visible.Add(Spatial[i]);
+
+				Visible.Sort(ByOrder);
+			}
+		}
+
+		private List<RankedRenderable> round13Sort;
+
+		private Round18AnnotationPlan round18Annotations;
+
+		private void Round13FinalizeRenderables()
+		{
+			if (renderablesBuffer.Count == 0)
+			{
+				return;
+			}
+
+			List<RankedRenderable> list = round13Sort ?? (round13Sort = new List<RankedRenderable>(renderablesBuffer.Count));
+			try
+			{
+				list.EnsureCapacity(renderablesBuffer.Count);
+				for (int i = 0; i < renderablesBuffer.Count; i++)
+				{
+					IRenderable renderable = renderablesBuffer[i];
+					list.Add(new RankedRenderable(renderable, RenderableZPositionComparisonKey(renderable), i));
+				}
+
+				list.Sort();
+				foreach (RankedRenderable item in list)
+				{
+					preparedRenderables.Add(item.Renderable.PrepareRender(this));
+				}
+			}
+			finally
+			{
+				list.Clear();
+				renderablesBuffer.Clear();
+			}
+		}
+
+		private static void Round15AppendEffect(List<IRenderable> destination, IEffect effect, WorldRenderer renderer)
+		{
+			if (!(effect is IRound15AppendEffectRenderables round15AppendEffectRenderables) || !round15AppendEffectRenderables.TryAppendRenderables(renderer, destination))
+			{
+				destination.AddRange(effect.Render(renderer));
+			}
+		}
+
+		private void Round18AppendAnnotation(Actor actor, IRenderAnnotations trait, WorldRenderer renderer, bool testViewport)
+		{
+			if (!actor.IsInWorld || actor.Disposed || (testViewport && trait.SpatiallyPartitionable && !onScreenActors.Contains(actor)))
+			{
+				return;
+			}
+
+			foreach (IRenderable item in trait.RenderAnnotations(actor, renderer))
+			{
+				preparedAnnotationRenderables.Add(item.PrepareRender(renderer));
+			}
 		}
 	}
 }
