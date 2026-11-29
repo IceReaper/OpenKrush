@@ -3,30 +3,42 @@ name: Release Packaging
 on:
   push:
     tags:
-    - '*'
+      - '*'
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   linux:
     name: Linux AppImages
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Clone Repository
-        uses: actions/checkout@v2
-
-      - name: Install .NET 6.0
-        uses: actions/setup-dotnet@v1
+        uses: actions/checkout@v6
         with:
-          dotnet-version: '6.0.x'
+          persist-credentials: false
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
 
       - name: Prepare Environment
-        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
+        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> "$GITHUB_ENV"
 
       - name: Package AppImage
         run: |
           make engine
           mkdir -p build/linux
           ./packaging/linux/buildpackage.sh "${GIT_TAG}" "${PWD}/build/linux"
+
+      - name: Attest Packages
+        uses: actions/attest@v4
+        with:
+          subject-path: build/linux/*
 
       - name: Upload Packages
         uses: svenstaro/upload-release-action@v2
@@ -39,19 +51,21 @@ jobs:
 
   macos:
     name: macOS Disk Images
-    runs-on: macos-10.15
+    runs-on: macos-15-intel
 
     steps:
       - name: Clone Repository
-        uses: actions/checkout@v2
-
-      - name: Install .NET 6.0
-        uses: actions/setup-dotnet@v1
+        uses: actions/checkout@v6
         with:
-          dotnet-version: '6.0.x'
+          persist-credentials: false
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
 
       - name: Prepare Environment
-        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
+        run: echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> "$GITHUB_ENV"
 
       - name: Package Disk Images
         env:
@@ -60,10 +74,16 @@ jobs:
           MACOS_DEVELOPER_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_DEVELOPER_CERTIFICATE_PASSWORD }}
           MACOS_DEVELOPER_USERNAME: ${{ secrets.MACOS_DEVELOPER_USERNAME }}
           MACOS_DEVELOPER_PASSWORD: ${{ secrets.MACOS_DEVELOPER_PASSWORD }}
+          MACOS_DEVELOPER_TEAM_ID: ${{ secrets.MACOS_DEVELOPER_TEAM_ID }}
         run: |
           make engine
           mkdir -p build/macos
           ./packaging/macos/buildpackage.sh "${GIT_TAG}" "${PWD}/build/macos"
+
+      - name: Attest Packages
+        uses: actions/attest@v4
+        with:
+          subject-path: build/macos/*
 
       - name: Upload Packages
         uses: svenstaro/upload-release-action@v2
@@ -76,28 +96,35 @@ jobs:
 
   windows:
     name: Windows Installers
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Clone Repository
-        uses: actions/checkout@v2
-
-      - name: Install .NET 6.0
-        uses: actions/setup-dotnet@v1
+        uses: actions/checkout@v6
         with:
-          dotnet-version: '6.0.x'
+          persist-credentials: false
+
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
 
       - name: Prepare Environment
         run: |
-          echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> ${GITHUB_ENV}
+          echo "GIT_TAG=${GITHUB_REF#refs/tags/}" >> "$GITHUB_ENV"
           sudo apt-get update
-          sudo apt-get install nsis wine64
+          sudo apt-get install -y --no-install-recommends imagemagick nsis wine wine64
 
       - name: Package Installers
         run: |
           make engine
           mkdir -p build/windows
           ./packaging/windows/buildpackage.sh "${GIT_TAG}" "${PWD}/build/windows"
+
+      - name: Attest Packages
+        uses: actions/attest@v4
+        with:
+          subject-path: build/windows/*
 
       - name: Upload Packages
         uses: svenstaro/upload-release-action@v2

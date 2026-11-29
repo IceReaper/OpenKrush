@@ -12,6 +12,7 @@
 # The applicaton bundles will be notarized if the following environment variables are defined:
 #   MACOS_DEVELOPER_USERNAME: Email address for the developer account
 #   MACOS_DEVELOPER_PASSWORD: App-specific password for the developer account
+#   MACOS_DEVELOPER_TEAM_ID: Apple Developer team for notarization
 #
 set -e
 
@@ -100,14 +101,13 @@ modify_plist() {
 }
 
 build_platform() {
-	PLATFORM="${1}"
-	DMG_NAME="${2}"
+	DMG_NAME="${1}"
 	LAUNCHER_DIR="${BUILTDIR}/${PACKAGING_OSX_APP_NAME}"
 	LAUNCHER_CONTENTS_DIR="${LAUNCHER_DIR}/Contents"
 	LAUNCHER_ASSEMBLY_DIR="${LAUNCHER_CONTENTS_DIR}/MacOS"
 	LAUNCHER_RESOURCES_DIR="${LAUNCHER_CONTENTS_DIR}/Resources"
 
-	echo "Building launcher (${PLATFORM})"
+	echo "Building launcher"
 
 	mkdir -p "${LAUNCHER_RESOURCES_DIR}"
 	mkdir -p "${LAUNCHER_CONTENTS_DIR}/MacOS"
@@ -126,21 +126,11 @@ build_platform() {
 		modify_plist "<string>{DISCORD_URL_SCHEME}</string>" "" "${LAUNCHER_CONTENTS_DIR}/Info.plist"
 	fi
 
-	if [ "${PLATFORM}" = "compat" ]; then
-		modify_plist "{MINIMUM_SYSTEM_VERSION}" "10.9" "${LAUNCHER_CONTENTS_DIR}/Info.plist"
-		clang -m64 "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}/packaging/macos/launcher-mono.m" -o "${LAUNCHER_ASSEMBLY_DIR}/Launcher" -framework AppKit -mmacosx-version-min=10.9
-	else
-		modify_plist "{MINIMUM_SYSTEM_VERSION}" "10.13" "${LAUNCHER_CONTENTS_DIR}/Info.plist"
-		clang -m64 "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}/packaging/macos/launcher.m" -o "${LAUNCHER_ASSEMBLY_DIR}/Launcher" -framework AppKit -mmacosx-version-min=10.13
-	fi
+	modify_plist "{MINIMUM_SYSTEM_VERSION}" "10.13" "${LAUNCHER_CONTENTS_DIR}/Info.plist"
+	clang -m64 "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}/packaging/macos/launcher.m" -o "${LAUNCHER_ASSEMBLY_DIR}/Launcher" -framework AppKit -mmacosx-version-min=10.13
 
 	echo "Building core files"
-	RUNTIME="net5"
-	if [ "${PLATFORM}" = "compat" ]; then
-		RUNTIME="mono"
-	fi
-
-	install_assemblies "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}" "${LAUNCHER_ASSEMBLY_DIR}" "osx-x64" "${RUNTIME}" "True" "${PACKAGING_COPY_CNC_DLL}" "${PACKAGING_COPY_D2K_DLL}"
+	install_assemblies "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}" "${LAUNCHER_ASSEMBLY_DIR}" "osx-x64" "net6" "True" "${PACKAGING_COPY_CNC_DLL}" "${PACKAGING_COPY_D2K_DLL}"
 	install_data "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}" "${LAUNCHER_RESOURCES_DIR}"
 
 	for f in ${PACKAGING_COPY_ENGINE_FILES}; do
@@ -149,7 +139,7 @@ build_platform() {
 	done
 
 	echo "Building mod files"
-	install_mod_assemblies "${TEMPLATE_ROOT}" "${LAUNCHER_ASSEMBLY_DIR}" "osx-x64" "${RUNTIME}" "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}"
+	install_mod_assemblies "${TEMPLATE_ROOT}" "${LAUNCHER_ASSEMBLY_DIR}" "osx-x64" "net6" "${TEMPLATE_ROOT}/${ENGINE_DIRECTORY}"
 
 	cp -LR "${TEMPLATE_ROOT}mods/"* "${LAUNCHER_RESOURCES_DIR}/mods"
 
@@ -190,7 +180,7 @@ build_platform() {
 
 	cp "${LAUNCHER_DIR}/Contents/Resources/${MOD_ID}.icns" "/Volumes/${PACKAGING_DISPLAY_NAME}/.VolumeIcon.icns"
 
-	echo '
+	if ! echo '
 	   tell application "Finder"
 	     tell disk "'${PACKAGING_DISPLAY_NAME}'"
 	           open
@@ -213,7 +203,12 @@ build_platform() {
 	           close
 	     end tell
 	   end tell
-	' | osascript
+	' | osascript; then
+		echo "Finder layout unavailable. Using the default disk image layout."
+		if [ ! -e "/Volumes/${PACKAGING_DISPLAY_NAME}/Applications" ]; then
+			ln -s /Applications "/Volumes/${PACKAGING_DISPLAY_NAME}/Applications"
+		fi
+	fi
 
 	# HACK: Copy the volume icon again - something in the previous step seems to delete it...?
 	cp "${LAUNCHER_DIR}/Contents/Resources/${MOD_ID}.icns" "/Volumes/${PACKAGING_DISPLAY_NAME}/.VolumeIcon.icns"
@@ -228,81 +223,24 @@ build_platform() {
 	rm -rf "${BUILTDIR}"
 }
 
-notarize_package() {
-	DMG_PATH="${1}"
-	NOTARIZE_DMG_PATH="${DMG_PATH%.*}"-notarization.dmg
-	echo "Submitting ${DMG_PATH} for notarization"
-
-	# Reset xcode search path to fix xcrun not finding altool
-	sudo xcode-select -r
-
-	# Create a temporary read-only dmg for submission (notarization service rejects read/write images)
-	hdiutil convert "${DMG_PATH}" -format ULFO -ov -o "${NOTARIZE_DMG_PATH}"
-
-	NOTARIZATION_UUID=$(xcrun altool --notarize-app --primary-bundle-id "net.openra.modsdk" -u "${MACOS_DEVELOPER_USERNAME}" -p "${MACOS_DEVELOPER_PASSWORD}" --file "${NOTARIZE_DMG_PATH}" 2>&1 | awk -F' = ' '/RequestUUID/ { print $2; exit }')
-	if [ -z "${NOTARIZATION_UUID}" ]; then
-		echo "Submission failed"
-		exit 1
-	fi
-
-	echo "${DMG_PATH} submission UUID is ${NOTARIZATION_UUID}"
-	rm "${NOTARIZE_DMG_PATH}"
-
-	while :; do
-		sleep 30
-		NOTARIZATION_RESULT=$(xcrun altool --notarization-info "${NOTARIZATION_UUID}" -u "${MACOS_DEVELOPER_USERNAME}" -p "${MACOS_DEVELOPER_PASSWORD}" 2>&1 | awk -F': ' '/Status/ { print $2; exit }')
-		echo "${DMG_PATH}: ${NOTARIZATION_RESULT}"
-
-		if [ "${NOTARIZATION_RESULT}" == "invalid" ]; then
-			NOTARIZATION_LOG_URL=$(xcrun altool --notarization-info "${NOTARIZATION_UUID}" -u "${MACOS_DEVELOPER_USERNAME}" -p "${MACOS_DEVELOPER_PASSWORD}" 2>&1 | awk -F': ' '/LogFileURL/ { print $2; exit }')
-			echo "${NOTARIZATION_UUID} failed notarization with error:"
-			curl -s "${NOTARIZATION_LOG_URL}" -w "\n"
-			exit 1
-		fi
-
-		if [ "${NOTARIZATION_RESULT}" == "success" ]; then
-			echo "${DMG_PATH}: Stapling tickets"
-			DMG_DEVICE=$(hdiutil attach -readwrite -noverify -noautoopen "${DMG_PATH}" | egrep '^/dev/' | sed 1q | awk '{print $1}')
-			sleep 2
-
-			xcrun stapler staple "/Volumes/${PACKAGING_DISPLAY_NAME}/${PACKAGING_OSX_APP_NAME}"
-
-			sync
-			sync
-
-			hdiutil detach "${DMG_DEVICE}"
-			break
-		fi
-	done
-}
-
-finalize_package() {
-	PLATFORM="${1}"
-	INPUT_PATH="${2}"
-	OUTPUT_PATH="${3}"
-
-	if [ "${PLATFORM}" = "compat" ]; then
-		hdiutil convert "${INPUT_PATH}" -format UDZO -imagekey zlib-level=9 -ov -o "${OUTPUT_PATH}"
-	else
-		# ULFO offers better compression and faster decompression speeds, but is only supported by 10.11+
-		hdiutil convert "${INPUT_PATH}" -format ULFO -ov -o "${OUTPUT_PATH}"
-	fi
-	rm "${INPUT_PATH}"
-}
-
-build_platform "standard" "build.dmg"
-build_platform "compat" "build-compat.dmg"
+build_platform "build.dmg"
 
 if [ -n "${MACOS_DEVELOPER_CERTIFICATE_BASE64}" ] && [ -n "${MACOS_DEVELOPER_CERTIFICATE_PASSWORD}" ] && [ -n "${MACOS_DEVELOPER_IDENTITY}" ]; then
 	security delete-keychain build.keychain
 fi
 
-if [ -n "${MACOS_DEVELOPER_USERNAME}" ] && [ -n "${MACOS_DEVELOPER_PASSWORD}" ]; then
-	# Parallelize processing
-	(notarize_package "build.dmg") &
-	(notarize_package "build-compat.dmg") &
-	wait
-fi
+OUTPUT_DMG="${OUTPUTDIR}/${PACKAGING_INSTALLER_NAME}-${TAG}.dmg"
+hdiutil convert "build.dmg" -format ULFO -ov -o "${OUTPUT_DMG}"
+rm "build.dmg"
 
-finalize_package "standard" "build.dmg" "${OUTPUTDIR}/${PACKAGING_INSTALLER_NAME}-${TAG}.dmg"
-finalize_package "compat" "build-compat.dmg" "${OUTPUTDIR}/${PACKAGING_INSTALLER_NAME}-${TAG}-compat.dmg"
+if [ -n "${MACOS_DEVELOPER_USERNAME}" ] && [ -n "${MACOS_DEVELOPER_PASSWORD}" ]; then
+	TEAM_ID="${MACOS_DEVELOPER_TEAM_ID}"
+	if [ -z "${TEAM_ID}" ]; then
+		TEAM_ID=$(printf '%s\n' "${MACOS_DEVELOPER_IDENTITY}" | sed -n 's/.* (\([A-Z0-9]\{10\}\))$/\1/p')
+	fi
+	require_variables "TEAM_ID"
+	NOTARY_RESULT=$(xcrun notarytool submit "${OUTPUT_DMG}" --apple-id "${MACOS_DEVELOPER_USERNAME}" --password "${MACOS_DEVELOPER_PASSWORD}" --team-id "${TEAM_ID}" --wait --output-format json)
+	printf '%s\n' "${NOTARY_RESULT}"
+	printf '%s\n' "${NOTARY_RESULT}" | python3 -c 'import json, sys; sys.exit(json.load(sys.stdin)["status"] != "Accepted")'
+	xcrun stapler staple "${OUTPUT_DMG}"
+fi

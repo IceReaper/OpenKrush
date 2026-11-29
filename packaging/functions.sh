@@ -11,7 +11,7 @@
 #   SRC_PATH: Path to the root SDK directory
 #   DEST_PATH: Path to the root of the install destination (will be created if necessary)
 #   TARGETPLATFORM: Platform type (win-x86, win-x64, osx-x64, linux-x64, unix-generic)
-#   RUNTIME: Runtime type (net5, mono)
+#   RUNTIME: Runtime type (net6, mono)
 #   ENGINE_PATH: Path to the engine root directory
 install_mod_assemblies() {
 	SRC_PATH="${1}"
@@ -47,7 +47,7 @@ install_mod_assemblies() {
 			done
 		fi
 	else
-		find . -maxdepth 1 -name '*.sln' -exec dotnet publish -c Release -p:TargetPlatform="${TARGETPLATFORM}" -r "${TARGETPLATFORM}" -o "${DEST_PATH}" --self-contained true \;
+		dotnet publish OpenRA.Mods.OpenKrush/OpenRA.Mods.OpenKrush.csproj -c Release -p:TargetPlatform="${TARGETPLATFORM}" -r "${TARGETPLATFORM}" -o "${DEST_PATH}" --self-contained true
 		cd "${ORIG_PWD}" || exit 1
 	fi
 }
