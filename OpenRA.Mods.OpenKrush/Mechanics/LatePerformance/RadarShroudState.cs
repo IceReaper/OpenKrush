@@ -7,11 +7,11 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.LatePerformance;
 
 public sealed class RadarShroudState
 {
-	public Map Map;
+	public Map? Map;
 
-	public Shroud Shroud;
+	public Shroud? Shroud;
 
-	public byte[] Data;
+	public byte[]? Data;
 
 	public int Width;
 
@@ -40,7 +40,7 @@ public sealed class RadarShroudState
 		Changed = false;
 	}
 
-	public void Update(Map map, Shroud shroud, Sheet sheet, byte[] data)
+	public void Update(Map map, Shroud? shroud, Sheet sheet, byte[] data)
 	{
 		if (Map == map && Shroud == shroud && Data == data && Initialized && (shroud == null || (Disabled == shroud.Disabled && Fog == shroud.FogEnabled)))
 		{
@@ -72,14 +72,14 @@ public sealed class RadarShroudState
 		{
 			for (int j = 0; j < Width; j++)
 			{
-				Write(new MPos(j, i));
+				Write(new MPos(j, i), data);
 			}
 		}
 		Initialized = true;
 		Changed = true;
 	}
 
-	private void Write(MPos cell)
+	private void Write(MPos cell, byte[] data)
 	{
 		if (cell.U < 0 || cell.U >= Width || cell.V < 0 || cell.V >= Height)
 		{
@@ -98,30 +98,30 @@ public sealed class RadarShroudState
 			}
 		}
 		int num = (Stride * Height + cell.V * Stride + cell.U) * 4;
-		if (Data[num] != 0 || Data[num + 1] != 0 || Data[num + 2] != 0 || Data[num + 3] != b)
+		if (data[num] != 0 || data[num + 1] != 0 || data[num + 2] != 0 || data[num + 3] != b)
 		{
-			Data[num] = 0;
-			Data[num + 1] = 0;
-			Data[num + 2] = 0;
-			Data[num + 3] = b;
+			data[num] = 0;
+			data[num + 1] = 0;
+			data[num + 2] = 0;
+			data[num + 3] = b;
 			Changed = true;
 		}
 	}
 
 	private void OnChanged(PPos cell)
 	{
-		if (!Initialized)
+		if (!Initialized || Map is not { } map || Data is not { } data)
 		{
 			return;
 		}
-		if (Map.Grid.MaximumTerrainHeight == 0)
+		if (map.Grid.MaximumTerrainHeight == 0)
 		{
-			Write((MPos)cell);
+			Write((MPos)cell, data);
 			return;
 		}
-		foreach (MPos item in Map.Unproject(cell))
+		foreach (MPos item in map.Unproject(cell))
 		{
-			Write(item);
+			Write(item, data);
 		}
 	}
 }

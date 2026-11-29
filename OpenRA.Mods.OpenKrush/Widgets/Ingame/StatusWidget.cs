@@ -118,6 +118,13 @@ public class StatusWidget : Widget
 	private sealed class Round19PowerTimer
 	{
 		public Player Player;
+
+		public Round19PowerTimer(Player player, int rosterIndex)
+		{
+			Player = player;
+			RosterIndex = rosterIndex;
+		}
+
 		public int PlayerIndex;
 		public int RosterIndex;
 		public int Ticks;
@@ -126,8 +133,15 @@ public class StatusWidget : Widget
 
 	private sealed class Round19TimerOrder : IComparer<Round19PowerTimer>
 	{
-		public int Compare(Round19PowerTimer left, Round19PowerTimer right)
+		public int Compare(Round19PowerTimer? left, Round19PowerTimer? right)
 		{
+			if (left == right)
+				return 0;
+			if (left == null)
+				return -1;
+			if (right == null)
+				return 1;
+
 			int num = left.PlayerIndex.CompareTo(right.PlayerIndex);
 			if (num != 0)
 			{
@@ -164,7 +178,7 @@ public class StatusWidget : Widget
 					{
 						if (num == roster.Count)
 						{
-							roster.Add(new Round19PowerTimer { RosterIndex = num });
+							roster.Add(new Round19PowerTimer(player, num));
 						}
 
 						Round19PowerTimer round19PowerTimer = roster[num++];
@@ -207,7 +221,7 @@ public class StatusWidget : Widget
 
 	private Round19Text round19Resources;
 
-	private Round19PowerTimers round19PowerTimers;
+	private Round19PowerTimers? round19PowerTimers;
 
 	static int Round19Seconds(int ticks, int timestep) => (int)Math.Ceiling((float)(ticks * timestep) / 1000f);
 }

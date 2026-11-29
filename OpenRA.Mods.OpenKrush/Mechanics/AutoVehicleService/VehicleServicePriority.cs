@@ -7,12 +7,17 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 
 public sealed class VehicleServicePriority : IComparer<Actor>
 {
-	public int Compare(Actor first, Actor second)
+	public int Compare(Actor? first, Actor? second)
 	{
 		if (first == second)
 		{
 			return 0;
 		}
+		if (first == null)
+			return -1;
+		if (second == null)
+			return 1;
+
 		Health health = first.TraitOrDefault<Health>();
 		Health health2 = second.TraitOrDefault<Health>();
 		long num = (long)health.HP * (long)health2.MaxHP;

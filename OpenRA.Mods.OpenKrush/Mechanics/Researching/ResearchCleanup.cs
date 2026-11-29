@@ -1,30 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-using System.Reflection;
-using OpenRA.Mods.Common.Traits;
+using System.Diagnostics.CodeAnalysis;
 using OpenRA.Mods.OpenKrush.Mechanics.Researching.Traits;
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.Researching;
 
 public static class ResearchCleanup
 {
-	private static readonly BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
-
-	private static readonly FieldInfo Target = typeof(Researches).GetField("researchingActor", Flags);
-
-	private static readonly FieldInfo Payer = typeof(Researches).GetField("playerResources", Flags);
-
-	private static readonly FieldInfo Developer = typeof(Researches).GetField("developerMode", Flags);
-
-	private static readonly FieldInfo TotalCost = typeof(Researches).GetField("totalCost", Flags);
-
-	private static readonly FieldInfo RemainingCost = typeof(Researches).GetField("remainingCost", Flags);
-
-	private static readonly FieldInfo TotalTime = typeof(Researches).GetField("totalTime", Flags);
-
-	private static readonly FieldInfo RemainingTime = typeof(Researches).GetField("remainingTime", Flags);
-
-	public static bool Live(Actor actor)
+	public static bool Live([NotNullWhen(true)] Actor? actor)
 	{
 		if (actor != null && !actor.Disposed && !actor.IsDead)
 		{
@@ -33,13 +16,13 @@ public static class ResearchCleanup
 		return false;
 	}
 
-	public static bool Active(Player player, World world)
+	public static bool Active([NotNullWhen(true)] Player? player, World world)
 	{
 		if (player == null || player.WinState == WinState.Lost)
 		{
 			return false;
 		}
-		ResearchLifecycle researchLifecycle = ((world.WorldActor == null) ? null : world.WorldActor.TraitOrDefault<ResearchLifecycle>());
+		var researchLifecycle = world.WorldActor?.TraitOrDefault<ResearchLifecycle>();
 		if (researchLifecycle != null)
 		{
 			return !researchLifecycle.IsDisconnected(player);
@@ -47,7 +30,7 @@ public static class ResearchCleanup
 		return true;
 	}
 
-	public static bool CanResearch(Actor lab, Actor target)
+	public static bool CanResearch(Actor? lab, Actor? target)
 	{
 		if (Live(lab) && Live(target) && Active(lab.Owner, lab.World) && Active(target.Owner, lab.World))
 		{
@@ -62,15 +45,13 @@ public static class ResearchCleanup
 		researches.researchTargetOwner = target.Owner;
 	}
 
-	public static void Transfer(Actor lab, Researches researches, Player newOwner)
+	public static void Transfer(Actor lab, Researches researches, Player? newOwner)
 	{
 		Stop(lab, researches, canceled: true);
-		Actor actor = newOwner?.PlayerActor;
-		Payer.SetValue(researches, actor?.TraitOrDefault<PlayerResources>());
-		Developer.SetValue(researches, actor?.TraitOrDefault<DeveloperMode>());
+		researches.BindPayer(newOwner);
 	}
 
-	public static bool Valid(Actor lab, Researches researches, Actor target)
+	public static bool Valid(Actor? lab, Researches? researches, Actor? target)
 	{
 		if (!Live(lab) || !Live(target) || researches == null || researches.IsTraitDisabled)
 		{
@@ -91,14 +72,14 @@ public static class ResearchCleanup
 		Researchable researchable = target.TraitOrDefault<Researchable>();
 		if (researchable != null && !researchable.IsTraitDisabled && researchable.ResearchedBy == lab && researchable.ResearchedByResearches == researches)
 		{
-			return Target.GetValue(researches) == target;
+			return researches.ResearchingActor == target;
 		}
 		return false;
 	}
 
 	public static bool Validate(Actor lab, Researches researches)
 	{
-		Actor actor = (Actor)Target.GetValue(researches);
+		var actor = researches.ResearchingActor;
 		if (actor == null)
 		{
 			return true;
@@ -111,7 +92,7 @@ public static class ResearchCleanup
 		return false;
 	}
 
-	public static void Prune(Actor target)
+	public static void Prune(Actor? target)
 	{
 		if (target == null || target.Disposed)
 		{
@@ -123,10 +104,10 @@ public static class ResearchCleanup
 			return;
 		}
 		Actor researchedBy = researchable.ResearchedBy;
-		Researches researchedByResearches = researchable.ResearchedByResearches;
+		var researchedByResearches = researchable.ResearchedByResearches;
 		if (researchedByResearches == null || !Valid(researchedBy, researchedByResearches, target))
 		{
-			if (researchedByResearches != null && Target.GetValue(researchedByResearches) == target)
+			if (researchedByResearches != null && researchedByResearches.ResearchingActor == target)
 			{
 				Stop(researchedBy, researchedByResearches, canceled: true);
 			}
@@ -140,7 +121,7 @@ public static class ResearchCleanup
 
 	public static void Stop(Actor lab, Researches researches, bool canceled)
 	{
-		Actor actor = (Actor)Target.GetValue(researches);
+		var actor = researches.ResearchingActor;
 		if (actor != null && !actor.Disposed)
 		{
 			Researchable researchable = actor.TraitOrDefault<Researchable>();
@@ -150,12 +131,6 @@ public static class ResearchCleanup
 				researchable.ResearchedByResearches = null;
 			}
 		}
-		Target.SetValue(researches, null);
-		researches.researchSourceOwner = null;
-		researches.researchTargetOwner = null;
-		TotalCost.SetValue(researches, 0);
-		RemainingCost.SetValue(researches, 0);
-		TotalTime.SetValue(researches, 0);
-		RemainingTime.SetValue(researches, 0);
+		researches.ClearResearch();
 	}
 }

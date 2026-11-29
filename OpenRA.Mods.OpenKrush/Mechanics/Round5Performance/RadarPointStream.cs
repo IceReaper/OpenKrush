@@ -23,13 +23,13 @@ public sealed class RadarPointStream
 
 		public IRadarSignature Trait;
 
-		public AppearsOnRadar Signature;
+		public AppearsOnRadar? Signature;
 
-		public Mobile Mobile;
+		public Mobile? Mobile;
 
 		public bool UsesLocation;
 
-		public (CPos, SubCell)[] FixedFootprint;
+		public (CPos, SubCell)[]? FixedFootprint;
 
 		public int OutputOffset;
 
@@ -71,11 +71,11 @@ public sealed class RadarPointStream
 
 	public readonly RadarPointBatch Batch = new RadarPointBatch();
 
-	private World round10World;
+	private World? round10World;
 
-	private Player round10RenderPlayer;
+	private Player? round10RenderPlayer;
 
-	private Player round10LocalPlayer;
+	private Player? round10LocalPlayer;
 
 	private Rectangle round10Bounds;
 
@@ -93,25 +93,25 @@ public sealed class RadarPointStream
 
 	private bool round10Reusable;
 
-	private IVertexBuffer<Vertex> round13Buffer;
+	private IVertexBuffer<Vertex>? round13Buffer;
 
 	private int round13Capacity;
 
 	private bool round13Dirty;
 
-	private List<Round15Blip> round15Blips;
+	private List<Round15Blip>? round15Blips;
 
-	private List<Round15Blip> round15PreviousBlips;
+	private List<Round15Blip>? round15PreviousBlips;
 
-	private Dictionary<Player, Round15PlayerStyle> round15Styles;
+	private Dictionary<Player, Round15PlayerStyle>? round15Styles;
 
-	private World round15RosterWorld;
+	private World? round15RosterWorld;
 
 	private long round15RosterVersion;
 
 	private bool round15Reusable;
 
-	private Shroud round18ViewerShroud;
+	private Shroud? round18ViewerShroud;
 
 	private long round18ExplorationRevision;
 
@@ -163,7 +163,7 @@ public sealed class RadarPointStream
 			{
 				int length = Batch.Vertices.Length;
 				IVertexBuffer<Vertex> vertexBuffer = Game.Renderer.CreateVertexBuffer(length);
-				IVertexBuffer<Vertex> vertexBuffer2 = round13Buffer;
+				var vertexBuffer2 = round13Buffer;
 				round13Buffer = vertexBuffer;
 				round13Capacity = length;
 				round13Dirty = true;
@@ -192,9 +192,9 @@ public sealed class RadarPointStream
 	{
 		RadarPointStream value = cache.GetValue(widget, Create);
 		World world = ui.World;
-		Player renderPlayer = world.RenderPlayer;
-		Player localPlayer = world.LocalPlayer;
-		Shroud shroud = renderPlayer?.Shroud;
+		Player? renderPlayer = world.RenderPlayer;
+		Player? localPlayer = world.LocalPlayer;
+		var shroud = renderPlayer?.Shroud;
 		int num = shroud?.Hash ?? 0;
 		bool flag = shroud?.Disabled ?? false;
 		int worldTick = world.WorldTick;
@@ -311,10 +311,10 @@ public sealed class RadarPointStream
 		round15PreviousBlips = list;
 	}
 
-	private void Round15Fill(World world, Player renderPlayer, Player localPlayer, Rectangle bounds, bool stance, PlayerRelationship show, bool mayReuse)
+	private void Round15Fill(World world, Player? renderPlayer, Player? localPlayer, Rectangle bounds, bool stance, PlayerRelationship show, bool mayReuse)
 	{
 		Map map = world.Map;
-		Shroud shroud = renderPlayer?.Shroud;
+		var shroud = renderPlayer?.Shroud;
 		if (shroud != null)
 		{
 			long num = shroud.Round17GetExplorationRevision();
@@ -331,14 +331,14 @@ public sealed class RadarPointStream
 		dictionary.Clear();
 		bool flag = show.HasRelationship(PlayerRelationship.Ally);
 		bool flag2 = show.HasRelationship(PlayerRelationship.Enemy);
-		Player player = renderPlayer ?? localPlayer;
+		var player = renderPlayer ?? localPlayer;
 		Span<Round15Blip> span = CollectionsMarshal.AsSpan(round15Blips);
 		for (int i = 0; i < span.Length; i++)
 		{
 			ref Round15Blip reference = ref span[i];
 			Actor actor = reference.Actor;
 			Player owner = actor.Owner;
-			AppearsOnRadar signature = reference.Signature;
+			var signature = reference.Signature;
 			if (!actor.IsInWorld || actor.IsDead || owner == null || (shroud != null && !Round18VisiblePoint(world, map, shroud, fogEnabled, ref reference)) || (signature != null && (signature.IsTraitDisabled || (player != null && !signature.Info.ValidRelationships.HasRelationship(owner.RelationshipWith(player))))))
 			{
 				reference.OutputOffset = -1;
@@ -441,7 +441,7 @@ public sealed class RadarPointStream
 		}
 	}
 
-	private void Round15FillCustom(World world, Player localPlayer, Rectangle bounds, bool stance, PlayerRelationship show)
+	private void Round15FillCustom(World world, Player? localPlayer, Rectangle bounds, bool stance, PlayerRelationship show)
 	{
 		bool flag = show.HasRelationship(PlayerRelationship.Ally);
 		bool flag2 = show.HasRelationship(PlayerRelationship.Enemy);

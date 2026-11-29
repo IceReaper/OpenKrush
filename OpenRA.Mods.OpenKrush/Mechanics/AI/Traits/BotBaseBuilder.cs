@@ -145,7 +145,7 @@ public class BotBaseBuilder : ConditionalTrait<BotBaseBuilderInfo>, IBotTick
 			return;
 		}
 
-		ProductionQueue productionQueue = null;
+		ProductionQueue? productionQueue = null;
 		ProductionQueue[] array = queues;
 		foreach (ProductionQueue productionQueue2 in array)
 		{

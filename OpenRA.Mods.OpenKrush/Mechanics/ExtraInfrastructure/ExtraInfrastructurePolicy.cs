@@ -25,7 +25,7 @@ public static class ExtraInfrastructurePolicy
 		return true;
 	}
 
-	public static Actor SelectTarget(Actor lab, IEnumerable<Actor> candidates, MersenneTwister random, bool preferLowOwn)
+	public static Actor? SelectTarget(Actor lab, IEnumerable<Actor> candidates, MersenneTwister random, bool preferLowOwn)
 	{
 		List<Actor> list = new List<Actor>();
 		List<Actor> list2 = new List<Actor>();

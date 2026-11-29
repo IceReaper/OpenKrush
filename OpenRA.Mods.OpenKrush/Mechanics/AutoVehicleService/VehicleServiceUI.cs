@@ -21,20 +21,16 @@ public static class VehicleServiceUI
 		sidebar.AddChild(new AutoVehicleServiceButton(sidebar));
 	}
 
-	public static void Layout(SidebarWidget sidebar)
+	public static void Layout(SidebarWidget sidebar, ResearchButtonWidget research, RepairButtonWidget repair, RadarButtonWidget radar, OptionsButtonWidget options)
 	{
-		SidebarButtonWidget sidebarButtonWidget = (SidebarButtonWidget)ServiceReflection.Read(sidebar, "research");
-		SidebarButtonWidget sidebarButtonWidget2 = (SidebarButtonWidget)ServiceReflection.Read(sidebar, "repair");
-		SidebarButtonWidget sidebarButtonWidget3 = (SidebarButtonWidget)ServiceReflection.Read(sidebar, "radar");
-		SidebarButtonWidget sidebarButtonWidget4 = (SidebarButtonWidget)ServiceReflection.Read(sidebar, "options");
 		foreach (Widget child in sidebar.Children)
 		{
 			if (child is AutoVehicleServiceButton)
 			{
-				child.Bounds.Y = sidebarButtonWidget.Bounds.Y + 48;
-				sidebarButtonWidget2.Bounds.Y = child.Bounds.Y + 48;
-				sidebarButtonWidget3.Bounds.Y = Math.Max(sidebarButtonWidget3.Bounds.Y, sidebarButtonWidget2.Bounds.Y + 48);
-				sidebarButtonWidget4.Bounds.Y = Math.Max(sidebarButtonWidget4.Bounds.Y, sidebarButtonWidget3.Bounds.Y + 48);
+				child.Bounds.Y = research.Bounds.Y + 48;
+				repair.Bounds.Y = child.Bounds.Y + 48;
+				radar.Bounds.Y = Math.Max(radar.Bounds.Y, repair.Bounds.Y + 48);
+				options.Bounds.Y = Math.Max(options.Bounds.Y, radar.Bounds.Y + 48);
 			}
 		}
 	}

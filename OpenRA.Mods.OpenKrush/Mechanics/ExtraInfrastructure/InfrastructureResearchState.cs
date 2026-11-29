@@ -23,7 +23,7 @@ public sealed class InfrastructureResearchState
 			{
 				continue;
 			}
-			Dictionary<Player, List<Actor>> dictionary3 = null;
+			Dictionary<Player, List<Actor>>? dictionary3 = null;
 			if (actor.Info.HasTraitInfo<PowerStationInfo>())
 			{
 				dictionary3 = dictionary;

@@ -6,11 +6,11 @@ public sealed class ServiceCooldown
 {
 	public Actor Unit;
 
-	public Actor Bay;
+	public Actor? Bay;
 
 	public int Until;
 
-	public ServiceCooldown(Actor unit, Actor bay, int until)
+	public ServiceCooldown(Actor unit, Actor? bay, int until)
 	{
 		Unit = unit;
 		Bay = bay;

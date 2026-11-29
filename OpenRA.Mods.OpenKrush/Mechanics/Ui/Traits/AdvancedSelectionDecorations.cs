@@ -56,6 +56,8 @@ public class AdvancedSelectionDecorations : ISelectionDecorations, IRenderAnnota
 		this.health = self.TraitOrDefault<Health>();
 	}
 
+	internal StatusBar GetStatusBar(Actor self) => this.statusBar ??= new(self, this.info);
+
 	public IEnumerable<IRenderable> RenderAnnotations(Actor self, WorldRenderer wr)
 	{
 		return ResearchVisual.RenderStatus(self, this, wr);

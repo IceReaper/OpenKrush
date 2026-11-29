@@ -56,8 +56,8 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 	private readonly ResearchesInfo info;
 
 	private readonly Researchable researchable;
-	private readonly DeveloperMode developerMode;
-	private readonly PlayerResources playerResources;
+	private DeveloperMode? developerMode;
+	private PlayerResources? playerResources;
 	private readonly int timeFactor;
 
 	private Actor? researchingActor;
@@ -67,6 +67,10 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 	private int remainingCost;
 	private int remainingTime;
 
+	internal Actor? ResearchingActor => this.researchingActor;
+
+	internal int ProgressPercent => this.totalTime <= 0 ? 0 : Math.Clamp((int)(100 * ((long)this.totalTime - this.remainingTime) / this.totalTime), 0, 100);
+
 	internal Player? researchSourceOwner;
 	internal Player? researchTargetOwner;
 
@@ -75,8 +79,7 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 	{
 		this.info = info;
 		this.researchable = init.Self.TraitOrDefault<Researchable>();
-		this.developerMode = init.Self.Owner.PlayerActor.TraitOrDefault<DeveloperMode>();
-		this.playerResources = init.Self.Owner.PlayerActor.TraitOrDefault<PlayerResources>();
+		this.BindPayer(init.Self.Owner);
 		this.timeFactor = init.Self.World.WorldActor.TraitOrDefault<ResearchDuration>().Duration;
 	}
 
@@ -146,7 +149,7 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 
 		int num = ((remainingTime != 1) ? (totalCost * remainingTime / Math.Max(1, totalTime)) : 0);
 		int num2 = remainingCost - num;
-		if (num2 == 0 || playerResources.TakeCash(num2, notifyLowFunds: true))
+		if (num2 == 0 || playerResources?.TakeCash(num2, notifyLowFunds: true) == true)
 		{
 			remainingCost -= num2;
 			remainingTime--;
@@ -165,9 +168,9 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 		}
 	}
 
-	private void StartResearch(Actor self, Actor target)
+	internal void StartResearch(Actor self, Actor target)
 	{
-		if (researchingActor != null && researchingActor.Equals(target))
+		if (this.playerResources == null || (researchingActor != null && researchingActor.Equals(target)))
 		{
 			return;
 		}
@@ -182,7 +185,7 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 
 			researchingActor = target;
 			remainingCost = (totalCost = researchable.Info.ResearchCostBase + researchable.Info.ResearchCostTechLevel * researchable.NextTechLevel() * info.ResearchRates[this.researchable.Level] / 100);
-			if (developerMode.FastBuild)
+			if (developerMode?.FastBuild == true)
 			{
 				remainingTime = (totalTime = 1);
 			}
@@ -202,6 +205,24 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 	private void StopResearch(Actor self, bool isCanceled)
 	{
 		ResearchCleanup.Stop(self, this, isCanceled);
+	}
+
+	internal void BindPayer(Player? owner)
+	{
+		var payer = owner?.PlayerActor;
+		this.playerResources = payer?.TraitOrDefault<PlayerResources>();
+		this.developerMode = payer?.TraitOrDefault<DeveloperMode>();
+	}
+
+	internal void ClearResearch()
+	{
+		this.researchingActor = null;
+		this.researchSourceOwner = null;
+		this.researchTargetOwner = null;
+		this.totalCost = 0;
+		this.remainingCost = 0;
+		this.totalTime = 0;
+		this.remainingTime = 0;
 	}
 
 	public ResarchState GetState()

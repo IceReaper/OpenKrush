@@ -63,7 +63,7 @@ public class Dockable : IIssueOrder, IResolveOrder, IOrderVoice
 		Actor self2 = self;
 		if (!(order2.OrderString != "Dock") && order2.Target.Type == TargetType.Actor && order2.Target.Actor != null)
 		{
-			Dock dock = (
+			var dock = (
 				from d in order2.Target.Actor.TraitsImplementing<Dock>()
 				where d.GetDockAction(order2.Target.Actor, self2) != null
 				orderby d.QueueLength

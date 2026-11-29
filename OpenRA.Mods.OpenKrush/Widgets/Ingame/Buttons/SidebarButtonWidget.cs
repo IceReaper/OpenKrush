@@ -98,9 +98,9 @@ public abstract class SidebarButtonWidget : Widget
 
 	protected abstract void DrawContents();
 
-	private string round19PressedType;
+	private string? round19PressedType;
 
-	private string round19PressedSequence;
+	private string? round19PressedSequence;
 
 	string Round19PressedSequence()
 	{

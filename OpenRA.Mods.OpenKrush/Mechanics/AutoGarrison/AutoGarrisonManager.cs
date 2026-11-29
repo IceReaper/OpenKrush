@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
-using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -34,15 +34,10 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 
 	private readonly List<GarrisonCooldown> cooldowns = new List<GarrisonCooldown>();
 
-	private static readonly FieldInfo EnterTarget = typeof(SaboteurEnter).GetField("target", BindingFlags.Instance | BindingFlags.NonPublic);
+	private static readonly PropertyInfo Child = typeof(Activity).GetProperty("ChildActivity", BindingFlags.Instance | BindingFlags.NonPublic)
+		?? throw new MissingMemberException(typeof(Activity).FullName, "ChildActivity");
 
-	private static readonly FieldInfo RepairTarget = typeof(TechnicianEnter).GetField("target", BindingFlags.Instance | BindingFlags.NonPublic);
-
-	private static readonly FieldInfo RepairTasks = typeof(TechnicianRepairable).GetField("repairTasks", BindingFlags.Instance | BindingFlags.NonPublic);
-
-	private static readonly PropertyInfo Child = typeof(Activity).GetProperty("ChildActivity", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-
-	private ReservationIndex round6Reservations;
+	private ReservationIndex? round6Reservations;
 
 	public int JobCount => jobs.Count;
 
@@ -131,7 +126,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		}
 	}
 
-	public bool Active(Player p)
+	public bool Active([NotNullWhen(true)] Player? p)
 	{
 		if (p != null && p.WinState != WinState.Lost)
 		{
@@ -140,7 +135,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return false;
 	}
 
-	public static bool Live(Actor actor)
+	public static bool Live([NotNullWhen(true)] Actor? actor)
 	{
 		if (actor != null && !actor.Disposed && !actor.IsDead)
 		{
@@ -149,7 +144,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return false;
 	}
 
-	public static bool IsRepairUnit(string name)
+	public static bool IsRepairUnit(string? name)
 	{
 		if (!(name == "survivors_infantry_technician"))
 		{
@@ -158,7 +153,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return true;
 	}
 
-	public static bool IsUnit(string name)
+	public static bool IsUnit(string? name)
 	{
 		if (!(name == "survivors_infantry_saboteur") && !(name == "evolved_infantry_vandal"))
 		{
@@ -167,7 +162,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return true;
 	}
 
-	public bool ValidTarget(Player owner, Actor target)
+	public bool ValidTarget(Player owner, [NotNullWhen(true)] Actor? target)
 	{
 		if (!Live(target) || !Active(owner) || !Active(target.Owner) || !owner.IsAlliedWith(target.Owner))
 		{
@@ -188,15 +183,10 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 			return false;
 		}
 		TechnicianRepairable technicianRepairable = target.TraitOrDefault<TechnicianRepairable>();
-		ICollection collection = ((technicianRepairable == null) ? null : (RepairTasks.GetValue(technicianRepairable) as ICollection));
-		if (collection != null)
-		{
-			return collection.Count > 0;
-		}
-		return false;
+		return technicianRepairable?.IsRepairing == true;
 	}
 
-	public bool ValidRepairTarget(Player owner, Actor target)
+	public bool ValidRepairTarget(Player owner, [NotNullWhen(true)] Actor? target)
 	{
 		if (!Live(target) || !Active(owner) || !Active(target.Owner) || !owner.IsAlliedWith(target.Owner))
 		{
@@ -211,7 +201,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return false;
 	}
 
-	private static bool ContainsActivity(Activity root, Activity wanted)
+	private static bool ContainsActivity(Activity? root, Activity wanted)
 	{
 		if (root == null)
 		{
@@ -221,25 +211,27 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		{
 			return !root.IsCanceling;
 		}
-		if (!ContainsActivity((Activity)Child.GetValue(root), wanted))
+		if (!ContainsActivity((Activity?)Child.GetValue(root), wanted))
 		{
 			return ContainsActivity(root.NextActivity, wanted);
 		}
 		return true;
 	}
 
-	private static Actor ManualTarget(Activity root, bool repair)
+	private static Actor? ManualTarget(Activity? root, bool repair)
 	{
 		if (root == null)
 		{
 			return null;
 		}
-		FieldInfo fieldInfo = (repair ? RepairTarget : EnterTarget);
-		if ((repair ? (root is TechnicianEnter) : (root is SaboteurEnter)) && !root.IsCanceling && fieldInfo != null)
+		if (!root.IsCanceling)
 		{
-			return (Actor)fieldInfo.GetValue(root);
+			if (repair && root is TechnicianEnter technician)
+				return technician.TargetActor;
+			if (!repair && root is SaboteurEnter saboteur)
+				return saboteur.TargetActor;
 		}
-		return ManualTarget((Activity)Child.GetValue(root), repair) ?? ManualTarget(root.NextActivity, repair);
+		return ManualTarget((Activity?)Child.GetValue(root), repair) ?? ManualTarget(root.NextActivity, repair);
 	}
 
 	private bool ManagedUnit(Actor actor)
@@ -251,17 +243,17 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return jobs.Exists((GarrisonJob job) => job.Unit == null);
 	}
 
-	public int Reserved(Actor target, GarrisonJob except)
+	public int Reserved(Actor target, GarrisonJob? except)
 	{
 		return CountAutomatic(target, except, repair: false) + CountManual(target, repair: false);
 	}
 
-	public int RepairReserved(Actor target, GarrisonJob except)
+	public int RepairReserved(Actor target, GarrisonJob? except)
 	{
 		return CountAutomatic(target, except, repair: true) + CountManual(target, repair: true);
 	}
 
-	public int RepairSlots(Player owner, Actor target, GarrisonJob except)
+	public int RepairSlots(Player owner, Actor? target, GarrisonJob? except)
 	{
 		if (!ValidRepairTarget(owner, target) || RepairReserved(target, except) != 0)
 		{
@@ -279,7 +271,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return RepairSlots(job.Owner, job.Target, job);
 	}
 
-	public int FreeSlots(Player owner, Actor target, GarrisonJob except)
+	public int FreeSlots(Player owner, Actor? target, GarrisonJob? except)
 	{
 		if (!ValidTarget(owner, target))
 		{
@@ -301,7 +293,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return false;
 	}
 
-	private void Cool(Actor source, Actor target)
+	private void Cool(Actor source, Actor? target)
 	{
 		if (source != null && target != null)
 		{
@@ -317,7 +309,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		{
 			return false;
 		}
-		Locomotor locomotor = null;
+		Locomotor? locomotor = null;
 		foreach (Locomotor item in world.WorldActor.TraitsImplementing<Locomotor>())
 		{
 			if (item.Info.Name == mobileInfo.Locomotor)
@@ -391,12 +383,12 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return mobile.Pathfinder.FindUnitPath(unit.Location, target.Location, unit, target, BlockedByActor.Immovable).Count > 0;
 	}
 
-	public Actor SelectTarget(Player owner, Actor source, string unitType, GarrisonJob except, bool produced)
+	public Actor? SelectTarget(Player owner, Actor source, string unitType, GarrisonJob? except, bool produced)
 	{
 		bool flag = IsRepairUnit(unitType);
 		List<Actor> list = new List<Actor>();
 		List<Actor> list2 = new List<Actor>();
-		Dictionary<Actor, List<Player>> dictionary = null;
+		Dictionary<Actor, List<Player>>? dictionary = null;
 		foreach (Actor item in flag ? world.ActorsHavingTrait<TechnicianRepairable>() : world.ActorsHavingTrait<SaboteurConquerable>())
 		{
 			if (!(flag ? ValidRepairTarget(owner, item) : ValidTarget(owner, item)))
@@ -438,7 +430,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return null;
 	}
 
-	public GarrisonJob JobFor(ProductionItem item)
+	public GarrisonJob? JobFor(ProductionItem? item)
 	{
 		foreach (GarrisonJob job in jobs)
 		{
@@ -475,7 +467,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 	{
 		if (RemoveReservedJob(jobs, job, this))
 		{
-			if (job.Item != null && job.Queue != null && job.Queue.AllQueued().Contains(job.Item))
+			if (job.Item != null && job.Queue.AllQueued().Contains(job.Item))
 			{
 				((job.Owner.PlayerActor == null) ? null : job.Owner.PlayerActor.TraitOrDefault<PlayerResources>())?.GiveCash(Math.Max(0, job.Item.TotalCost - job.Item.RemainingCost));
 				job.Item.Infinite = false;
@@ -490,13 +482,13 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		}
 	}
 
-	private void Dispatch(GarrisonJob job)
+	private void Dispatch(GarrisonJob job, Actor unit)
 	{
 		if (job.Target != null)
 		{
-			job.Activity = (job.Repair ? ((Enter)new TechnicianEnter(job.Unit, Target.FromActor(job.Target), job.Owner.Color)) : ((Enter)new SaboteurEnter(job.Unit, Target.FromActor(job.Target), job.Owner.Color)));
-			job.Unit.QueueActivity(queued: false, job.Activity);
-			job.LastCell = job.Unit.Location;
+			job.Activity = (job.Repair ? ((Enter)new TechnicianEnter(unit, Target.FromActor(job.Target), job.Owner.Color)) : ((Enter)new SaboteurEnter(unit, Target.FromActor(job.Target), job.Owner.Color)));
+			unit.QueueActivity(queued: false, job.Activity);
+			job.LastCell = unit.Location;
 			job.LastMoveTick = (job.DispatchTick = world.WorldTick);
 		}
 	}
@@ -521,11 +513,11 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		SetReservedUnit(job, unit, this);
 		job.Item = null;
 		job.SpawnPending = false;
-		if (Vacancy(job) == 0 || !UnitCanReach(unit, job.Target))
+		if (Vacancy(job) == 0 || job.Target == null || !UnitCanReach(unit, job.Target))
 		{
 			SetReservedTarget(job, SelectTarget(job.Owner, unit, job.UnitType, job, produced: true), this);
 		}
-		Dispatch(job);
+		Dispatch(job, unit);
 	}
 
 	public void PlayerDisconnected(Actor self, Player player)
@@ -549,7 +541,8 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 			Release(job, stopUnit: true);
 			return;
 		}
-		if (job.Unit == null)
+		var unit = job.Unit;
+		if (unit == null)
 		{
 			if (!Live(job.Factory) || job.Factory.Owner != job.Owner)
 			{
@@ -576,14 +569,14 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 			}
 			return;
 		}
-		if (!Live(job.Unit) || job.Unit.Owner != job.Owner)
+		if (!Live(unit) || unit.Owner != job.Owner)
 		{
 			Release(job, stopUnit: false);
 			return;
 		}
-		if (job.Activity != null && world.WorldTick - job.DispatchTick > 3 && !ContainsActivity(job.Unit.CurrentActivity, job.Activity))
+		if (job.Activity != null && world.WorldTick - job.DispatchTick > 3 && !ContainsActivity(unit.CurrentActivity, job.Activity))
 		{
-			Cool(job.Unit, job.Target);
+			Cool(unit, job.Target);
 			Cool(job.Factory, job.Target);
 			job.Activity = null;
 			SetReservedTarget(job, null, this);
@@ -593,26 +586,26 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 			return;
 		}
 		bool flag = Vacancy(job) == 0;
-		if (job.Unit.Location != job.LastCell)
+		if (unit.Location != job.LastCell)
 		{
-			job.LastCell = job.Unit.Location;
+			job.LastCell = unit.Location;
 			job.LastMoveTick = world.WorldTick;
 		}
 		bool flag2 = job.Activity != null && world.WorldTick - job.LastMoveTick > 200;
 		if (flag2)
 		{
-			Cool(job.Unit, job.Target);
+			Cool(unit, job.Target);
 			Cool(job.Factory, job.Target);
 		}
 		if ((flag | flag2) || job.Target == null)
 		{
-			if (job.Activity != null && ContainsActivity(job.Unit.CurrentActivity, job.Activity))
+			if (job.Activity != null && ContainsActivity(unit.CurrentActivity, job.Activity))
 			{
-				job.Unit.CancelActivity();
+				unit.CancelActivity();
 			}
 			job.Activity = null;
-			SetReservedTarget(job, SelectTarget(job.Owner, job.Unit, job.UnitType, job, produced: true), this);
-			Dispatch(job);
+			SetReservedTarget(job, SelectTarget(job.Owner, unit, job.UnitType, job, produced: true), this);
+			Dispatch(job, unit);
 		}
 	}
 
@@ -683,7 +676,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 				{
 					continue;
 				}
-				Actor actor = SelectTarget(owner, factory, item2.Name, null, produced: false);
+				var actor = SelectTarget(owner, factory, item2.Name, null, produced: false);
 				if (actor == null)
 				{
 					continue;
@@ -695,14 +688,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 					if (!hashSet.Contains(item4) && item4.Item == item2.Name)
 					{
 						List<GarrisonJob> list = jobs;
-						GarrisonJob garrisonJob = new GarrisonJob
-						{
-							Owner = owner,
-							Factory = factory,
-							Queue = item,
-							Item = item4,
-							UnitType = item2.Name
-						};
+						var garrisonJob = new GarrisonJob(owner, factory, item, item4, item2.Name);
 						SetReservedTarget(garrisonJob, actor, this);
 						garrisonJob.Repair = repair;
 						AddReservedJob(list, garrisonJob, this);
@@ -813,21 +799,21 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 		return true;
 	}
 
-	private static void SetReservedTarget(GarrisonJob job, Actor target, AutoGarrisonManager manager)
+	private static void SetReservedTarget(GarrisonJob job, Actor? target, AutoGarrisonManager manager)
 	{
 		manager.round6Reservations?.ChangeTarget(job, target);
 		job.Target = target;
 	}
 
-	private static void SetReservedUnit(GarrisonJob job, Actor unit, AutoGarrisonManager manager)
+	private static void SetReservedUnit(GarrisonJob job, Actor? unit, AutoGarrisonManager manager)
 	{
 		manager.round6Reservations?.ChangeUnit(job, unit);
 		job.Unit = unit;
 	}
 
-	private int CountAutomatic(Actor target, GarrisonJob except, bool repair)
+	private int CountAutomatic(Actor? target, GarrisonJob? except, bool repair)
 	{
-		List<GarrisonJob> list = ((target == null) ? jobs : Reservations().ForTarget(target));
+		var list = target == null ? jobs : Reservations().ForTarget(target);
 		int num = 0;
 		if (list != null)
 		{
@@ -873,7 +859,7 @@ public sealed class AutoGarrisonManager : ITick, INotifyOtherProduction, INotify
 			{
 				continue;
 			}
-			Actor actor = ManualTarget(item.CurrentActivity, repair);
+			var actor = ManualTarget(item.CurrentActivity, repair);
 			if (actor != null)
 			{
 				if (!dictionary.TryGetValue(actor, out var value))

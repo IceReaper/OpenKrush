@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-using System.Reflection;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Widgets;
 using OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
@@ -12,22 +11,17 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoToolbar;
 
 public static class AutoToolbarVisual
 {
-	private static readonly FieldInfo ResearchAuto = typeof(ResearchButtonWidget).GetField("autoResearchEnabled", BindingFlags.Instance | BindingFlags.NonPublic);
-
-	private static readonly FieldInfo ResearchAvailable = typeof(ResearchButtonWidget).GetField("researchAvailable", BindingFlags.Instance | BindingFlags.NonPublic);
-
-	public static void DrawResearch(ResearchButtonWidget widget, SidebarWidget sidebar)
+	public static void DrawResearch(ResearchButtonWidget widget, SidebarWidget sidebar, bool available, bool automatic)
 	{
-		bool flag = (bool)ResearchAvailable.GetValue(widget);
-		Draw(widget, sidebar, "research", flag, flag && (bool)ResearchAuto.GetValue(widget), widget.Active);
+		Draw(widget, sidebar, "research", available, available && automatic, widget.Active);
 	}
 
 	public static void DrawVehicle(AutoVehicleServiceButton widget, SidebarWidget sidebar)
 	{
 		World world = sidebar.IngameUi.World;
 		VehicleServiceManager vehicleServiceManager = world.WorldActor.TraitOrDefault<VehicleServiceManager>();
-		bool flag = world.LocalPlayer != null;
-		Draw(widget, sidebar, "repair", flag, flag && vehicleServiceManager != null && vehicleServiceManager.Enabled(world.LocalPlayer), manual: false);
+		var player = world.LocalPlayer;
+		Draw(widget, sidebar, "repair", player != null, player != null && vehicleServiceManager?.Enabled(player) == true, manual: false);
 	}
 
 	public static void Draw(SidebarButtonWidget widget, SidebarWidget sidebar, string sequence, bool usable, bool automatic, bool manual)

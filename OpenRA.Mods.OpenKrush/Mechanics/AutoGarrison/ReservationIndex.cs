@@ -17,7 +17,7 @@ internal sealed class ReservationIndex
 		return units.ContainsKey(unit);
 	}
 
-	public List<GarrisonJob> ForTarget(Actor target)
+	public List<GarrisonJob>? ForTarget(Actor target)
 	{
 		if (!targets.TryGetValue(target, out var value))
 		{
@@ -42,7 +42,7 @@ internal sealed class ReservationIndex
 		}
 	}
 
-	public void ChangeTarget(GarrisonJob job, Actor target)
+	public void ChangeTarget(GarrisonJob job, Actor? target)
 	{
 		if (job.Target != target && tracked.Contains(job))
 		{
@@ -51,7 +51,7 @@ internal sealed class ReservationIndex
 		}
 	}
 
-	public void ChangeUnit(GarrisonJob job, Actor unit)
+	public void ChangeUnit(GarrisonJob job, Actor? unit)
 	{
 		if (job.Unit != unit && tracked.Contains(job))
 		{
@@ -60,7 +60,7 @@ internal sealed class ReservationIndex
 		}
 	}
 
-	private void AdjustUnit(Actor unit, int change)
+	private void AdjustUnit(Actor? unit, int change)
 	{
 		if (unit != null)
 		{
@@ -76,7 +76,7 @@ internal sealed class ReservationIndex
 		}
 	}
 
-	private void AddTarget(Actor target, GarrisonJob job)
+	private void AddTarget(Actor? target, GarrisonJob job)
 	{
 		if (target != null)
 		{
@@ -88,7 +88,7 @@ internal sealed class ReservationIndex
 		}
 	}
 
-	private void RemoveTarget(Actor target, GarrisonJob job)
+	private void RemoveTarget(Actor? target, GarrisonJob job)
 	{
 		if (target != null && targets.TryGetValue(target, out var value))
 		{

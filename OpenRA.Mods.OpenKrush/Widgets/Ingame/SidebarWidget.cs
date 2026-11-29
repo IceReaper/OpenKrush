@@ -78,7 +78,7 @@ public sealed class SidebarWidget : Widget
 			repair.Bounds.Y = 384;
 			radar.Bounds.Y = 432;
 			options.Bounds.Y = 480;
-			VehicleServiceUI.Layout(this);
+			VehicleServiceUI.Layout(this, this.research, this.repair, this.radar, this.options);
 		}
 		else
 		{
@@ -88,7 +88,7 @@ public sealed class SidebarWidget : Widget
 			repair.Bounds.Y = 480;
 			radar.Bounds.Y = 576;
 			options.Bounds.Y = 624;
-			VehicleServiceUI.Layout(this);
+			VehicleServiceUI.Layout(this, this.research, this.repair, this.radar, this.options);
 		}
 	}
 

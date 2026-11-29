@@ -59,6 +59,7 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 	public Dock(ActorInitializer init, DockInfo info)
 		: base(info)
 	{
+		this.round17DockOwner = init.Self;
 		this.dockActions = init.Self.TraitsImplementing<DockAction>().Where(dockAction => dockAction.Info.Name == info.Name);
 	}
 
@@ -96,16 +97,10 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 			return;
 		}
 
-		if (round17DockSweep == null)
-		{
-			round17DockOwner = self;
-			round17DockSweep = Round17RemoveFromOwnedQueue;
-		}
-
-		queue.RemoveAll((round17DockOwner == self) ? round17DockSweep : Round17MakeSweep(self));
+		queue.RemoveAll(round17DockOwner == self ? (round17DockSweep ??= Round17RemoveFromOwnedQueue) : Round17MakeSweep(self));
 		Round16ResolveOilQueue(self);
-		Actor actor = ((queue.Count == 0) ? null : queue[0]);
-		if (!(actor?.CurrentActivity is IDockingActivity dockingActivity))
+		var actor = queue.Count == 0 ? null : queue[0];
+		if (actor == null || actor.CurrentActivity is not IDockingActivity dockingActivity)
 		{
 			return;
 		}
@@ -145,19 +140,9 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 		}
 	}
 
-	private sealed class Round17_003C_003Ec__DisplayClass10_0
-	{
-		public Dock _003C_003E4__this;
-		public Actor self;
-		internal bool _003CRound17MakeSweep_003Eb__0(Actor actor)
-		{
-			return _003C_003E4__this.Round17RemoveFromQueue(self, actor);
-		}
-	}
+	private readonly Actor round17DockOwner;
 
-	private Actor round17DockOwner;
-
-	private Predicate<Actor> round17DockSweep;
+	private Predicate<Actor>? round17DockSweep;
 
 	internal bool HasOtherLiveGuest(Actor unit)
 	{
@@ -172,7 +157,7 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 		return false;
 	}
 
-	private static OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking Round16DockingOf(Actor actor)
+	private static Activities.Docking? Round16DockingOf(Actor actor)
 	{
 		Activity currentActivity = actor.CurrentActivity;
 		if (currentActivity is TankerCycle tankerCycle)
@@ -180,7 +165,7 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 			return tankerCycle.Round16CurrentDocking();
 		}
 
-		return currentActivity as OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking;
+		return currentActivity as Activities.Docking;
 	}
 
 	private void Round16ResolveOilQueue(Actor self)
@@ -196,7 +181,7 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 			return;
 		}
 
-		OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking docking = Round16DockingOf(actor);
+		var docking = Round16DockingOf(actor);
 		Dock dock = this;
 		if (docking == null || docking.Dock != dock)
 		{
@@ -217,10 +202,10 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 				continue;
 			}
 
-			OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking docking2 = Round16DockingOf(actor2);
+			var docking2 = Round16DockingOf(actor2);
 			if (docking2 != null && docking2.Dock == dock && docking2.Round16IsWaitingAtEntrance())
 			{
-				DockAction dockAction = GetDockAction(self, actor);
+				var dockAction = GetDockAction(self, actor);
 				if ((dockAction is PowerStation || dockAction is Drillrig) && docking.Round16GiveUpEntrance(actor))
 				{
 					queue.RemoveAt(i);
@@ -237,14 +222,7 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 		return Round17RemoveFromQueue(round17DockOwner, actor);
 	}
 
-	private Predicate<Actor> Round17MakeSweep(Actor self)
-	{
-		return new Round17_003C_003Ec__DisplayClass10_0
-		{
-			_003C_003E4__this = this,
-			self = self
-		}._003CRound17MakeSweep_003Eb__0;
-	}
+	private Predicate<Actor> Round17MakeSweep(Actor self) => actor => Round17RemoveFromQueue(self, actor);
 
 	private bool Round17RemoveFromQueue(Actor self, Actor actor)
 	{

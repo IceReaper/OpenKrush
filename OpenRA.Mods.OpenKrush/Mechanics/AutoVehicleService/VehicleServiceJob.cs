@@ -8,19 +8,19 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 
 public sealed class VehicleServiceJob
 {
-	public Actor Unit;
+	public readonly Actor Unit;
 
 	public Actor Bay;
 
-	public Player Owner;
+	public readonly Player Owner;
 
 	public Dock Dock;
 
-	public AutoServiceDocking Activity;
+	public AutoServiceDocking? Activity;
 
-	public List<VehiclePlan> Plans;
+	public readonly List<VehiclePlan> Plans;
 
-	public CPos Origin;
+	public readonly CPos Origin;
 
 	public CPos LastCell;
 
@@ -40,7 +40,18 @@ public sealed class VehicleServiceJob
 
 	public DockingState LastState;
 
-	internal Player alliedRepairProvider;
+	private readonly Player? alliedRepairProvider;
+
+	public VehicleServiceJob(Actor unit, Actor bay, Dock dock, List<VehiclePlan> plans)
+	{
+		Unit = unit;
+		Owner = unit.Owner;
+		Bay = bay;
+		Dock = dock;
+		Origin = unit.Location;
+		Plans = plans;
+		alliedRepairProvider = bay.Owner == Owner ? null : bay.Owner;
+	}
 
 	internal Player RepairProvider()
 	{

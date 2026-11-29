@@ -2,12 +2,10 @@
 
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Graphics;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.OpenKrush.Mechanics.Researching.Traits;
-using OpenRA.Mods.OpenKrush.Mechanics.Ui.Graphics;
 using OpenRA.Mods.OpenKrush.Mechanics.Ui.Traits;
 using OpenRA.Mods.OpenKrush.Widgets.Ingame.Buttons;
 using OpenRA.Primitives;
@@ -17,18 +15,6 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.Researching;
 
 public static class ResearchVisual
 {
-	private static readonly BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
-
-	private static readonly FieldInfo Remaining = typeof(Researches).GetField("remainingTime", Flags);
-
-	private static readonly FieldInfo Total = typeof(Researches).GetField("totalTime", Flags);
-
-	private static readonly FieldInfo Target = typeof(Researches).GetField("researchingActor", Flags);
-
-	private static readonly FieldInfo Status = typeof(AdvancedSelectionDecorations).GetField("statusBar", Flags);
-
-	private static readonly FieldInfo StatusInfo = typeof(AdvancedSelectionDecorations).GetField("info", Flags);
-
 	public static bool IsMine(Player viewer, Researchable research)
 	{
 		if (viewer != null && research.ResearchedBy != null)
@@ -40,18 +26,7 @@ public static class ResearchVisual
 
 	public static int Percent(Researchable research)
 	{
-		Researches researchedByResearches = research.ResearchedByResearches;
-		if (researchedByResearches == null)
-		{
-			return 0;
-		}
-		int num = (int)Total.GetValue(researchedByResearches);
-		int num2 = (int)Remaining.GetValue(researchedByResearches);
-		if (num <= 0)
-		{
-			return 0;
-		}
-		return Math.Max(0, Math.Min(100, (int)(100 * ((long)num - (long)num2) / num)));
+		return research.ResearchedByResearches?.ProgressPercent ?? 0;
 	}
 
 	public static string Label(Player viewer, Researchable research)
@@ -117,11 +92,11 @@ public static class ResearchVisual
 	{
 		IRenderable[] result = Array.Empty<IRenderable>();
 		Player player = lab.World.RenderPlayer ?? lab.World.LocalPlayer;
-		if (lab.Owner != player || !lab.World.Selection.Contains(lab))
+		if (player == null || lab.Owner != player || !lab.World.Selection.Contains(lab))
 		{
 			return result;
 		}
-		Actor actor = (Actor)Target.GetValue(researches);
+		var actor = researches.ResearchingActor;
 		if (lab == actor || !ResearchCleanup.Live(actor) || !actor.CanBeViewedByPlayer(player))
 		{
 			return result;
@@ -171,12 +146,6 @@ public static class ResearchVisual
 		{
 			return Array.Empty<IRenderable>();
 		}
-		StatusBar statusBar = (StatusBar)Status.GetValue(decorations);
-		if (statusBar == null)
-		{
-			statusBar = new StatusBar(actor, (AdvancedSelectionDecorationsInfo)StatusInfo.GetValue(decorations));
-			Status.SetValue(decorations, statusBar);
-		}
-		return new IRenderable[1] { statusBar };
+		return new IRenderable[1] { decorations.GetStatusBar(actor) };
 	}
 }

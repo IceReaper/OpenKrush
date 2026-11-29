@@ -23,6 +23,8 @@ public class TechnicianEnter : Enter
 {
 	private readonly Actor target;
 
+	internal Actor TargetActor => this.target;
+
 	public TechnicianEnter(Actor self, Target target, Color targetLineColor)
 		: base(self, target, targetLineColor)
 	{

@@ -22,6 +22,8 @@ public class SaboteurEnter : Enter
 {
 	private readonly Actor target;
 
+	internal Actor TargetActor => this.target;
+
 	public SaboteurEnter(Actor self, Target target, Color targetLineColor)
 		: base(self, target, targetLineColor)
 	{

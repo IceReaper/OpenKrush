@@ -213,5 +213,5 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 
 	private int round19Amount;
 
-	private string? round19AmountDigits;
+	private string round19AmountDigits = string.Empty;
 }

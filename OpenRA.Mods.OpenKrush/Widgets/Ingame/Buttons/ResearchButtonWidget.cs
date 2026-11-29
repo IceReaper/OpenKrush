@@ -109,6 +109,6 @@ public class ResearchButtonWidget : SidebarButtonWidget
 
 	public override void Draw()
 	{
-		AutoToolbarVisual.DrawResearch(this, Sidebar);
+		AutoToolbarVisual.DrawResearch(this, Sidebar, this.researchAvailable, this.autoResearchEnabled);
 	}
 }

@@ -21,8 +21,8 @@ public class Generation1 : IGeneration
 
 	public Installation? TryRegister(string path)
 	{
-		string text = path;
-		string file = InstallationUtils.GetFile(text, "kknd.exe");
+		string? text = path;
+		var file = InstallationUtils.GetFile(text, "kknd.exe");
 		if (file == null)
 		{
 			text = InstallationUtils.GetDirectory(path, "game");
@@ -43,7 +43,8 @@ public class Generation1 : IGeneration
 		}
 
 		Log.Write("debug", "Detected installation: " + path);
-		string text2 = CryptoUtil.SHA1Hash(File.OpenRead(file));
+		using var executable = File.OpenRead(file);
+		string text2 = CryptoUtil.SHA1Hash(executable);
 		bool flag = true;
 		switch (text2)
 		{
@@ -69,21 +70,21 @@ public class Generation1 : IGeneration
 				goto case "38cf6b597e107a55af15ebab755e121a593c61dc";
 		}
 
-		string directory = InstallationUtils.GetDirectory(path, "levels");
+		var directory = InstallationUtils.GetDirectory(path, "levels");
 		if (directory == null)
 		{
 			Log.Write("debug", "=> Missing folder: levels");
 			return null;
 		}
 
-		string directory2 = InstallationUtils.GetDirectory(path, "fmv");
+		var directory2 = InstallationUtils.GetDirectory(path, "fmv");
 		if (directory2 == null)
 		{
 			Log.Write("debug", "=> Missing folder: fmv");
 			return null;
 		}
 
-		string directory3 = InstallationUtils.GetDirectory(directory, "640");
+		var directory3 = InstallationUtils.GetDirectory(directory, "640");
 		if (directory3 == null)
 		{
 			Log.Write("debug", "=> Missing folder: 640");
@@ -116,7 +117,7 @@ public class Generation1 : IGeneration
 		Dictionary<string, string> dictionary = new Dictionary<string, string>();
 		foreach (var(text5, path2)in enumerable)
 		{
-			string file2 = InstallationUtils.GetFile(path2, text5);
+			var file2 = InstallationUtils.GetFile(path2, text5);
 			if (file2 == null)
 			{
 				Log.Write("debug", "=> Missing file: " + text5);
@@ -157,7 +158,7 @@ public class Generation1 : IGeneration
 
 	private static bool MatchesArchive(SHA256 sha, string directory, string name, int length, string digest)
 	{
-		string file = InstallationUtils.GetFile(directory, name);
+		var file = InstallationUtils.GetFile(directory, name);
 		if (file == null)
 		{
 			return false;
@@ -169,13 +170,13 @@ public class Generation1 : IGeneration
 
 	private static bool HasCompatibleXtremeArchives(string path)
 	{
-		string directory = InstallationUtils.GetDirectory(path, "levels");
+		var directory = InstallationUtils.GetDirectory(path, "levels");
 		if (directory == null)
 		{
 			return false;
 		}
 
-		string directory2 = InstallationUtils.GetDirectory(directory, "640");
+		var directory2 = InstallationUtils.GetDirectory(directory, "640");
 		if (directory2 == null)
 		{
 			return false;

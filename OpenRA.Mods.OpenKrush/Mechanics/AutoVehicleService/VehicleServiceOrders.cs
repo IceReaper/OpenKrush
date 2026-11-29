@@ -31,8 +31,8 @@ public sealed class VehicleServiceOrders : IResolveOrder, IBotTick
 		{
 			return;
 		}
-		List<Actor> list = ServiceReflection.Read(squadManagerBotModule, "activeUnits") as List<Actor>;
-		List<Actor> list2 = ServiceReflection.Read(squadManagerBotModule, "unitsHangingAroundTheBase") as List<Actor>;
+		var list = ServiceReflection.Read(squadManagerBotModule, "activeUnits") as List<Actor>;
+		var list2 = ServiceReflection.Read(squadManagerBotModule, "unitsHangingAroundTheBase") as List<Actor>;
 		if (list == null || list2 == null)
 		{
 			return;
@@ -52,8 +52,8 @@ public sealed class VehicleServiceOrders : IResolveOrder, IBotTick
 			{
 				continue;
 			}
-			Squad squad = null;
-			Actor actor = null;
+			Squad? squad = null;
+			Actor? actor = null;
 			long num = long.MaxValue;
 			foreach (Squad squad3 in squadManagerBotModule.Squads)
 			{
@@ -61,7 +61,7 @@ public sealed class VehicleServiceOrders : IResolveOrder, IBotTick
 				{
 					continue;
 				}
-				object obj = ServiceReflection.Read(ServiceReflection.Read(squad3, "FuzzyStateMachine"), "currentState");
+				var obj = ServiceReflection.Read(ServiceReflection.Read(squad3, "FuzzyStateMachine"), "currentState");
 				if (obj != null && obj.GetType().Name == "GroundUnitsFleeState")
 				{
 					continue;
@@ -80,7 +80,7 @@ public sealed class VehicleServiceOrders : IResolveOrder, IBotTick
 					}
 				}
 			}
-			if (squad != null)
+			if (squad != null && actor != null)
 			{
 				squad.Units.Add(item);
 				bot.QueueOrder(new Order("AttackMove", item, Target.FromCell(player.World, actor.Location), queued: false));

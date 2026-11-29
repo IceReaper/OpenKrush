@@ -89,9 +89,9 @@ public class WithOffsetsSpriteTurret : WithSpriteTurret
 
 	protected override WVec TurretOffset(Actor self)
 	{
-		OffsetsSpriteSequence offsetsSpriteSequence = wsb.DefaultAnimation.CurrentSequence as OffsetsSpriteSequence;
+		var offsetsSpriteSequence = wsb.DefaultAnimation.CurrentSequence as OffsetsSpriteSequence;
 		Sprite image = wsb.DefaultAnimation.Image;
-		if (offsetsSpriteSequence != null && offsetsSpriteSequence.EmbeddedOffsets.TryGetValue(image, out Offset[] value))
+		if (offsetsSpriteSequence != null && offsetsSpriteSequence.EmbeddedOffsets.TryGetValue(image, out var value))
 		{
 			Offset[] array = value;
 			foreach (Offset offset in array)

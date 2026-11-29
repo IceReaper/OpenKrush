@@ -7,21 +7,21 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoGarrison;
 
 public sealed class GarrisonJob
 {
-	public Player Owner;
+	public readonly Player Owner;
 
-	public Actor Factory;
+	public readonly Actor Factory;
 
-	public Actor Target;
+	public Actor? Target;
 
-	public Actor Unit;
+	public Actor? Unit;
 
-	public AutoGarrisonQueue Queue;
+	public readonly AutoGarrisonQueue Queue;
 
-	public ProductionItem Item;
+	public ProductionItem? Item;
 
-	public string UnitType;
+	public readonly string UnitType;
 
-	public Activity Activity;
+	public Activity? Activity;
 
 	public bool Repair;
 
@@ -34,4 +34,13 @@ public sealed class GarrisonJob
 	public int SpawnTick;
 
 	public bool SpawnPending;
+
+	public GarrisonJob(Player owner, Actor factory, AutoGarrisonQueue queue, ProductionItem? item, string unitType)
+	{
+		Owner = owner;
+		Factory = factory;
+		Queue = queue;
+		Item = item;
+		UnitType = unitType;
+	}
 }

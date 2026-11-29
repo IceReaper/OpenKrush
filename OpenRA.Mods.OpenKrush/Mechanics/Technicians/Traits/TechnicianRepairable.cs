@@ -54,6 +54,8 @@ public class TechnicianRepairable : ConditionalTrait<TechnicianRepairableInfo>, 
 {
 	private readonly List<RepairTask> repairTasks = new();
 
+	internal bool IsRepairing => this.repairTasks.Count != 0;
+
 	public TechnicianRepairable(ActorInitializer init, TechnicianRepairableInfo info)
 		: base(info)
 	{

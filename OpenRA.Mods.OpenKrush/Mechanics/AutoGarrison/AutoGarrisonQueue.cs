@@ -19,8 +19,11 @@ public sealed class AutoGarrisonQueue : AdvancedProductionQueue
 
 	protected override bool BuildUnit(ActorInfo unit)
 	{
-		AutoGarrisonManager autoGarrisonManager = factory.World.WorldActor.TraitOrDefault<AutoGarrisonManager>();
-		ProductionItem productionItem = null;
+		var autoGarrisonManager = factory.World.WorldActor.TraitOrDefault<AutoGarrisonManager>();
+		if (autoGarrisonManager == null)
+			return base.BuildUnit(unit);
+
+		ProductionItem? productionItem = null;
 		foreach (ProductionItem item in AllQueued())
 		{
 			if (item.Done && item.Item == unit.Name)
@@ -29,7 +32,10 @@ public sealed class AutoGarrisonQueue : AdvancedProductionQueue
 				break;
 			}
 		}
-		GarrisonJob garrisonJob = ((productionItem == null || autoGarrisonManager == null) ? null : autoGarrisonManager.JobFor(productionItem));
+		if (productionItem == null)
+			return base.BuildUnit(unit);
+
+		var garrisonJob = autoGarrisonManager.JobFor(productionItem);
 		if (garrisonJob == null)
 		{
 			return base.BuildUnit(unit);

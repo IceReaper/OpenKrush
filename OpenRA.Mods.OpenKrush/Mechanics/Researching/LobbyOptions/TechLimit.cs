@@ -55,8 +55,8 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions
 
 	internal static Ruleset RulesForTechOptions(MapPreview preview)
 	{
-		FieldInfo field = typeof(Game).GetField("OrderManager", BindingFlags.Static | BindingFlags.NonPublic);
-		World world = ((field == null) ? null : (field.GetValue(null) as OrderManager))?.World;
+		var field = typeof(Game).GetField("OrderManager", BindingFlags.Static | BindingFlags.NonPublic);
+		var world = (field?.GetValue(null) as OrderManager)?.World;
 		if (world != null && world.Type != WorldType.Shellmap && world.Map.Uid == preview.Uid)
 		{
 			return world.Map.Rules;

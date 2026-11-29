@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using OpenRA.Activities;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
@@ -17,20 +18,6 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 
 public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IValidateOrder
 {
-	private sealed class AlliedRepair_003C_003Ec__DisplayClass18_0
-	{
-		public Player owner;
-
-		internal bool _003CSetEnabled_003Eb__0(Actor unit)
-		{
-			if (Live(unit))
-			{
-				return unit.Owner == owner;
-			}
-			return true;
-		}
-	}
-
 	private readonly World world;
 
 	private readonly HashSet<Player> enabled = new HashSet<Player>();
@@ -52,7 +39,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		this.world = world;
 	}
 
-	public static bool Live(Actor actor)
+	public static bool Live([NotNullWhen(true)] Actor? actor)
 	{
 		if (actor != null && !actor.Disposed && !actor.IsDead)
 		{
@@ -61,7 +48,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return false;
 	}
 
-	public bool Active(Player owner)
+	public bool Active([NotNullWhen(true)] Player? owner)
 	{
 		if (owner != null && owner.WinState != WinState.Lost)
 		{
@@ -97,7 +84,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		{
 			return false;
 		}
-		VehicleServiceJob vehicleServiceJob = JobFor(unit);
+		var vehicleServiceJob = JobFor(unit);
 		if (vehicleServiceJob != null)
 		{
 			return vehicleServiceJob.Owner == unit.Owner;
@@ -116,26 +103,24 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 
 	public void SetEnabled(Player owner, bool value)
 	{
-		AlliedRepair_003C_003Ec__DisplayClass18_0 CS_0024_003C_003E8__locals6 = new AlliedRepair_003C_003Ec__DisplayClass18_0();
-		CS_0024_003C_003E8__locals6.owner = owner;
-		if (value && Active(CS_0024_003C_003E8__locals6.owner))
+		if (value && Active(owner))
 		{
-			enabled.Add(CS_0024_003C_003E8__locals6.owner);
-			manualHold.RemoveWhere((Actor unit) => !Live(unit) || unit.Owner == CS_0024_003C_003E8__locals6.owner);
+			enabled.Add(owner);
+			manualHold.RemoveWhere((Actor unit) => !Live(unit) || unit.Owner == owner);
 			return;
 		}
-		enabled.Remove(CS_0024_003C_003E8__locals6.owner);
+		enabled.Remove(owner);
 		VehicleServiceJob[] array = jobs.ToArray();
 		foreach (VehicleServiceJob vehicleServiceJob in array)
 		{
-			if (vehicleServiceJob.RepairProvider() == CS_0024_003C_003E8__locals6.owner)
+			if (vehicleServiceJob.RepairProvider() == owner)
 			{
 				RequestStop(vehicleServiceJob, retry: false);
 			}
 		}
 	}
 
-	public VehicleServiceJob JobFor(Actor unit)
+	public VehicleServiceJob? JobFor(Actor unit)
 	{
 		foreach (VehicleServiceJob job in jobs)
 		{
@@ -167,7 +152,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		{
 			return;
 		}
-		VehicleServiceJob vehicleServiceJob = JobFor(unit);
+		var vehicleServiceJob = JobFor(unit);
 		if (vehicleServiceJob != null)
 		{
 			jobs.Remove(vehicleServiceJob);
@@ -188,7 +173,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return true;
 	}
 
-	private bool Cooling(Actor unit, Actor bay)
+	private bool Cooling(Actor unit, Actor? bay)
 	{
 		foreach (ServiceCooldown cooldown in cooldowns)
 		{
@@ -200,7 +185,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return false;
 	}
 
-	public int Reservations(Actor bay, VehicleServiceJob except)
+	public int Reservations(Actor bay, VehicleServiceJob? except)
 	{
 		int num = 0;
 		foreach (VehicleServiceJob job in jobs)
@@ -241,7 +226,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return (int)Math.Min(1000000L, ((long)health.MaxHP - (long)health.HP + num2 - 1) / num2 * Math.Max(1, repairsVehiclesInfo.Delay) + 70);
 	}
 
-	public Dock SelectBay(Actor unit, VehicleServiceJob except, out Actor chosen)
+	public Dock? SelectBay(Actor unit, VehicleServiceJob? except, out Actor? chosen)
 	{
 		List<Actor> list = AvailableBays(unit, enabledOnly: false);
 		if (list.Count != 0)
@@ -284,8 +269,8 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		{
 			return false;
 		}
-		Dock dock = SelectBay(unit, null, out var chosen);
-		if (dock == null)
+		var dock = SelectBay(unit, null, out var chosen);
+		if (dock == null || chosen == null)
 		{
 			return false;
 		}
@@ -338,7 +323,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		bool flag = false;
 		foreach (VehiclePlan plan in job.Plans)
 		{
-			Activity activity = plan.Create(job.Unit);
+			var activity = plan.Create(job.Unit);
 			if (activity != null)
 			{
 				job.Unit.QueueActivity(activity);
@@ -380,8 +365,8 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		{
 			if (!job.Stop && player == job.Owner && Damaged(job.Unit))
 			{
-				Dock dock = SelectBay(job.Unit, job, out var chosen);
-				if (dock != null)
+				var dock = SelectBay(job.Unit, job, out var chosen);
+				if (dock != null && chosen != null)
 				{
 					job.Bay = chosen;
 					job.Dock = dock;
@@ -501,19 +486,19 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return list;
 	}
 
-	private static Actor RepairAppointment(Actor unit)
+	private static Actor? RepairAppointment(Actor unit)
 	{
 		for (Activity activity = unit.CurrentActivity; activity != null; activity = activity.NextActivity)
 		{
-			if (activity.State != ActivityState.Done && activity is OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking { DockingState: not DockingState.None } docking && Live(docking.DockActor) && docking.DockActor.Info.HasTraitInfo<RepairsVehiclesInfo>())
+			if (activity.State != ActivityState.Done && activity is OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities.Docking { DockingState: not DockingState.None, DockActor: { } bay } && Live(bay) && bay.Info.HasTraitInfo<RepairsVehiclesInfo>())
 			{
-				return docking.DockActor;
+				return bay;
 			}
 		}
 		return null;
 	}
 
-	private HashSet<Actor> OccupiedBays(VehicleServiceJob except, List<Actor> candidates)
+	private HashSet<Actor> OccupiedBays(VehicleServiceJob? except, List<Actor>? candidates)
 	{
 		HashSet<Actor> hashSet = new HashSet<Actor>();
 		foreach (VehicleServiceJob job in jobs)
@@ -527,7 +512,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		{
 			if (Live(item) && item != except?.Unit)
 			{
-				Actor actor = RepairAppointment(item);
+				var actor = RepairAppointment(item);
 				if (actor != null)
 				{
 					hashSet.Add(actor);
@@ -541,7 +526,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return hashSet;
 	}
 
-	private List<Actor> AvailableBays(Actor ownerUnit, bool enabledOnly)
+	private List<Actor> AvailableBays(Actor? ownerUnit, bool enabledOnly)
 	{
 		List<Actor> list = new List<Actor>();
 		foreach (Actor item in world.ActorsHavingTrait<RepairsVehicles>())
@@ -554,10 +539,10 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 		return list;
 	}
 
-	private Dock BestBay(Actor unit, List<Actor> available, bool allied, out Actor chosen)
+	private Dock? BestBay(Actor unit, List<Actor> available, bool allied, out Actor? chosen)
 	{
 		chosen = null;
-		Dock result = null;
+		Dock? result = null;
 		long num = long.MaxValue;
 		Mobile mobile = unit.TraitOrDefault<Mobile>();
 		if (mobile == null || mobile.Pathfinder == null)
@@ -599,16 +584,7 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 
 	private void StartRepair(Actor unit, Actor bay, Dock dock)
 	{
-		VehicleServiceJob vehicleServiceJob = new VehicleServiceJob
-		{
-			Unit = unit,
-			Owner = unit.Owner,
-			Bay = bay,
-			Dock = dock,
-			Origin = unit.Location,
-			Plans = VehiclePlan.Capture(unit),
-			alliedRepairProvider = ((bay.Owner == unit.Owner) ? null : bay.Owner)
-		};
+		var vehicleServiceJob = new VehicleServiceJob(unit, bay, dock, VehiclePlan.Capture(unit));
 		jobs.Add(vehicleServiceJob);
 		try
 		{
@@ -631,8 +607,8 @@ public sealed class VehicleServiceManager : ITick, INotifyPlayerDisconnected, IV
 			}
 			if (!(allied ? (JobFor(candidate) != null) : (!Enabled(candidate.Owner))))
 			{
-				Dock dock = BestBay(candidate, available, allied, out var chosen);
-				if (dock != null)
+				var dock = BestBay(candidate, available, allied, out var chosen);
+				if (dock != null && chosen != null)
 				{
 					StartRepair(candidate, chosen, dock);
 					available.Remove(chosen);

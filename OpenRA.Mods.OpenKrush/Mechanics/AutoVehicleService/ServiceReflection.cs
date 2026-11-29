@@ -8,16 +8,16 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 
 public static class ServiceReflection
 {
-	public static object Read(object instance, string name)
+	public static object? Read(object? instance, string name)
 	{
 		if (instance == null)
 		{
 			return null;
 		}
-		Type type = instance.GetType();
+		Type? type = instance.GetType();
 		while (type != null)
 		{
-			FieldInfo field = type.GetField(name, BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+			var field = type.GetField(name, BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 			if (field != null)
 			{
 				return field.GetValue(instance);
@@ -27,12 +27,17 @@ public static class ServiceReflection
 		return null;
 	}
 
-	public static Activity Child(Activity activity)
+	public static T ReadValue<T>(object instance, string name) where T : struct
 	{
-		return (Activity)Read(activity, "childActivity");
+		return Read(instance, name) is T value ? value : throw new MissingFieldException(instance.GetType().FullName, name);
 	}
 
-	public static bool Contains(Activity root, Activity activity)
+	public static Activity? Child(Activity activity)
+	{
+		return (Activity?)Read(activity, "childActivity");
+	}
+
+	public static bool Contains(Activity? root, Activity activity)
 	{
 		if (root == null)
 		{

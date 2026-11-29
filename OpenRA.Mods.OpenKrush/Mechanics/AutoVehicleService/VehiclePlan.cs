@@ -14,15 +14,15 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AutoVehicleService;
 
 public sealed class VehiclePlan
 {
-	public string Kind;
+	public string Kind = string.Empty;
 
 	public CPos Cell;
 
 	public Target Target;
 
-	public Player TargetOwner;
+	public Player? TargetOwner;
 
-	public Func<Activity> Factory;
+	public Func<Activity>? Factory;
 
 	public bool Flag;
 
@@ -47,7 +47,7 @@ public sealed class VehiclePlan
 		return Target.IsValidFor(unit);
 	}
 
-	public Activity Create(Actor unit)
+	public Activity? Create(Actor unit)
 	{
 		if (!TargetValid(unit))
 		{
@@ -63,7 +63,7 @@ public sealed class VehiclePlan
 		}
 		if (Kind == "AttackMove")
 		{
-			return new AttackMoveActivity(unit, Factory, Flag);
+			return Factory == null ? null : new AttackMoveActivity(unit, Factory, Flag);
 		}
 		if (Kind == "Attack")
 		{
@@ -146,9 +146,9 @@ public sealed class VehiclePlan
 			else if (activity is AttackMoveActivity)
 			{
 				vehiclePlan.Kind = "AttackMove";
-				vehiclePlan.Factory = (Func<Activity>)ServiceReflection.Read(activity, "getMove");
-				vehiclePlan.Flag = (bool)ServiceReflection.Read(activity, "isAssaultMove");
-				Activity activity2 = ((vehiclePlan.Factory == null) ? null : vehiclePlan.Factory());
+				vehiclePlan.Factory = (Func<Activity>?)ServiceReflection.Read(activity, "getMove");
+				vehiclePlan.Flag = ServiceReflection.ReadValue<bool>(activity, "isAssaultMove");
+				var activity2 = vehiclePlan.Factory?.Invoke();
 				if (activity2 == null)
 				{
 					continue;
@@ -158,15 +158,15 @@ public sealed class VehiclePlan
 			else if (activity is Attack)
 			{
 				vehiclePlan.Kind = "Attack";
-				vehiclePlan.Target = (Target)ServiceReflection.Read(activity, "target");
-				vehiclePlan.Flag = (bool)ServiceReflection.Read(activity, "forceAttack");
+				vehiclePlan.Target = ServiceReflection.ReadValue<Target>(activity, "target");
+				vehiclePlan.Flag = ServiceReflection.ReadValue<bool>(activity, "forceAttack");
 			}
 			else if (activity is Follow)
 			{
 				vehiclePlan.Kind = "Follow";
-				vehiclePlan.Target = (Target)ServiceReflection.Read(activity, "target");
-				vehiclePlan.MinRange = (WDist)ServiceReflection.Read(activity, "minRange");
-				vehiclePlan.MaxRange = (WDist)ServiceReflection.Read(activity, "maxRange");
+				vehiclePlan.Target = ServiceReflection.ReadValue<Target>(activity, "target");
+				vehiclePlan.MinRange = ServiceReflection.ReadValue<WDist>(activity, "minRange");
+				vehiclePlan.MaxRange = ServiceReflection.ReadValue<WDist>(activity, "maxRange");
 			}
 			else if (activity is TankerCycle)
 			{
@@ -180,7 +180,7 @@ public sealed class VehiclePlan
 			else if (activity is Wait)
 			{
 				vehiclePlan.Kind = "Wait";
-				vehiclePlan.Ticks = (int)ServiceReflection.Read(activity, "remainingTicks");
+				vehiclePlan.Ticks = ServiceReflection.ReadValue<int>(activity, "remainingTicks");
 			}
 			else
 			{
@@ -189,7 +189,7 @@ public sealed class VehiclePlan
 					continue;
 				}
 				vehiclePlan.Kind = "Turn";
-				vehiclePlan.Facing = (WAngle)ServiceReflection.Read(activity, "desiredFacing");
+				vehiclePlan.Facing = ServiceReflection.ReadValue<WAngle>(activity, "desiredFacing");
 			}
 			if (vehiclePlan.Target.Type == TargetType.Actor)
 			{
