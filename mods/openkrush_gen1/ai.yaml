@@ -5,5 +5,5 @@ Player:
 	GrantConditionOnBotOwner:
 		Condition: enable-ai
 		Bots: computer
-	BotAi:
+	KrushBot:
 		RequiresCondition: enable-ai

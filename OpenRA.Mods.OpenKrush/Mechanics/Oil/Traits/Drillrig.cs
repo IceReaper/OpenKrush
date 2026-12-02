@@ -49,6 +49,7 @@ public class Drillrig : DockAction, ITick, IHaveOil, INotifyRemovedFromWorld
 
 	private int token = Actor.InvalidConditionToken;
 
+	public Actor? OilPatchActor => this.oilPatchActor;
 	public int Current => this.oilPatch?.Current ?? 0;
 	public int Maximum => this.oilPatch?.Info.FullAmount ?? 1;
 

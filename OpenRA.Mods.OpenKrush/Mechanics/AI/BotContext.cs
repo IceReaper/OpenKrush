@@ -1,0 +1,343 @@
+#region Copyright & License Information
+
+/*
+ * Copyright 2007-2026 The OpenKrush Developers (see AUTHORS)
+ * This file is part of OpenKrush, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+
+#endregion
+
+namespace OpenRA.Mods.OpenKrush.Mechanics.AI;
+
+using Common;
+using Docking.Traits;
+using Common.Traits;
+using Oil.Traits;
+using OpenRA.Traits;
+using Traits;
+
+// Everything the managers know about the world, rebuilt every think cycle. Enemy information is limited to what
+// a human player in the same seat could know: actors currently in sight, buildings remembered under fog and
+// the spawn points shown in the lobby.
+public sealed class BotContext
+{
+	public readonly World World;
+	public readonly Player Player;
+	public readonly IBot Bot;
+	public readonly KrushBotInfo Info;
+	public readonly BotRoles Roles;
+	public readonly PlayerResources Resources;
+	public readonly CPos[] SpawnPoints;
+
+	public Actor[] Own = Array.Empty<Actor>();
+	public Actor[] VisibleEnemies = Array.Empty<Actor>();
+	public FrozenActor[] RememberedEnemyBuildings = Array.Empty<FrozenActor>();
+	public Actor[] KnownOilPatches = Array.Empty<Actor>();
+	public Actor[] KnownNeutralBuildings = Array.Empty<Actor>();
+
+	// Where any player's buildings are known to stand: visible ones, and the last seen state under the fog.
+	public WPos[] KnownBuildings = Array.Empty<WPos>();
+	public CPos? BaseCenter;
+
+	// Money the economy managers set aside this think cycle for what they could not afford yet. Managers acting
+	// later only spend what is left, so oil and construction are not starved by unit production.
+	public int Savings;
+
+	// Tankers all working drillrigs need together, see TankersFor.
+	public int TankersWanted;
+
+	// The three most expensive combat units buildable right now per production queue. The army is built from
+	// these; anything older or cheaper counts as a weak unit.
+	public HashSet<ActorInfo> StrongUnits = new();
+
+	// Units a manager took over for a task of its own; the army leaves them alone.
+	public readonly HashSet<Actor> Reserved = new();
+
+	public readonly OilSites OilSites = new();
+
+	public BotContext(World world, Player player, IBot bot, KrushBotInfo info)
+	{
+		this.World = world;
+		this.Player = player;
+		this.Bot = bot;
+		this.Info = info;
+		this.Roles = new(world.Map.Rules);
+		this.Resources = player.PlayerActor.Trait<PlayerResources>();
+		this.SpawnPoints = Game.ModData.MapCache[world.Map.Uid].SpawnPoints;
+	}
+
+	public int Cash => this.Resources.GetCashAndResources();
+
+	public int Spendable => this.Cash - this.Savings;
+
+	// Set by the EconomyManager: the income is not secured yet, so only the economy may spend money.
+	public bool EconomyFirst;
+
+	// Set by the EconomyManager: the economy waits for the next derrick.
+	public bool WantsDerrick;
+
+	// Derricks assigned to an oil patch and driving there. Set by the OilManager.
+	public int DerricksOnTheirWay;
+
+	// Drillrigs delivering oil: powered and served by a tanker. Set by the EconomyManager.
+	public int WorkingDrillrigs;
+
+	// Known oil patches near the bases nobody drills yet, counted by the OilManager.
+	public int FreeOilPatches;
+
+	public void Update()
+	{
+		this.Savings = 0;
+		this.Reserved.RemoveWhere(actor => actor.IsDead || !actor.IsInWorld);
+		this.Own = this.World.Actors.Where(actor => actor.Owner == this.Player && actor.IsInWorld && !actor.IsDead && actor.OccupiesSpace != null).ToArray();
+
+		// Player and world actors have no position and are no targets.
+		this.VisibleEnemies = this.World.Actors.Where(
+				actor => actor.IsInWorld
+					&& !actor.IsDead
+					&& actor.OccupiesSpace != null
+					&& actor.Owner.RelationshipWith(this.Player) == PlayerRelationship.Enemy
+					&& !actor.Owner.NonCombatant
+					&& actor.CanBeViewedByPlayer(this.Player)
+			)
+			.ToArray();
+
+		this.RememberedEnemyBuildings = this.Player.FrozenActorLayer?.FrozenActorsInRegion(this.World.Map.AllCells)
+				.Where(
+					frozen => frozen.Owner.RelationshipWith(this.Player) == PlayerRelationship.Enemy
+						&& !frozen.Owner.NonCombatant
+						&& this.Roles.Is(frozen.Info, BotRoles.Role.Building)
+				)
+				.ToArray()
+			?? Array.Empty<FrozenActor>();
+
+		// Oil patches and neutral buildings are part of the map: once their location is explored, they are known.
+		this.KnownOilPatches = this.World.ActorsHavingTrait<OilPatch>()
+			.Where(actor => !actor.IsDead && this.Player.Shroud.IsExplored(actor.CenterPosition))
+			.ToArray();
+
+		this.KnownNeutralBuildings = this.World.Actors.Where(
+				actor => actor.IsInWorld
+					&& !actor.IsDead
+					&& actor.Owner.NonCombatant
+					&& this.Roles.Is(actor.Info, BotRoles.Role.Building)
+					&& this.Player.Shroud.IsExplored(actor.CenterPosition)
+			)
+			.ToArray();
+
+		this.StrongUnits = this.UnitQueues()
+			.SelectMany(queue => queue.BuildableItems())
+			.Where(info => this.Roles.Is(info, BotRoles.Role.Combat))
+			.Distinct()
+			.GroupBy(info => info.TraitInfo<BuildableInfo>().Queue.FirstOrDefault())
+			.SelectMany(group => group.OrderByDescending(this.Cost).Take(3))
+			.ToHashSet();
+
+		// Oil patches are buildings too, but they are what gets built on.
+		this.KnownBuildings = this.World.Actors.Where(
+				actor => actor.IsInWorld
+					&& !actor.IsDead
+					&& this.Roles.Is(actor.Info, BotRoles.Role.Building)
+					&& !actor.Info.HasTraitInfo<OilPatchInfo>()
+					&& actor.CanBeViewedByPlayer(this.Player)
+			)
+			.Select(actor => actor.CenterPosition)
+			.Concat(
+				this.Player.FrozenActorLayer?.FrozenActorsInRegion(this.World.Map.AllCells)
+					.Where(frozen => frozen.Visible && this.Roles.Is(frozen.Info, BotRoles.Role.Building) && !frozen.Info.HasTraitInfo<OilPatchInfo>())
+					.Select(frozen => frozen.CenterPosition)
+				?? Enumerable.Empty<WPos>()
+			)
+			.ToArray();
+
+		var baseCenter = this.OwnWith(BotRoles.Role.BaseCenter | BotRoles.Role.Building).MinByOrDefault(actor => actor.ActorID)
+			?? this.OwnWith(BotRoles.Role.MobileBase).MinByOrDefault(actor => actor.ActorID);
+
+		if (baseCenter != null)
+			this.BaseCenter = baseCenter.Location;
+		else if (this.BaseCenter == null)
+			this.BaseCenter = this.Player.HomeLocation;
+
+		this.OilSites.Update(this);
+	}
+
+	public IEnumerable<Actor> OwnWith(BotRoles.Role role)
+	{
+		return this.Own.Where(actor => this.Roles.Is(actor.Info, role));
+	}
+
+	// Positions where enemies are known or expected to be, nearest first.
+	// Drillrigs, also neutral ones, are buildings standing on their oil patch.
+	public bool IsBuiltOn(WPos position, int cells)
+	{
+		var range = WDist.FromCells(cells).LengthSquared;
+
+		return this.KnownBuildings.Any(building => (building - position).HorizontalLengthSquared <= range);
+	}
+
+	public IEnumerable<WPos> EnemyTargets(WPos from)
+	{
+		var known = this.VisibleEnemies.Where(actor => this.Roles.Is(actor.Info, BotRoles.Role.Building))
+			.Select(actor => actor.CenterPosition)
+			.Concat(this.RememberedEnemyBuildings.Select(frozen => frozen.CenterPosition))
+			.ToArray();
+
+		if (known.Length > 0)
+			return known.OrderBy(position => (position - from).LengthSquared);
+
+		// Nothing seen yet: scout the spawn points nobody of us is known to occupy.
+		return this.SpawnPoints.Where(spawn => !this.Player.Shroud.IsVisible(spawn) || this.HasEnemyNear(this.World.Map.CenterOfCell(spawn)))
+			.Where(spawn => (spawn - this.Player.HomeLocation).LengthSquared > 16)
+			.Select(spawn => this.World.Map.CenterOfCell(spawn))
+			.OrderBy(position => (position - from).LengthSquared);
+	}
+
+	public bool HasEnemyNear(WPos position, int cells = 8)
+	{
+		var range = WDist.FromCells(cells).LengthSquared;
+
+		return this.VisibleEnemies.Any(actor => (actor.CenterPosition - position).HorizontalLengthSquared <= range);
+	}
+
+	// A drillrig only pays off with a power station close by, otherwise tankers spend their time driving.
+	public bool IsPowered(Actor drillrig)
+	{
+		return this.OilSites.IsPowered(drillrig);
+	}
+
+	// The cheapest item of the role the bot can build right now, in any of its queues.
+	public ActorInfo? Buildable(BotRoles.Role role)
+	{
+		return this.Player.PlayerActor.TraitsImplementing<ProductionQueue>()
+			.Concat(this.UnitQueues())
+			.Where(queue => queue.Enabled)
+			.SelectMany(queue => queue.BuildableItems())
+			.Where(info => this.Roles.Is(info, role))
+			.MinByOrDefault(this.Cost);
+	}
+
+	// Everything in production or under construction, units and buildings.
+	public IEnumerable<ProductionItem> AllQueued()
+	{
+		return this.Player.PlayerActor.TraitsImplementing<ProductionQueue>().Concat(this.UnitQueues()).SelectMany(queue => queue.AllQueued());
+	}
+
+	public IEnumerable<ProductionQueue> UnitQueues()
+	{
+		return this.Own.Where(actor => this.Roles.Is(actor.Info, BotRoles.Role.Building))
+			.SelectMany(actor => actor.TraitsImplementing<ProductionQueue>())
+			.Where(queue => queue.Enabled);
+	}
+
+	public int Queued(Func<ActorInfo, bool> predicate)
+	{
+		return this.UnitQueues().SelectMany(queue => queue.AllQueued()).Count(item => predicate(this.World.Map.Rules.Actors[item.Item]));
+	}
+
+	// Queues one unit matching the predicate in the first factory able to build it. Without the money for it,
+	// the price is put on the savings instead.
+	public bool TryProduce(Func<ActorInfo, bool> predicate, int reserve)
+	{
+		foreach (var queue in this.UnitQueues())
+		{
+			var item = queue.BuildableItems().Where(predicate).MaxByOrDefault(this.Cost);
+
+			if (item == null)
+				continue;
+
+			if (this.Spendable < this.Cost(item) + reserve)
+			{
+				this.Savings += this.Cost(item);
+
+				return false;
+			}
+
+			this.Bot.QueueOrder(OpenRA.Order.StartProduction(queue.Actor, item.Name, 1));
+			this.Savings += this.Cost(item);
+
+			return true;
+		}
+
+		return false;
+	}
+
+	public int Cost(ActorInfo info)
+	{
+		return info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+	}
+
+	public void Order(string order, Actor subject, Target target, bool queued = false)
+	{
+		this.Bot.QueueOrder(new(order, subject, target, queued));
+	}
+
+	public void Move(Actor subject, WPos position)
+	{
+		this.Order("Move", subject, Target.FromCell(this.World, this.World.Map.CellContaining(position)));
+	}
+
+	public void AttackMove(Actor subject, WPos position)
+	{
+		this.Order("AttackMove", subject, Target.FromCell(this.World, this.World.Map.CellContaining(position)));
+	}
+
+	// Tankers one drillrig keeps busy: ideally the next one arrives just when the previous one leaves. A tanker
+	// blocks the drillrig while docking, loading and undocking, and the power station while unloading; the slower
+	// of both sets the pace, the whole round trip divided by it gives the number of tankers. At least two, so the
+	// drillrig never waits for its only tanker.
+	public int TankersFor(Actor drillrig)
+	{
+		var station = this.OilSites.Of(drillrig)?.PowerStation;
+		var tanker = this.Buildable(BotRoles.Role.Tanker) ?? this.OwnWith(BotRoles.Role.Tanker).Select(actor => actor.Info).FirstOrDefault();
+
+		if (station == null || tanker == null)
+			return 2;
+
+		var tankerInfo = tanker.TraitInfo<TankerInfo>();
+		var stationInfo = station.Info.TraitInfo<PowerStationInfo>();
+		var speed = Math.Max(1, tanker.TraitInfoOrDefault<MobileInfo>()?.Speed ?? 1);
+
+		// Docking drags the tanker in and out.
+		var atDrillrig = tankerInfo.Capacity / Math.Max(1, drillrig.Info.TraitInfo<DrillrigInfo>().Rate)
+			+ 2 * (drillrig.Info.TraitInfoOrDefault<DockInfo>()?.DragLength ?? 0);
+
+		var atStation = tankerInfo.Capacity / Math.Max(1, stationInfo.Amount) * stationInfo.Delay
+			+ 2 * (station.Info.TraitInfoOrDefault<DockInfo>()?.DragLength ?? 0);
+
+		// Roads are rarely straight: a quarter on top of the straight way.
+		var travel = 2 * (station.CenterPosition - drillrig.CenterPosition).HorizontalLength / speed * 5 / 4;
+		var pace = Math.Max(1, Math.Max(atDrillrig, atStation));
+
+		// Rounded to the nearest: a tanker more than that only waits in line.
+		return Math.Clamp((atDrillrig + atStation + travel + pace / 2) / pace, 2, 6);
+	}
+
+	public bool IsIrreplaceable(Actor unit)
+	{
+		return this.Roles.Is(unit.Info, BotRoles.Role.Irreplaceable);
+	}
+
+	public bool IsPrecious(Actor unit)
+	{
+		return this.IsIrreplaceable(unit) || unit.TraitOrDefault<Veterancy.Traits.Veterancy>() is { Level: > 0 };
+	}
+
+	// Losses are cheap to replace and money waits to be spent.
+	public bool Rich => this.Spendable >= this.Info.SurplusCash;
+
+	public bool IsWeak(Actor unit)
+	{
+		return this.StrongUnits.Count > 0 && !this.StrongUnits.Contains(unit.Info) && !this.IsPrecious(unit);
+	}
+
+	public static int HealthPercent(Actor actor)
+	{
+		var health = actor.TraitOrDefault<IHealth>();
+
+		return health == null || health.MaxHP == 0 ? 100 : health.HP * 100 / health.MaxHP;
+	}
+}

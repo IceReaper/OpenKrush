@@ -37,10 +37,7 @@ public class SelfConstructingProductionQueue : AdvancedProductionQueue
 	{
 	}
 
-	public bool IsConstructing()
-	{
-		return this.Queue.Any();
-	}
+	public int Constructing => this.Queue.Count;
 
 	public override IEnumerable<ProductionItem> AllQueued()
 	{
