@@ -1,7 +1,7 @@
 neutral_building_hut_a:
 	Inherits: ^CoreDecoration
 	Tooltip:
-		Name: Hut
+		Name: actor-neutral-building-hut-a.name
 	Targetable:
 		TargetTypes: Ground
 	Health:
@@ -16,7 +16,7 @@ neutral_building_hut_a:
 			Radius: 1000
 	Selectable:
 		Bounds: 2048, 2048, 0, 0
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieWall
 		EmptyWeapon: dieWall
 	SpawnActorOnDeath:

@@ -1,14 +1,20 @@
 sidebar-evolved:
 	Inherits: sidebar
-	infantry: actors/evolved/sidebar.png
+	infantry:
+		Filename: actors/evolved/sidebar.png
 		Start: 0
-	vehicle: actors/evolved/sidebar.png
+	vehicle:
+		Filename: actors/evolved/sidebar.png
 		Start: 1
-	aircraft: actors/evolved/sidebar.png
+	aircraft:
+		Filename: actors/evolved/sidebar.png
 		Start: 2
-	building: actors/evolved/sidebar.png
+	building:
+		Filename: actors/evolved/sidebar.png
 		Start: 3
-	tower: actors/evolved/sidebar.png
+	tower:
+		Filename: actors/evolved/sidebar.png
 		Start: 4
-	wall: actors/evolved/sidebar.png
+	wall:
+		Filename: actors/evolved/sidebar.png
 		Start: 5

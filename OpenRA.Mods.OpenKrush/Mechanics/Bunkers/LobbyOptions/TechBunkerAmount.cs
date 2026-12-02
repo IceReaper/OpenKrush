@@ -35,26 +35,37 @@ public class TechBunkerAmountInfo : TraitInfo, ILobbyOptions
 	public const string Id = "TechBunkerAmount";
 	public const TechBunkerAmountType Default = TechBunkerAmountType.All;
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-tech-bunker-amount.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-tech-bunker-amount.description";
+
+	[FieldLoader.Ignore]
+	[FluentReference(LintDictionaryReference.Values)]
+	public readonly Dictionary<TechBunkerAmountType, string> Values = new()
+	{
+		{ TechBunkerAmountType.None, "options-tech-bunker-amount.none" },
+		{ TechBunkerAmountType.One, "options-tech-bunker-amount.one" },
+		{ TechBunkerAmountType.OnePerTwoPlayers, "options-tech-bunker-amount.one-per-two-players" },
+		{ TechBunkerAmountType.All, "options-tech-bunker-amount.all" }
+	};
+
 	[Desc("The type of the bunker actor.")]
 	public readonly string ActorType = "bunker_techbunker";
 
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		yield return new(
+			mapPreview,
 			TechBunkerAmountInfo.Id,
-			"Amount",
-			"How many TechBunkers should be spawned on the map.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
-			new ReadOnlyDictionary<string, string>(
-				new Dictionary<TechBunkerAmountType, string>
-				{
-					{ TechBunkerAmountType.None, "None" },
-					{ TechBunkerAmountType.One, "1 per map" },
-					{ TechBunkerAmountType.OnePerTwoPlayers, "1 per 2 players" },
-					{ TechBunkerAmountType.All, "All" }
-				}.ToDictionary(e => e.Key.ToString(), e => e.Value)
-			),
+			new ReadOnlyDictionary<string, string>(this.Values.ToDictionary(e => e.Key.ToString(), e => e.Value)),
 			TechBunkerAmountInfo.Default.ToString(),
 			false,
 			TechBunkerInfo.LobbyOptionsCategory

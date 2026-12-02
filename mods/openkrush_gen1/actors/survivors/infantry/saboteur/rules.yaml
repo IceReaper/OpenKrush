@@ -4,14 +4,14 @@ survivors_infantry_saboteur:
 	Inherits@3: ^has_muzzle
 	Inherits@4: ^saboteur
 	Tooltip:
-		Name: Saboteur
+		Name: actor-survivors-infantry-saboteur.name
 	Valued:
 		Cost: 150
 	Health:
 		HP: 500
 	Mobile:
 		Speed: 60
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

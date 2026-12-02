@@ -1,7 +1,7 @@
 neutral_building_campfire:
 	Inherits: ^CoreDecoration
 	Tooltip:
-		Name: Campfire
+		Name: actor-neutral-building-campfire.name
 	Targetable:
 		TargetTypes: Ground
 	Health:
@@ -18,7 +18,7 @@ neutral_building_campfire:
 		TargetableOffsets: -700,500,0 # Y,X,Z
 	Selectable:
 		Bounds: 512, 512, 480, 640
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: breakWall
 		EmptyWeapon: breakWall
 		Offset: 500,500,0

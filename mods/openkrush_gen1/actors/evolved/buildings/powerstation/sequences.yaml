@@ -1,35 +1,44 @@
 evolved_building_powerstation:
-	animation: sprites.lvl|MPowerStation.mobd
+	animation:
+		Filename: sprites.lvl|MPowerStation.mobd
 		Length: 4
 		Tick: 160
 		Offset: -5,-29
 		ZOffset: -500
-	damaged-idle: sprites.lvl|MPowerStation.mobd
+	damaged-idle:
+		Filename: sprites.lvl|MPowerStation.mobd
 		Start: 4
 		Offset: -5,-29
 		ZOffset: -500
-	idle: sprites.lvl|MPowerStation.mobd
+	idle:
+		Filename: sprites.lvl|MPowerStation.mobd
 		Start: 5
 		Offset: -5,-29
 		ZOffset: -500
-	make0: sprites.lvl|MPowerStation.mobd
-		Start: 15
+	make0:
+		Filename: sprites.lvl|MPowerStation.mobd
+		Start: 6
 		Offset: -5,-29
 		ZOffset: -500
-	make1: sprites.lvl|MPowerStation.mobd
-		Start: 16
+	make1:
+		Filename: sprites.lvl|MPowerStation.mobd
+		Start: 7
 		Offset: -5,-29
 		ZOffset: -500
-	make2: sprites.lvl|MPowerStation.mobd
-		Start: 17
+	make2:
+		Filename: sprites.lvl|MPowerStation.mobd
+		Start: 8
 		Offset: -5,-29
 		ZOffset: -500
-	critical-idle: actors/evolved/buildings/powerstation/frames.png
+	critical-idle:
+		Filename: actors/evolved/buildings/powerstation/frames.png
 		Offset: -5,-29
 		ZOffset: -500
-	critical-animation: actors/evolved/buildings/powerstation/frames.png
+	critical-animation:
+		Filename: actors/evolved/buildings/powerstation/frames.png
 		Start: 1
 		Length: 4
 		Tick: 160
 		Offset: -5,-29
-	icon: actors/evolved/buildings/powerstation/icon.png
+	icon:
+		Filename: actors/evolved/buildings/powerstation/icon.png

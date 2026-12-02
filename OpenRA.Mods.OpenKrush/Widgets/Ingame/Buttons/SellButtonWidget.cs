@@ -19,12 +19,15 @@ using Mechanics.Construction.Traits;
 
 public class SellButtonWidget : SidebarButtonWidget
 {
+	[FluentReference]
+	private const string Tooltip = "button-sidebar-sell-tooltip";
+
 	private bool sellableActors;
 
 	public SellButtonWidget(SidebarWidget sidebar)
 		: base(sidebar, "button")
 	{
-		this.TooltipTitle = "Sell";
+		this.TooltipTitle = FluentProvider.GetMessage(SellButtonWidget.Tooltip);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)

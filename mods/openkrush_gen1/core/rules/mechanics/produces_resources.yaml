@@ -2,4 +2,4 @@
 	CashTrickler:
 		ShowTicks: false
 	TooltipDescription:
-		Description: Produces additional resources
+		Description: meta-produces-resources.description

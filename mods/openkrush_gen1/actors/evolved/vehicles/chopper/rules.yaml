@@ -3,7 +3,7 @@ evolved_vehicle_chopper:
 	Inherits@2: ^CoreArmedSelf
 	Inherits@3: ^CoreLightVehicle
 	Tooltip:
-		Name: Chopper
+		Name: actor-evolved-vehicle-chopper.name
 	Valued:
 		Cost: 150
 	Health:
@@ -15,7 +15,7 @@ evolved_vehicle_chopper:
 		Prerequisites: evolved_vehicles
 		BuildDuration: 125
 		Level: -1
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 11c0
 	OffsetsArmament:
 		MuzzlePalette:

@@ -2,7 +2,7 @@ evolved_vehicle_giantbeetle:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Giant Beetle
+		Name: actor-evolved-vehicle-giantbeetle.name
 	Valued:
 		Cost: 1100
 	Health:
@@ -14,7 +14,7 @@ evolved_vehicle_giantbeetle:
 		Prerequisites: evolved_beasts
 		BuildDuration: 850
 		Level: 4
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	Voiced:
 		VoiceSet: evolved_vehicle_giantbeetle

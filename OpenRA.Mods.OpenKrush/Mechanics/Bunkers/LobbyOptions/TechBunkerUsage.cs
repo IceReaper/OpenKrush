@@ -31,18 +31,32 @@ public class TechBunkerUsageInfo : TraitInfo, ILobbyOptions
 	public const string Id = "TechBunkerUsage";
 	public const TechBunkerUsageType Default = TechBunkerUsageType.Proximity;
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-tech-bunker-usage.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-tech-bunker-usage.description";
+
+	[FieldLoader.Ignore]
+	[FluentReference(LintDictionaryReference.Values)]
+	public readonly Dictionary<TechBunkerUsageType, string> Values = new()
+	{
+		{ TechBunkerUsageType.Proximity, "options-tech-bunker-usage.proximity" },
+		{ TechBunkerUsageType.Technician, "options-tech-bunker-usage.technician" }
+	};
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		yield return new(
+			mapPreview,
 			TechBunkerUsageInfo.Id,
-			"Usage",
-			"How a TechBunker can be opened.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
-			new ReadOnlyDictionary<string, string>(
-				new Dictionary<TechBunkerUsageType, string> { { TechBunkerUsageType.Proximity, "Proximity" }, { TechBunkerUsageType.Technician, "Technician" } }
-					.ToDictionary(e => e.Key.ToString(), e => e.Value)
-			),
+			new ReadOnlyDictionary<string, string>(this.Values.ToDictionary(e => e.Key.ToString(), e => e.Value)),
 			TechBunkerUsageInfo.Default.ToString(),
 			false,
 			TechBunkerInfo.LobbyOptionsCategory

@@ -1,20 +1,27 @@
 survivors_tower_guardtower:
 	Inherits@muzzle: ^muzzle_16_directions
-	turret: sprites.lvl|SGuardTower.mobd
+	turret:
+		Filename: sprites.lvl|SGuardTower.mobd
 		Facings: -16
 		Offset: 1,-17
-	idle: sprites.lvl|SGuardTower.mobd
-		Start: 16
+	idle:
+		Filename: sprites.lvl|SGuardTower.mobd
+		Start: 17
 		Offset: 1,-17
-	make0: sprites.lvl|SGuardTower.mobd
-		Start: 26
+	make0:
+		Filename: sprites.lvl|SGuardTower.mobd
+		Start: 18
 		Offset: 1,-17
-	make1: sprites.lvl|SGuardTower.mobd
-		Start: 27
+	make1:
+		Filename: sprites.lvl|SGuardTower.mobd
+		Start: 19
 		Offset: 1,-17
-	make2: sprites.lvl|SGuardTower.mobd
-		Start: 28
+	make2:
+		Filename: sprites.lvl|SGuardTower.mobd
+		Start: 20
 		Offset: 1,-17
-	damaged-idle: actors/survivors/towers/guardtower/frames.png
+	damaged-idle:
+		Filename: actors/survivors/towers/guardtower/frames.png
 		Offset: 1,-17
-	icon: actors/survivors/towers/guardtower/icon.png
+	icon:
+		Filename: actors/survivors/towers/guardtower/icon.png

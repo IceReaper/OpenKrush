@@ -4,7 +4,7 @@ survivors_vehicle_dirtbike:
 	Inherits@3: ^CoreArmedSelf
 	Inherits@4: ^has_muzzle
 	Tooltip:
-		Name: Dirt Bike
+		Name: actor-survivors-vehicle-dirtbike.name
 	Valued:
 		Cost: 200
 	Health:
@@ -16,7 +16,7 @@ survivors_vehicle_dirtbike:
 		Prerequisites: survivors_vehicles
 		BuildDuration: 150
 		Level: 0
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 11c0
 	OffsetsArmament:
 		MuzzlePalette:

@@ -1,7 +1,7 @@
 survivors_vehicle_mobileoutpost:
 	Inherits: ^mobile_base
 	Tooltip:
-		Name: Mobile Outpost
+		Name: actor-survivors-vehicle-mobileoutpost.name
 	Valued:
 		Cost: 1500
 	Health:
@@ -13,7 +13,7 @@ survivors_vehicle_mobileoutpost:
 		Prerequisites: survivors_vehicles
 		BuildDuration: 1000
 		Level: 3
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 11c0
 	Transforms:
 		IntoActor: survivors_building_outpost

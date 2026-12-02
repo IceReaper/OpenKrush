@@ -4,7 +4,7 @@ survivors_vehicle_4x4pickup:
 	Inherits@3: ^CoreTurret
 	Inherits@4: ^has_muzzle
 	Tooltip:
-		Name: 4x4 Pickup
+		Name: actor-survivors-vehicle-4x4pickup.name
 	Valued:
 		Cost: 300
 	Health:
@@ -16,7 +16,7 @@ survivors_vehicle_4x4pickup:
 		Prerequisites: survivors_vehicles
 		BuildDuration: 150
 		Level: 0
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:

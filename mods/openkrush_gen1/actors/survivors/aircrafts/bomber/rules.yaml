@@ -2,15 +2,15 @@ survivors_aircraft_bomber:
 	Inherits@1: ^CoreAircraft
 	Inherits@2: ^superweapon_bomber
 	Tooltip:
-		Name: Bomber
+		Name: actor-survivors-aircraft-bomber.name
 	TooltipDescription:
-		Description: Drops a present
+		Description: actor-survivors-aircraft-bomber.description
 	Health:
 		HP: 1500
 	Aircraft:
 		Speed: 200
 		TurnSpeed: 12
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 		Type: CenterPosition
 	OffsetsArmament:

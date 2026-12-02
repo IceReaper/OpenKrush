@@ -19,12 +19,15 @@ using OpenRA.Widgets;
 
 public class OptionsButtonWidget : SidebarButtonWidget
 {
+	[FluentReference]
+	private const string Tooltip = "button-sidebar-options-tooltip";
+
 	private Widget? menu;
 
 	public OptionsButtonWidget(SidebarWidget sidebar)
 		: base(sidebar, "button")
 	{
-		this.TooltipTitle = "Options";
+		this.TooltipTitle = FluentProvider.GetMessage(OptionsButtonWidget.Tooltip);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)

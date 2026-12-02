@@ -4,9 +4,9 @@ evolved_building_beastenclosure:
 	Inherits@3: ^animated_building
 	Inherits@4: ^researchable
 	Tooltip:
-		Name: Beast Enclosure
+		Name: actor-evolved-building-beastenclosure.name
 	TooltipDescription:
-		Description: Produces beasts
+		Description: actor-evolved-building-beastenclosure.description
 	Valued:
 		Cost: 1250
 	Health:
@@ -24,11 +24,6 @@ evolved_building_beastenclosure:
 	Building:
 		Dimensions: 5,4
 		Footprint: =xxx= xxxxx ===== =====
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1536, -2048
-			BottomRight: 1536, 0
-		TargetableOffsets: 819,-1024,0, 819,0,0, 819,1024,0, 2458,-1024,0, 2458,0,0, 2458,1024,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 4096, 3072, 0, -1024
 	AdvancedSelectionDecorations:

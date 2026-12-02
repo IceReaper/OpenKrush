@@ -21,13 +21,13 @@ public class ProductionCategoryButtonWidget : SidebarButtonWidget
 	public readonly string[] Categories;
 	private readonly Hotkey hotkey;
 
-	public ProductionCategoryButtonWidget(SidebarWidget sidebar, int index, string[] categories, string label)
+	public ProductionCategoryButtonWidget(SidebarWidget sidebar, int index, string[] categories, string hotkeyType, string tooltip)
 		: base(sidebar, "unit")
 	{
 		this.Categories = categories;
 		this.Bounds = new(0, index * SidebarButtonWidget.Size, SidebarButtonWidget.Size, SidebarButtonWidget.Size);
-		this.TooltipTitle = label;
-		this.hotkey = Game.ModData.Hotkeys[$"Production{label}"].GetValue();
+		this.TooltipTitle = FluentProvider.GetMessage(tooltip);
+		this.hotkey = Game.ModData.Hotkeys[$"Production{hotkeyType}"].GetValue();
 	}
 
 	public override bool HandleKeyPress(KeyInput e)

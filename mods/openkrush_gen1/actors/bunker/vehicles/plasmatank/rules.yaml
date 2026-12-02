@@ -2,7 +2,7 @@ bunker_vehicles_plasmatank:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreTurret
 	Tooltip:
-		Name: Plasma Tank
+		Name: actor-bunker-vehicles-plasmatank.name
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: bunker_vehicles_plasmatank
@@ -23,7 +23,7 @@ bunker_vehicles_plasmatank:
 	Mobile:
 		Speed: 50
 		TurnSpeed: 32
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 8c0
 	AdvancedSelectionDecorations:
 		Offset: 0,-10

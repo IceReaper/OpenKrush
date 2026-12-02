@@ -24,6 +24,14 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions
 {
 	public const string Id = "TechLimit";
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-tech-limit.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-tech-limit.description";
+
 	public int MaxTechLevel;
 
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
@@ -45,9 +53,10 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions
 			values.Add(i.ToString(), i.ToString());
 
 		yield return new(
+			mapPreview,
 			TechLimitInfo.Id,
-			"Limit",
-			"Maximum tech level.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
 			new ReadOnlyDictionary<string, string>(values),

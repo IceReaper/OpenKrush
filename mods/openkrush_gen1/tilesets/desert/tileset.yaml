@@ -40,6 +40,11 @@ Terrain:
 		TargetTypes: Ground
 		Color: 9B692F
 		AcceptsSmudgeType: Crater
+	# Tiles with a Block attribute get this type, so no locomotor enters them.
+	TerrainType@Blocked:
+		Type: Blocked
+		TargetTypes: Ground
+		Color: 000000
 
 Templates:
 	Template@349:
@@ -1839,9 +1844,17 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: S
 			2: Cliff
+				Attributes:
+					Cliff: S
 			3: Cliff
+				Attributes:
+					Cliff: S
 			4: Grass
 			5: Grass
 			6: Grass
@@ -1855,9 +1868,17 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: S
 			2: Cliff
+				Attributes:
+					Cliff: S
 			3: Cliff
+				Attributes:
+					Cliff: S
 			4: Grass
 			5: Grass
 			6: Grass
@@ -1872,7 +1893,11 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Cliff
+				Attributes:
+					Cliff: SW
 
 	Template@272:
 		Id: 272
@@ -1883,15 +1908,23 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 
 	Template@273:
@@ -1903,15 +1936,23 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 
 	Template@274:
@@ -1922,21 +1963,53 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 
 	Template@275:
 		Id: 275
@@ -1946,21 +2019,53 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 
 	Template@276:
 		Id: 276
@@ -1971,9 +2076,17 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: NE
 			2: Cliff
+				Attributes:
+					Cliff: NE
 			3: Cliff
+				Attributes:
+					Cliff: NE
 			4: Cliff
+				Attributes:
+					Cliff: NE
 			5: Dirt
 
 	Template@277:
@@ -1985,9 +2098,17 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: NW
 			2: Cliff
+				Attributes:
+					Cliff: NW
 			3: Cliff
+				Attributes:
+					Cliff: NW
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Dirt
 
 	Template@278:
@@ -1998,7 +2119,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SE
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Grass
 
 	Template@279:
@@ -2010,15 +2135,23 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: E
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: E
 			11: Grass
 
 	Template@280:
@@ -2030,15 +2163,23 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: E
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: E
 			11: Grass
 
 	Template@281:
@@ -2049,13 +2190,21 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SW
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: SW
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: SW
 			8: Dirt
 
 	Template@283:
@@ -2067,19 +2216,37 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: NE
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: NE
 			5: Cliff
+				Attributes:
+					Cliff: NE
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: NE
 			8: Cliff
+				Attributes:
+					Cliff: NE
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: NE
 			11: Cliff
+				Attributes:
+					Cliff: NE
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: NE
 			14: Cliff
+				Attributes:
+					Cliff: NE
 			15: Dirt
 			16: Dirt
 			17: Dirt
@@ -2093,12 +2260,20 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: SE
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: SE
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: SE
 			8: Grass
 
 	Template@285:
@@ -2109,8 +2284,14 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SSW
 			1: Cliff
+				Attributes:
+					Cliff: SSW
 			2: Cliff
+				Attributes:
+					Cliff: SSW
 			3: Grass
 			4: Grass
 
@@ -2122,8 +2303,14 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SSE
 			1: Cliff
+				Attributes:
+					Cliff: SSE
 			2: Cliff
+				Attributes:
+					Cliff: SSE
 			4: Grass
 			5: Grass
 
@@ -2135,7 +2322,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: ESE
 			1: Cliff
+				Attributes:
+					Cliff: ESE
 
 	Template@288:
 		Id: 288
@@ -2145,7 +2336,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: WSW
 			1: Cliff
+				Attributes:
+					Cliff: WSW
 
 	Template@289:
 		Id: 289
@@ -2156,18 +2351,36 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: WNW
 			2: Dirt
 			3: Cliff
+				Attributes:
+					Cliff: WNW
 			4: Cliff
+				Attributes:
+					Cliff: WNW
 			5: Dirt
 			6: Cliff
+				Attributes:
+					Cliff: WNW
 			7: Cliff
+				Attributes:
+					Cliff: WNW
 			8: Dirt
 			9: Cliff
+				Attributes:
+					Cliff: WNW
 			10: Cliff
+				Attributes:
+					Cliff: WNW
 			11: Dirt
 			12: Cliff
+				Attributes:
+					Cliff: WNW
 			13: Cliff
+				Attributes:
+					Cliff: WNW
 			14: Dirt
 			15: Dirt
 			16: Dirt
@@ -2183,13 +2396,29 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: NNW
 			3: Cliff
+				Attributes:
+					Cliff: NNW
 			4: Cliff
+				Attributes:
+					Cliff: NNW
 			5: Cliff
+				Attributes:
+					Cliff: NNW
 			6: Cliff
+				Attributes:
+					Cliff: NNW
 			7: Cliff
+				Attributes:
+					Cliff: NNW
 			8: Cliff
+				Attributes:
+					Cliff: NNW
 			9: Cliff
+				Attributes:
+					Cliff: NNW
 
 	Template@291:
 		Id: 291
@@ -2201,13 +2430,29 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: NNE
 			3: Cliff
+				Attributes:
+					Cliff: NNE
 			4: Cliff
+				Attributes:
+					Cliff: NNE
 			5: Cliff
+				Attributes:
+					Cliff: NNE
 			6: Cliff
+				Attributes:
+					Cliff: NNE
 			7: Cliff
+				Attributes:
+					Cliff: NNE
 			8: Cliff
+				Attributes:
+					Cliff: NNE
 			9: Cliff
+				Attributes:
+					Cliff: NNE
 
 	Template@301:
 		Id: 301
@@ -2217,20 +2462,46 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: NE
 			1: Cliff
+				Attributes:
+					Cliff: NE
 			2: Grass
 			3: Cliff
+				Attributes:
+					Cliff: NE
 			4: Cliff
+				Attributes:
+					Cliff: NE
 			5: Cliff
+				Attributes:
+					Cliff: NE
 			6: Cliff
+				Attributes:
+					Cliff: NE
 			7: Cliff
+				Attributes:
+					Cliff: NE
 			8: Cliff
+				Attributes:
+					Cliff: NE
 			9: Cliff
+				Attributes:
+					Cliff: NE
 			10: Cliff
+				Attributes:
+					Cliff: NE
 			11: Cliff
+				Attributes:
+					Cliff: NE
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: NE
 			14: Cliff
+				Attributes:
+					Cliff: NE
 
 	Template@302:
 		Id: 302
@@ -2241,18 +2512,44 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: NW
 			2: Cliff
+				Attributes:
+					Cliff: NW
 			3: Cliff
+				Attributes:
+					Cliff: NW
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Cliff
+				Attributes:
+					Cliff: NW
 			6: Cliff
+				Attributes:
+					Cliff: NW
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Cliff
+				Attributes:
+					Cliff: NW
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Cliff
+				Attributes:
+					Cliff: NW
 			12: Cliff
+				Attributes:
+					Cliff: NW
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Dirt
 
 	Template@303:
@@ -2264,10 +2561,18 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Cliff
+				Attributes:
+					Cliff: SW
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: SW
 			5: Cliff
+				Attributes:
+					Cliff: SW
 			6: Grass
 			7: Grass
 			8: Grass
@@ -2280,10 +2585,18 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SE
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Grass
 			3: Cliff
+				Attributes:
+					Cliff: SE
 			4: Cliff
+				Attributes:
+					Cliff: SE
 			5: Grass
 			6: Grass
 			7: Grass
@@ -2297,17 +2610,41 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: NNW
 			1: Cliff
+				Attributes:
+					Cliff: NNW
 			2: Cliff
+				Attributes:
+					Cliff: NNW
 			3: Cliff
+				Attributes:
+					Cliff: NNW
 			4: Cliff
+				Attributes:
+					Cliff: NNW
 			5: Cliff
+				Attributes:
+					Cliff: NNW
 			6: Cliff
+				Attributes:
+					Cliff: NNW
 			7: Cliff
+				Attributes:
+					Cliff: NNW
 			8: Cliff
+				Attributes:
+					Cliff: NNW
 			9: Cliff
+				Attributes:
+					Cliff: NNW
 			10: Cliff
+				Attributes:
+					Cliff: NNW
 			11: Cliff
+				Attributes:
+					Cliff: NNW
 			12: Dirt
 			13: Dirt
 			14: Dirt
@@ -2320,17 +2657,41 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: NNE
 			1: Cliff
+				Attributes:
+					Cliff: NNE
 			2: Cliff
+				Attributes:
+					Cliff: NNE
 			3: Cliff
+				Attributes:
+					Cliff: NNE
 			4: Cliff
+				Attributes:
+					Cliff: NNE
 			5: Cliff
+				Attributes:
+					Cliff: NNE
 			6: Cliff
+				Attributes:
+					Cliff: NNE
 			7: Cliff
+				Attributes:
+					Cliff: NNE
 			8: Cliff
+				Attributes:
+					Cliff: NNE
 			9: Cliff
+				Attributes:
+					Cliff: NNE
 			10: Cliff
+				Attributes:
+					Cliff: NNE
 			11: Cliff
+				Attributes:
+					Cliff: NNE
 			12: Dirt
 			13: Dirt
 			14: Dirt
@@ -2343,7 +2704,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: WSW
 			1: Cliff
+				Attributes:
+					Cliff: WSW
 
 	Template@310:
 		Id: 310
@@ -2353,7 +2718,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: ESE
 			1: Cliff
+				Attributes:
+					Cliff: ESE
 
 	Template@311:
 		Id: 311
@@ -2363,7 +2732,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SSW
 			1: Cliff
+				Attributes:
+					Cliff: SSW
 
 	Template@312:
 		Id: 312
@@ -2373,7 +2746,11 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SSE
 			1: Cliff
+				Attributes:
+					Cliff: SSE
 
 	Template@1327:
 		Id: 1327
@@ -2384,18 +2761,36 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: NW
 			2: Dirt
 			3: Cliff
+				Attributes:
+					Cliff: NW
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Dirt
 			6: Cliff
+				Attributes:
+					Cliff: NW
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Dirt
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Dirt
 			12: Cliff
+				Attributes:
+					Cliff: NW
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Dirt
 			15: Dirt
 			16: Dirt
@@ -2410,19 +2805,37 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: ENE
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: ENE
 			5: Cliff
+				Attributes:
+					Cliff: ENE
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: ENE
 			8: Cliff
+				Attributes:
+					Cliff: ENE
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: ENE
 			11: Cliff
+				Attributes:
+					Cliff: ENE
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: ENE
 			14: Cliff
+				Attributes:
+					Cliff: ENE
 			15: Dirt
 			16: Dirt
 			17: Dirt
@@ -2435,10 +2848,20 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: S
 			2: Cliff
+				Attributes:
+					Cliff: S
 			3: Cliff
+				Attributes:
+					Cliff: S
 			4: Cliff
+				Attributes:
+					Cliff: S
 			5: Grass
 			6: Grass
 			7: Grass
@@ -2453,10 +2876,20 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: S
 			2: Cliff
+				Attributes:
+					Cliff: S
 			3: Cliff
+				Attributes:
+					Cliff: S
 			4: Cliff
+				Attributes:
+					Cliff: S
 			5: Grass
 			6: Grass
 			7: Grass
@@ -2471,9 +2904,15 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Grass
 			3: Cliff
+				Attributes:
+					Cliff: W
 
 	Template@1247:
 		Id: 1247
@@ -2483,9 +2922,15 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SW
 			1: Dirt
 			2: Cliff
+				Attributes:
+					Cliff: SW
 			3: Cliff
+				Attributes:
+					Cliff: W
 
 	Template@1249:
 		Id: 1249
@@ -2496,8 +2941,12 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Grass
 			3: Cliff
+				Attributes:
+					Cliff: W
 
 	Template@1250:
 		Id: 1250
@@ -2507,15 +2956,29 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SW
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: SW
 			6: Cliff
+				Attributes:
+					Cliff: SW
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: SW
 			11: Cliff
+				Attributes:
+					Cliff: SW
 			14: Grass
 			15: Cliff
+				Attributes:
+					Cliff: SW
 
 	Template@1251:
 		Id: 1251
@@ -2525,10 +2988,18 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SW
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: SW
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 
 	Template@1253:
@@ -2540,21 +3011,33 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 			12: Grass
 			13: Cliff
+				Attributes:
+					Cliff: W
 			14: Dirt
 			15: Grass
 			16: Cliff
+				Attributes:
+					Cliff: W
 			17: Dirt
 
 	Template@1254:
@@ -2566,24 +3049,38 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 			12: Grass
 			13: Cliff
+				Attributes:
+					Cliff: W
 			14: Dirt
 			15: Grass
 			16: Cliff
+				Attributes:
+					Cliff: W
 			17: Dirt
 			18: Grass
 			19: Cliff
+				Attributes:
+					Cliff: W
 			20: Dirt
 
 	Template@1255:
@@ -2595,18 +3092,36 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: NW
 			2: Dirt
 			3: Cliff
+				Attributes:
+					Cliff: NW
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Dirt
 			6: Cliff
+				Attributes:
+					Cliff: NW
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Dirt
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Dirt
 			12: Cliff
+				Attributes:
+					Cliff: NW
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Dirt
 			15: Dirt
 			16: Dirt
@@ -2623,21 +3138,53 @@ Templates:
 			3: Grass
 			5: Grass
 			6: Cliff
+				Attributes:
+					Cliff: NW
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Cliff
+				Attributes:
+					Cliff: NW
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Cliff
+				Attributes:
+					Cliff: NW
 			12: Cliff
+				Attributes:
+					Cliff: NW
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Cliff
+				Attributes:
+					Cliff: NW
 			15: Cliff
+				Attributes:
+					Cliff: NW
 			16: Cliff
+				Attributes:
+					Cliff: NW
 			17: Cliff
+				Attributes:
+					Cliff: NW
 			18: Cliff
+				Attributes:
+					Cliff: NW
 			19: Cliff
+				Attributes:
+					Cliff: NW
 			20: Cliff
+				Attributes:
+					Cliff: NW
 			21: Cliff
+				Attributes:
+					Cliff: NW
 			22: Dirt
 			23: Dirt
 			24: Dirt
@@ -2651,24 +3198,56 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Grass
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Dirt
 			17: Dirt
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			22: Dirt
 			23: Dirt
 
@@ -2681,19 +3260,37 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: NE
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: NE
 			5: Cliff
+				Attributes:
+					Cliff: NE
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: NE
 			8: Cliff
+				Attributes:
+					Cliff: NE
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: NE
 			11: Cliff
+				Attributes:
+					Cliff: NE
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: NE
 			14: Cliff
+				Attributes:
+					Cliff: NE
 			15: Dirt
 			16: Dirt
 			17: Dirt
@@ -2707,21 +3304,33 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: E
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: E
 			11: Grass
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: E
 			14: Grass
 			15: Dirt
 			16: Cliff
+				Attributes:
+					Cliff: E
 			17: Grass
 
 	Template@1261:
@@ -2732,11 +3341,19 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: SE
 			4: Cliff
+				Attributes:
+					Cliff: SE
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 
 	Template@1262:
 		Id: 1262
@@ -2746,14 +3363,28 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			2: Cliff
+				Attributes:
+					Cliff: SE
 			3: Cliff
+				Attributes:
+					Cliff: SE
 			5: Cliff
+				Attributes:
+					Cliff: SE
 			6: Cliff
+				Attributes:
+					Cliff: SE
 			7: Grass
 			8: Cliff
+				Attributes:
+					Cliff: SE
 			9: Cliff
+				Attributes:
+					Cliff: SE
 			10: Grass
 			12: Cliff
+				Attributes:
+					Cliff: SE
 			13: Grass
 
 	Template@1263:
@@ -2764,8 +3395,12 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: E
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: E
 			3: Grass
 
 	Template@1264:
@@ -2777,8 +3412,14 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: SE
 			3: Cliff
+				Attributes:
+					Cliff: SE
 
 	Template@1265:
 		Id: 1265
@@ -2788,8 +3429,14 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: SE
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: SE
 			3: Grass
 
 	Template@1266:
@@ -2802,14 +3449,24 @@ Templates:
 			0: Dirt
 			1: Dirt
 			2: Cliff
+				Attributes:
+					Cliff: SE
 			3: Grass
 			4: Dirt
 			5: Dirt
 			6: Cliff
+				Attributes:
+					Cliff: SE
 			7: Grass
 			8: Cliff
+				Attributes:
+					Cliff: SE
 			9: Cliff
+				Attributes:
+					Cliff: SE
 			10: Cliff
+				Attributes:
+					Cliff: SE
 			11: Grass
 			12: Grass
 			13: Grass
@@ -2825,16 +3482,26 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Dirt
 			3: Dirt
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: SW
 			6: Dirt
 			7: Dirt
 			8: Grass
 			9: Cliff
+				Attributes:
+					Cliff: SW
 			10: Cliff
+				Attributes:
+					Cliff: SW
 			11: Cliff
+				Attributes:
+					Cliff: SW
 			12: Grass
 			13: Grass
 			14: Grass
@@ -2850,22 +3517,52 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: NW
 			3: Cliff
+				Attributes:
+					Cliff: NW
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Cliff
+				Attributes:
+					Cliff: NW
 			6: Cliff
+				Attributes:
+					Cliff: NW
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Cliff
+				Attributes:
+					Cliff: NW
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Cliff
+				Attributes:
+					Cliff: NW
 			12: Cliff
+				Attributes:
+					Cliff: NW
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Cliff
+				Attributes:
+					Cliff: NW
 			15: Cliff
+				Attributes:
+					Cliff: NW
 			16: Grass
 			17: Grass
 			18: Cliff
+				Attributes:
+					Cliff: NW
 			19: Dirt
 
 	Template@1269:
@@ -2876,29 +3573,67 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Grass
 			3: Grass
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: N
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Dirt
 			21: Dirt
 			22: Cliff
+				Attributes:
+					Cliff: N
 			23: Cliff
+				Attributes:
+					Cliff: N
 			24: Dirt
 			25: Dirt
 			26: Dirt
@@ -2916,17 +3651,39 @@ Templates:
 			0: Grass
 			1: Grass
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: NE
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: NE
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: NE
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: NE
 			16: Dirt
 			17: Dirt
 
@@ -2939,34 +3696,82 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Grass
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: N
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Cliff
+				Attributes:
+					Cliff: N
 			21: Cliff
+				Attributes:
+					Cliff: N
 			22: Cliff
+				Attributes:
+					Cliff: N
 			23: Cliff
+				Attributes:
+					Cliff: N
 			24: Cliff
+				Attributes:
+					Cliff: N
 			25: Dirt
 			26: Dirt
 			27: Dirt
 			28: Dirt
 			29: Cliff
+				Attributes:
+					Cliff: N
 
 	Template@1273:
 		Id: 1273
@@ -2976,24 +3781,56 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Grass
 			2: Grass
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Dirt
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Dirt
 
 	Template@1275:
@@ -3004,17 +3841,39 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Dirt
 			13: Dirt
 			14: Dirt
@@ -3027,19 +3886,43 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Dirt
 
 	Template@1277:
@@ -3052,23 +3935,55 @@ Templates:
 			0: Grass
 			1: Grass
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Dirt
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			21: Dirt
 			22: Cliff
+				Attributes:
+					Cliff: N
 			23: Cliff
+				Attributes:
+					Cliff: N
 			26: Dirt
 			27: Dirt
 
@@ -3082,33 +3997,77 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Grass
 			5: Grass
 			6: Cliff
+				Attributes:
+					Cliff: W
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: NE
 			11: Cliff
+				Attributes:
+					Cliff: E
 			12: Cliff
+				Attributes:
+					Cliff: W
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: NE
 			17: Cliff
+				Attributes:
+					Cliff: E
 			18: Cliff
+				Attributes:
+					Cliff: W
 			19: Cliff
+				Attributes:
+					Cliff: NW
 			20: Cliff
+				Attributes:
+					Cliff: N
 			21: Cliff
+				Attributes:
+					Cliff: N
 			22: Cliff
+				Attributes:
+					Cliff: NE
 			23: Cliff
+				Attributes:
+					Cliff: E
 			24: Cliff
+				Attributes:
+					Cliff: W
 			25: Dirt
 			26: Dirt
 			27: Dirt
 			28: Dirt
 			29: Cliff
+				Attributes:
+					Cliff: E
 
 	Template@1279:
 		Id: 1279
@@ -3118,29 +4077,73 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: N
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Dirt
 			21: Dirt
 			22: Cliff
+				Attributes:
+					Cliff: N
 			23: Cliff
+				Attributes:
+					Cliff: N
 			24: Dirt
 			25: Dirt
 			26: Dirt
@@ -3158,11 +4161,23 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Dirt
 			9: Dirt
 
@@ -3174,29 +4189,69 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Grass
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: N
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Dirt
 			21: Dirt
 			22: Cliff
+				Attributes:
+					Cliff: N
 			23: Cliff
+				Attributes:
+					Cliff: N
 			24: Dirt
 			25: Dirt
 			26: Dirt
@@ -3212,25 +4267,59 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Dirt
 			17: Dirt
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Dirt
 			21: Dirt
 			22: Dirt
@@ -3245,24 +4334,38 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: E
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: E
 			11: Grass
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: E
 			14: Grass
 			15: Dirt
 			16: Cliff
+				Attributes:
+					Cliff: E
 			17: Grass
 			18: Dirt
 			19: Cliff
+				Attributes:
+					Cliff: E
 			20: Grass
 
 	Template@1348:
@@ -3274,15 +4377,23 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 
 	Template@1349:
@@ -3293,13 +4404,21 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 
 	Template@1688:
@@ -3310,12 +4429,26 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Dirt
 			8: Dirt
 			9: Dirt
@@ -3329,18 +4462,44 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: NW
 			2: Cliff
+				Attributes:
+					Cliff: NW
 			3: Cliff
+				Attributes:
+					Cliff: NW
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Cliff
+				Attributes:
+					Cliff: NW
 			6: Cliff
+				Attributes:
+					Cliff: NW
 			7: Cliff
+				Attributes:
+					Cliff: NW
 			8: Cliff
+				Attributes:
+					Cliff: NW
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Cliff
+				Attributes:
+					Cliff: NW
 			12: Cliff
+				Attributes:
+					Cliff: NW
 			13: Cliff
+				Attributes:
+					Cliff: NW
 			14: Dirt
 
 	Template@293:
@@ -3353,19 +4512,43 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: W
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Cliff
+				Attributes:
+					Cliff: W
 			6: Cliff
+				Attributes:
+					Cliff: W
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Cliff
+				Attributes:
+					Cliff: W
 			9: Cliff
+				Attributes:
+					Cliff: W
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Cliff
+				Attributes:
+					Cliff: W
 			12: Cliff
+				Attributes:
+					Cliff: W
 			13: Cliff
+				Attributes:
+					Cliff: W
 			14: Dirt
 			15: Cliff
+				Attributes:
+					Cliff: NW
 			16: Dirt
 			17: Dirt
 
@@ -3379,21 +4562,43 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: E
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Cliff
+				Attributes:
+					Cliff: E
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Cliff
+				Attributes:
+					Cliff: E
 			9: Dirt
 			10: Cliff
+				Attributes:
+					Cliff: E
 			11: Cliff
+				Attributes:
+					Cliff: E
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: E
 			14: Cliff
+				Attributes:
+					Cliff: E
 			15: Dirt
 			16: Cliff
+				Attributes:
+					Cliff: E
 			17: Cliff
+				Attributes:
+					Cliff: E
 
 	Template@295:
 		Id: 295
@@ -3403,27 +4608,51 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: W
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Cliff
+				Attributes:
+					Cliff: W
 			3: Dirt
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: W
 			6: Cliff
+				Attributes:
+					Cliff: W
 			7: Dirt
 			8: Grass
 			9: Cliff
+				Attributes:
+					Cliff: W
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 			12: Grass
 			13: Cliff
+				Attributes:
+					Cliff: W
 			14: Cliff
+				Attributes:
+					Cliff: W
 			15: Dirt
 			16: Grass
 			17: Cliff
+				Attributes:
+					Cliff: W
 			18: Cliff
+				Attributes:
+					Cliff: W
 			19: Dirt
 			20: Grass
 			21: Cliff
+				Attributes:
+					Cliff: W
 			22: Dirt
 			23: Dirt
 			24: Grass
@@ -3440,25 +4669,43 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: S
 			3: Cliff
+				Attributes:
+					Cliff: S
 			4: Dirt
 			5: Cliff
+				Attributes:
+					Cliff: E
 			6: Grass
 			7: Grass
 			8: Dirt
 			9: Cliff
+				Attributes:
+					Cliff: E
 			10: Grass
 			11: Grass
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: E
 			14: Grass
 			15: Grass
 			16: Cliff
+				Attributes:
+					Cliff: E
 			17: Cliff
+				Attributes:
+					Cliff: E
 			18: Grass
 			19: Grass
 			20: Cliff
+				Attributes:
+					Cliff: E
 			21: Grass
 			22: Grass
 			23: Grass
@@ -3476,15 +4723,23 @@ Templates:
 		Tiles:
 			0: Grass
 			1: Cliff
+				Attributes:
+					Cliff: W
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 			12: Grass
 			13: Grass
@@ -3499,12 +4754,20 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: S
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 
 	Template@299:
@@ -3516,14 +4779,24 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: E
 			2: Grass
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Grass
 			6: Cliff
+				Attributes:
+					Cliff: E
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 			9: Cliff
+				Attributes:
+					Cliff: E
 			10: Grass
 			11: Grass
 			12: Grass
@@ -3538,13 +4811,21 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: S
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Dirt
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: W
 			5: Dirt
 			6: Grass
 			7: Cliff
+				Attributes:
+					Cliff: W
 			8: Dirt
 
 	Template@1274:
@@ -3560,29 +4841,69 @@ Templates:
 			3: Grass
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: W
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Grass
 			9: Grass
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: W
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: NW
 			17: Dirt
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Cliff
+				Attributes:
+					Cliff: N
 			21: Cliff
+				Attributes:
+					Cliff: N
 			22: Cliff
+				Attributes:
+					Cliff: NW
 			23: Dirt
 			24: Cliff
+				Attributes:
+					Cliff: N
 			25: Cliff
+				Attributes:
+					Cliff: N
 			26: Cliff
+				Attributes:
+					Cliff: N
 			27: Cliff
+				Attributes:
+					Cliff: N
 			28: Cliff
+				Attributes:
+					Cliff: NW
 			29: Dirt
 			30: Dirt
 			31: Dirt
@@ -3599,17 +4920,33 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			1: Cliff
+				Attributes:
+					Cliff: SE
 			2: Cliff
+				Attributes:
+					Cliff: S
 			4: Cliff
+				Attributes:
+					Cliff: E
 			5: Cliff
+				Attributes:
+					Cliff: E
 			7: Cliff
+				Attributes:
+					Cliff: E
 			8: Grass
 			10: Cliff
+				Attributes:
+					Cliff: E
 			11: Grass
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: E
 			14: Grass
 			15: Cliff
+				Attributes:
+					Cliff: E
 			16: Grass
 			17: Grass
 			18: Grass
@@ -3626,25 +4963,53 @@ Templates:
 			0: Grass
 			1: Grass
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Grass
 			4: Grass
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Grass
 			9: Cliff
+				Attributes:
+					Cliff: NE
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: NE
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Dirt
 			17: Cliff
+				Attributes:
+					Cliff: NE
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Cliff
+				Attributes:
+					Cliff: N
 			20: Dirt
 			21: Cliff
+				Attributes:
+					Cliff: NE
 			22: Dirt
 			23: Dirt
 
@@ -3657,33 +5022,61 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: NE
 			2: Grass
 			3: Grass
 			4: Grass
 			5: Grass
 			6: Dirt
 			7: Cliff
+				Attributes:
+					Cliff: NE
 			8: Cliff
+				Attributes:
+					Cliff: NE
 			9: Grass
 			10: Grass
 			11: Grass
 			12: Dirt
 			13: Cliff
+				Attributes:
+					Cliff: NE
 			14: Cliff
+				Attributes:
+					Cliff: NE
 			15: Cliff
+				Attributes:
+					Cliff: NE
 			16: Grass
 			17: Grass
 			18: Dirt
 			19: Cliff
+				Attributes:
+					Cliff: NE
 			20: Cliff
+				Attributes:
+					Cliff: NE
 			21: Cliff
+				Attributes:
+					Cliff: NE
 			22: Cliff
+				Attributes:
+					Cliff: NE
 			23: Grass
 			24: Dirt
 			25: Cliff
+				Attributes:
+					Cliff: NE
 			26: Cliff
+				Attributes:
+					Cliff: NE
 			27: Cliff
+				Attributes:
+					Cliff: NE
 			28: Cliff
+				Attributes:
+					Cliff: NE
 			29: Grass
 			30: Dirt
 			31: Dirt
@@ -3704,30 +5097,58 @@ Templates:
 			2: Grass
 			3: Grass
 			4: Cliff
+				Attributes:
+					Cliff: NW
 			5: Dirt
 			6: Grass
 			7: Grass
 			8: Grass
 			9: Cliff
+				Attributes:
+					Cliff: NW
 			10: Cliff
+				Attributes:
+					Cliff: NW
 			11: Dirt
 			12: Grass
 			13: Grass
 			14: Cliff
+				Attributes:
+					Cliff: NW
 			15: Cliff
+				Attributes:
+					Cliff: NW
 			16: Cliff
+				Attributes:
+					Cliff: NW
 			17: Dirt
 			18: Grass
 			19: Cliff
+				Attributes:
+					Cliff: NW
 			20: Cliff
+				Attributes:
+					Cliff: NW
 			21: Cliff
+				Attributes:
+					Cliff: NW
 			22: Cliff
+				Attributes:
+					Cliff: NW
 			23: Dirt
 			24: Grass
 			25: Cliff
+				Attributes:
+					Cliff: NW
 			26: Cliff
+				Attributes:
+					Cliff: NW
 			27: Cliff
+				Attributes:
+					Cliff: NW
 			28: Cliff
+				Attributes:
+					Cliff: NW
 			29: Dirt
 			30: Grass
 			31: Dirt
@@ -3745,22 +5166,44 @@ Templates:
 		Tiles:
 			0: Dirt
 			1: Cliff
+				Attributes:
+					Cliff: SW
 			2: Cliff
+				Attributes:
+					Cliff: SW
 			3: Dirt
 			4: Cliff
+				Attributes:
+					Cliff: SW
 			5: Cliff
+				Attributes:
+					Cliff: W
 			6: Cliff
+				Attributes:
+					Cliff: W
 			7: Dirt
 			8: Cliff
+				Attributes:
+					Cliff: W
 			9: Cliff
+				Attributes:
+					Cliff: W
 			10: Cliff
+				Attributes:
+					Cliff: W
 			11: Dirt
 			12: Grass
 			13: Cliff
+				Attributes:
+					Cliff: W
 			14: Cliff
+				Attributes:
+					Cliff: W
 			15: Dirt
 			16: Grass
 			17: Cliff
+				Attributes:
+					Cliff: W
 			18: Dirt
 			19: Dirt
 			20: Grass
@@ -4685,9 +6128,17 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Block: Full
 			1: Cliff
+				Attributes:
+					Block: Full
 			2: Cliff
+				Attributes:
+					Block: Full
 			3: Cliff
+				Attributes:
+					Block: Full
 
 	Template@1028:
 		Id: 1028
@@ -4697,9 +6148,15 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Block: Full
 			1: Cliff
+				Attributes:
+					Block: Full
 			2: Cliff
 			3: Cliff
+				Attributes:
+					Block: Full
 			4: Cliff
 			5: Cliff
 
@@ -4711,9 +6168,15 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Block: Full
 			1: Cliff
+				Attributes:
+					Block: Full
 			2: Cliff
 			3: Cliff
+				Attributes:
+					Block: Full
 
 	Template@1031:
 		Id: 1031
@@ -4724,12 +6187,22 @@ Templates:
 		Tiles:
 			0: Cliff
 			1: Cliff
+				Attributes:
+					Block: Full
 			2: Cliff
 			3: Cliff
+				Attributes:
+					Block: Full
 			4: Cliff
+				Attributes:
+					Block: Full
 			5: Cliff
+				Attributes:
+					Block: Full
 			6: Cliff
 			7: Cliff
+				Attributes:
+					Block: Full
 			8: Cliff
 
 	Template@1032:
@@ -4741,12 +6214,20 @@ Templates:
 		Tiles:
 			0: Cliff
 			1: Cliff
+				Attributes:
+					Block: Full
 			2: Cliff
 			3: Cliff
 			4: Cliff
+				Attributes:
+					Block: Full
 			5: Cliff
+				Attributes:
+					Block: Full
 			6: Cliff
 			7: Cliff
+				Attributes:
+					Block: Full
 			8: Cliff
 
 	Template@1034:
@@ -4831,9 +6312,17 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Block: Full
 			1: Cliff
+				Attributes:
+					Block: Full
 			2: Cliff
+				Attributes:
+					Block: Full
 			3: Cliff
+				Attributes:
+					Block: Full
 
 	Template@1042:
 		Id: 1042
@@ -4980,33 +6469,87 @@ Templates:
 		Palette: openkrush
 		Tiles:
 			0: Cliff
+				Attributes:
+					Cliff: N
 			1: Cliff
+				Attributes:
+					Cliff: N
 			2: Cliff
+				Attributes:
+					Cliff: N
 			3: Cliff
+				Attributes:
+					Cliff: N
 			4: Cliff
+				Attributes:
+					Cliff: N
 			5: Cliff
+				Attributes:
+					Cliff: N
 			6: Cliff
+				Attributes:
+					Cliff: N
 			7: Cliff
+				Attributes:
+					Cliff: N
 			8: Cliff
+				Attributes:
+					Cliff: N
 			9: Cliff
+				Attributes:
+					Cliff: N
 			10: Cliff
+				Attributes:
+					Cliff: N
 			11: Cliff
+				Attributes:
+					Cliff: N
 			12: Cliff
+				Attributes:
+					Cliff: N
 			13: Cliff
+				Attributes:
+					Cliff: N
 			14: Cliff
+				Attributes:
+					Cliff: N
 			15: Cliff
+				Attributes:
+					Cliff: N
 			16: Cliff
+				Attributes:
+					Cliff: N
 			17: Cliff
+				Attributes:
+					Cliff: N
 			18: Cliff
+				Attributes:
+					Cliff: N
 			19: Grass
 			20: Cliff
+				Attributes:
+					Cliff: N
 			21: Cliff
+				Attributes:
+					Cliff: N
 			22: Cliff
+				Attributes:
+					Cliff: N
 			23: Cliff
+				Attributes:
+					Cliff: N
 			24: Cliff
+				Attributes:
+					Cliff: N
 			25: Cliff
+				Attributes:
+					Cliff: N
 			26: Cliff
+				Attributes:
+					Cliff: N
 			27: Cliff
+				Attributes:
+					Cliff: N
 			28: Grass
 			29: Grass
 			33: Grass
@@ -8928,4 +10471,3 @@ Templates:
 			1: Grass
 			2: Grass
 			3: Grass
-

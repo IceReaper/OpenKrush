@@ -18,10 +18,13 @@ using Common.Widgets;
 
 public sealed class BomberButtonWidget : SidebarButtonWidget
 {
+	[FluentReference]
+	private const string Tooltip = "button-sidebar-aircrafts-tooltip";
+
 	public BomberButtonWidget(SidebarWidget sidebar)
 		: base(sidebar, "button")
 	{
-		this.TooltipTitle = "Aircrafts";
+		this.TooltipTitle = FluentProvider.GetMessage(BomberButtonWidget.Tooltip);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)
@@ -104,7 +107,7 @@ public sealed class BomberButtonWidget : SidebarButtonWidget
 					ClickedRight = null,
 					IsActive = () => this.Sidebar.IngameUi.World.OrderGenerator is SelectGenericPowerTarget og && og.OrderKey == power.Key,
 					IsFocused = () => false,
-					TooltipTitle = power.Info.Description,
+					TooltipTitle = FluentProvider.GetMessage(power.Info.Description),
 					TooltipText = null
 				};
 

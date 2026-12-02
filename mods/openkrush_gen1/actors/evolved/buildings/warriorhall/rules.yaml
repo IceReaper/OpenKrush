@@ -3,7 +3,7 @@ evolved_building_warriorhall:
 	Inherits@2: ^produces_infantry
 	Inherits@3: ^researchable
 	Tooltip:
-		Name: Warrior Hall
+		Name: actor-evolved-building-warriorhall.name
 	Valued:
 		Cost: 500
 	Health:
@@ -22,11 +22,6 @@ evolved_building_warriorhall:
 		Dimensions: 4,4
 		Footprint: =xxx xxxx =xx= ====
 		LocalCenterOffset: 0,-500,0
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1024, -1336
-			BottomRight: 1024, 656
-		TargetableOffsets: 0,-512,0, 0,512,0, 1438,-512,0, 1438,512,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 3072, 2048, -512, -512
 	AdvancedSelectionDecorations:

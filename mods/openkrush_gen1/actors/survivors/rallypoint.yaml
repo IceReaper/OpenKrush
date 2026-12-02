@@ -1,8 +1,10 @@
 survivors_rallypoint:
-	flag: actors/survivors/rallypoint.png
+	flag:
+		Filename: actors/survivors/rallypoint.png
 		Length: 8
 		Tick: 100
 		Offset: 6,-12
 		ZOffset: 500
-	circles: actors/survivors/rallypoint.png
+	circles:
+		Filename: actors/survivors/rallypoint.png
 		Start: 8

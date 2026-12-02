@@ -14,4 +14,4 @@
 	GrantExternalConditionToProduced:
 		Condition: produced
 	TooltipDescription:
-		Description: Produces vehicles
+		Description: meta-produces-vehicles.description

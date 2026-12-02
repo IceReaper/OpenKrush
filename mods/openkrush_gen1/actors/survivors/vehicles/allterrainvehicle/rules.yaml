@@ -3,7 +3,7 @@ survivors_vehicle_allterrainvehicle:
 	Inherits@2: ^CoreTurret
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: All-Terrain Vehicle
+		Name: actor-survivors-vehicle-allterrainvehicle.name
 	Valued:
 		Cost: 500
 	Health:
@@ -15,7 +15,7 @@ survivors_vehicle_allterrainvehicle:
 		Prerequisites: survivors_vehicles
 		BuildDuration: 300
 		Level: 1
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:

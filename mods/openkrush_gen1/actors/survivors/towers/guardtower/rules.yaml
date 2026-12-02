@@ -2,7 +2,7 @@ survivors_tower_guardtower:
 	Inherits@1: ^CoreTower
 	Inherits@2: ^has_muzzle
 	Tooltip:
-		Name: Guard Tower
+		Name: actor-survivors-tower-guardtower.name
 	Valued:
 		Cost: 750
 	Health:
@@ -11,7 +11,7 @@ survivors_tower_guardtower:
 		Prerequisites: survivors_towers
 		BuildDuration: 500
 		Level: 1
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 10c0
 	OffsetsArmament:
 		MuzzlePalette:

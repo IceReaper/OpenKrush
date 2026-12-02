@@ -2,7 +2,7 @@ bunker_vehicles_gorttherobot:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreTurret
 	Tooltip:
-		Name: Gort The Robot
+		Name: actor-bunker-vehicles-gorttherobot.name
 	OffsetsArmament:
 		MuzzlePalette: openkrush
 		Weapon: bunker_vehicles_gorttherobot
@@ -25,7 +25,7 @@ bunker_vehicles_gorttherobot:
 	Mobile:
 		Speed: 50
 		TurnSpeed: 32
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 8c0
 	AdvancedSelectionDecorations:
 		Offset: 0,-47

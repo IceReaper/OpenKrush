@@ -2,7 +2,7 @@ bunker_vehicles_sentineldroid:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreTurret
 	Tooltip:
-		Name: Sentinel Droid
+		Name: actor-bunker-vehicles-sentineldroid.name
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: bunker_vehicles_sentineldroid
@@ -23,7 +23,7 @@ bunker_vehicles_sentineldroid:
 	Mobile:
 		Speed: 50
 		TurnSpeed: 32
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 8c0
 	AdvancedSelectionDecorations:
 		Offset: 0,-7

@@ -1,24 +1,31 @@
 evolved_building_menagerie:
-	damaged-idle: sprites.lvl|Menagerie.mobd
+	damaged-idle:
+		Filename: sprites.lvl|Menagerie.mobd
 		Offset: -2,-35
 		ZOffset: -500
-	idle: sprites.lvl|Menagerie.mobd
+	idle:
+		Filename: sprites.lvl|Menagerie.mobd
 		Start: 1
 		Offset: -2,-35
 		ZOffset: -500
-	make0: sprites.lvl|Menagerie.mobd
-		Start: 11
+	make0:
+		Filename: sprites.lvl|Menagerie.mobd
+		Start: 2
 		Offset: -2,-35
 		ZOffset: -500
-	make1: sprites.lvl|Menagerie.mobd
-		Start: 12
+	make1:
+		Filename: sprites.lvl|Menagerie.mobd
+		Start: 3
 		Offset: -2,-35
 		ZOffset: -500
-	make2: sprites.lvl|Menagerie.mobd
-		Start: 13
+	make2:
+		Filename: sprites.lvl|Menagerie.mobd
+		Start: 4
 		Offset: -2,-35
 		ZOffset: -500
-	critical-idle: actors/evolved/buildings/menagerie/frames.png
+	critical-idle:
+		Filename: actors/evolved/buildings/menagerie/frames.png
 		Offset: -2,-35
 		ZOffset: -500
-	icon: actors/evolved/buildings/menagerie/icon.png
+	icon:
+		Filename: actors/evolved/buildings/menagerie/icon.png

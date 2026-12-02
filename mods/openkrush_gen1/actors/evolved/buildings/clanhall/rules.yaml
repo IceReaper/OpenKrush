@@ -4,7 +4,7 @@ evolved_building_clanhall:
 	Inherits@3: ^animated_building
 	Inherits@4: ^researchable
 	Tooltip:
-		Name: Clanhall
+		Name: actor-evolved-building-clanhall.name
 	Valued:
 		Cost: 1250
 	Health:
@@ -29,11 +29,6 @@ evolved_building_clanhall:
 	Building:
 		Dimensions: 5,4
 		Footprint: =xxx= xxxx= xxxx= =====
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1536, -2048
-			BottomRight: 1536, 1024
-		TargetableOffsets: -300,-800,0, 300,-300,0, 900,500,0, 1300,-300,0, 1600,400,0, 1800,1024,0, 2458,100,0, 2800,700,0, 2500,1224,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 3072, 3072, 0, -512
 	AdvancedSelectionDecorations:

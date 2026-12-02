@@ -1,7 +1,7 @@
 survivors_tower_missilebattery:
 	Inherits: ^CoreTower
 	Tooltip:
-		Name: Missile Battery
+		Name: actor-survivors-tower-missilebattery.name
 	Valued:
 		Cost: 1500
 	Health:
@@ -10,7 +10,7 @@ survivors_tower_missilebattery:
 		Prerequisites: survivors_towers
 		BuildDuration: 850
 		Level: 3
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 10c0
 	OffsetsArmament:
 		MuzzlePalette:

@@ -24,8 +24,26 @@ public class OilAmountInfo : TraitInfo, ILobbyOptions
 {
 	public const string Id = "OilAmount";
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-oil-amount.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-oil-amount.description";
+
 	public readonly int[] OilAmounts = { 25000, 50000, 75000, 100000, -1 };
-	public readonly string[] OilAmountNames = { "Scarce", "Normal", "Abundant", "Maximum", "Infinite" };
+
+	[FluentReference]
+	[Desc("Lobby labels of the OilAmounts entries, in the same order.")]
+	public readonly string[] OilAmountNames =
+	{
+		"options-oil-amount.scarce", "options-oil-amount.normal", "options-oil-amount.abundant", "options-oil-amount.maximum",
+		"options-oil-amount.infinite"
+	};
+
+	[Desc("Preselected entry of OilAmounts.")]
+	public readonly int DefaultOilAmount = 50000;
 
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
@@ -34,16 +52,15 @@ public class OilAmountInfo : TraitInfo, ILobbyOptions
 		for (var i = 0; i < this.OilAmountNames.Length; i++)
 			values.Add(this.OilAmounts[i].ToString(), this.OilAmountNames[i]);
 
-		var standard = this.OilAmounts[this.OilAmountNames.IndexOf("Normal")];
-
 		yield return new(
+			mapPreview,
 			OilAmountInfo.Id,
-			"Amount",
-			"Amount of oil every OilPatch contains.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
 			new ReadOnlyDictionary<string, string>(values),
-			standard.ToString(),
+			this.DefaultOilAmount.ToString(),
 			false,
 			OilPatchInfo.LobbyOptionsCategory
 		);
@@ -67,7 +84,6 @@ public class OilAmount : INotifyCreated
 
 	void INotifyCreated.Created(Actor self)
 	{
-		var standard = this.info.OilAmounts[this.info.OilAmountNames.IndexOf("Normal")];
-		this.Amount = int.Parse(self.World.LobbyInfo.GlobalSettings.OptionOrDefault(OilAmountInfo.Id, standard.ToString()));
+		this.Amount = int.Parse(self.World.LobbyInfo.GlobalSettings.OptionOrDefault(OilAmountInfo.Id, this.info.DefaultOilAmount.ToString()));
 	}
 }

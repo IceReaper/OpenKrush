@@ -2,7 +2,7 @@ evolved_vehicle_warmastodon:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreTurret
 	Tooltip:
-		Name: War Mastodon
+		Name: actor-evolved-vehicle-warmastodon.name
 	Valued:
 		Cost: 900
 	Health:
@@ -14,7 +14,7 @@ evolved_vehicle_warmastodon:
 		Prerequisites: evolved_beasts
 		BuildDuration: 650
 		Level: 3
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	Voiced:
 		VoiceSet: evolved_vehicle_warmastodon

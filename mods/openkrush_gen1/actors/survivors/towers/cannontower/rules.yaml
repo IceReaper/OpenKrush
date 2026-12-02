@@ -1,7 +1,7 @@
 survivors_tower_cannontower:
 	Inherits: ^CoreTower
 	Tooltip:
-		Name: Cannon Tower
+		Name: actor-survivors-tower-cannontower.name
 	Valued:
 		Cost: 2500
 	Health:
@@ -10,7 +10,7 @@ survivors_tower_cannontower:
 		Prerequisites: survivors_towers
 		BuildDuration: 1200
 		Level: 4
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 10c0
 	OffsetsArmament@1:
 		MuzzlePalette:

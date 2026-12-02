@@ -1,6 +1,6 @@
 Player:
 	ModularBot:
-		Name: Computer
+		Name: bot-computer.name
 		Type: computer
 	GrantConditionOnBotOwner:
 		Condition: enable-ai

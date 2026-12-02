@@ -1,8 +1,10 @@
 evolved_rallypoint:
-	flag: actors/evolved/rallypoint.png
+	flag:
+		Filename: actors/evolved/rallypoint.png
 		Length: 6
 		Tick: 100
 		Offset: -1,-10
 		ZOffset: 500
-	circles: actors/evolved/rallypoint.png
+	circles:
+		Filename: actors/evolved/rallypoint.png
 		Start: 6

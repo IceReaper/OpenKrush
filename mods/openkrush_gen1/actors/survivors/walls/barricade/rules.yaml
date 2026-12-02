@@ -1,7 +1,7 @@
 survivors_wall_barricade:
 	Inherits: ^CoreWall
 	Tooltip:
-		Name: Barricade
+		Name: actor-survivors-wall-barricade.name
 	Valued:
 		Cost: 200
 	Health:

@@ -3,14 +3,14 @@ survivors_infantry_elpresidente:
 	Inherits@2: ^CoreArmedSelf
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: El Presidente
+		Name: actor-survivors-infantry-elpresidente.name
 	Valued:
 		Cost: 450
 	Health:
 		HP: 600
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	-Sacrificable:
 	OffsetsArmament:

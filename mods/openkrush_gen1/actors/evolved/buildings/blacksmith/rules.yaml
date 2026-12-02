@@ -4,7 +4,7 @@ evolved_building_blacksmith:
 	Inherits@3: ^animated_building
 	Inherits@4: ^researchable
 	Tooltip:
-		Name: Blacksmith
+		Name: actor-evolved-building-blacksmith.name
 	Valued:
 		Cost: 1500
 	Health:
@@ -22,11 +22,6 @@ evolved_building_blacksmith:
 	Building:
 		Dimensions: 5,3
 		Footprint: xxxxx ===== =====
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1536, -1536
-			BottomRight: 1536, -512
-		TargetableOffsets: 1638,-1024,0, 1638,0,0, 1638,1024,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 4096, 1536, 0, -1280
 	AdvancedSelectionDecorations:

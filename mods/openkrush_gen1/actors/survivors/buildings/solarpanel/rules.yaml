@@ -3,7 +3,7 @@ survivors_building_solarpanel:
 	Inherits@2: ^produces_resources
 	Inherits@3: ^animated_building
 	Tooltip:
-		Name: Solar Panel
+		Name: actor-survivors-building-solarpanel.name
 	Valued:
 		Cost: 750
 	Health:
@@ -20,11 +20,6 @@ survivors_building_solarpanel:
 	Building:
 		Dimensions: 2,2
 		Footprint: == xx
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1024, -1024
-			BottomRight: 1024, 1024
-		TargetableOffsets: 300,-300,0, 300,300,0, -600,-300,0, -600,300,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 1600, 1600, 0, 0
 	AdvancedSelectionDecorations:
@@ -33,7 +28,7 @@ survivors_building_solarpanel:
 		Interval: 50
 		Amount: 20
 	# Building too small for regular explosions.
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieSmallBuilding
 		EmptyWeapon: dieSmallBuilding
 	ExplosionOnDamageTransition@Heavy:

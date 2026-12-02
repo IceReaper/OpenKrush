@@ -1,39 +1,39 @@
 ProductionInfantry: T
-	Description: Infantry
+	Description: hotkey-description-productioninfantry
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 ProductionVehicles: Y
-	Description: Vehicles
+	Description: hotkey-description-productionvehicles
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 ProductionConstructibles: 
-	Description: Constructibles
+	Description: hotkey-description-productionconstructibles
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 ProductionAircrafts: U
-	Description: Aircrafts
+	Description: hotkey-description-productionaircrafts
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 ProductionBuildings: E
-	Description: Buildings
+	Description: hotkey-description-productionbuildings
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 ProductionTowers: R
-	Description: Towers
+	Description: hotkey-description-productiontowers
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 ProductionWalls: R ALT
-	Description: Walls
+	Description: hotkey-description-productionwalls
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player
 
 Superweapons: U
-	Description: Superweapons
+	Description: hotkey-description-superweapons
 	Types: ProductionSlot
-	Contexts: Player
+	Contexts: player

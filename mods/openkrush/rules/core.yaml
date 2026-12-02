@@ -32,6 +32,8 @@
 
 # Base for all movable units.
 ^CoreUnit:
+	# Counted in the observer statistics.
+	UpdatesPlayerStatistics:
 	Inherits: ^CoreVisibleActor
 	# Required to trigger VoiceAnnouncement only after producing.
 	ExternalCondition@PRODUCED:
@@ -75,6 +77,8 @@
 
 # Base for all buildings, towers and walls.
 ^CoreConstruction:
+	# Counted in the observer statistics.
+	UpdatesPlayerStatistics:
 	Inherits: ^CoreVisibleActor
 	# Last seen state of a building will be rendered under fog, instead of using the default hiding behavior.
 	-HiddenUnderFog:
@@ -105,8 +109,15 @@
 	# Constructions should explode when owner lost the game.
 	OwnerLostAction:
 		Action: Kill
-	# No projectiles can pass through a construction.
+	# No projectiles can pass through a construction, except over its passable footprint cells.
 	BlocksProjectiles:
+		OccupiedFootprintOnly: true
+	# Damage hits the same cells which block projectiles, so whatever stops a shot also takes its damage. Shots
+	# aim at those cells too, wherever the building's center lies.
+	HitShape:
+		Type: Footprint
+		UseTargetableCellsOffsets: true
+		TargetableOffsets:
 	# Show preview on placement.
 	ActorPreviewPlaceBuildingPreview:
 		PreviewAlpha: 0.5
@@ -135,7 +146,7 @@
 	MustBeDestroyed:
 		RequiredForShortGame: true
 	# If a building is destroyed, it should play an animation...
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieBuilding
 		EmptyWeapon: dieBuilding
 	ExplosionOnDamageTransition@Heavy:
@@ -150,7 +161,7 @@
 	ShakeOnDeath:
 		Intensity: 10
 	# The view radius of buildings.
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	# Making buildings actualy buildable.
 	TechLevelBuildable:
@@ -201,12 +212,7 @@
 	Building:
 		Dimensions: 2,2
 		Footprint: xx==
-	# Correct Hitshape and selection box for all towers
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1024, -1024
-			BottomRight: 1024, 0
-		TargetableOffsets: 819,-512,0, 819,512,0
+	# Correct selection box for all towers.
 	Selectable:
 		Bounds: 2048, 2048, 0, -512
 	# Require other actor nearby which provides buildable area in order to place a tower.
@@ -214,7 +220,7 @@
 		AreaTypes: defence
 		Adjacent: 4
 	# Towers will show an explosion upon being destroyed.
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieTower
 		EmptyWeapon: dieTower
 	ExplosionOnDamageTransition@Heavy:
@@ -244,22 +250,19 @@
 # Base for all walls.
 ^CoreWall:
 	Inherits: ^CoreConstruction
+	# Technicians do not repair walls.
+	-TechnicianRepairable:
 	# A wall is always 1 tile in size.
 	Building:
 		Dimensions: 1,1
 		Footprint: x
-	# Correct Hitshape
-	HitShape:
-		Type: Rectangle
-			TopLeft: -512, -512
-			BottomRight: 512, 512
 	Selectable:
 		Bounds: 1024, 1024, 0, 0
 	# Walls do visualy connect with adjecent walls.
 	-WithSpriteBody:
 	WithWallSpriteBody:
 	# Walls will show an explosion when destroyed.
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieWall
 		EmptyWeapon: dieWall
 	ExplosionOnDamageTransition@Heavy:
@@ -274,7 +277,7 @@
 	MapEditorData:
 		Categories: Walls
 	# The view radius of walls.
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 1c0
 	# Make walls actually buildable.
 	TechLevelBuildable:
@@ -298,6 +301,8 @@
 
 # Base for all infantry.
 ^CoreInfantry:
+	# Buildings and walls stop shots, so units move to a clear line of fire instead of shooting into them.
+	RepositionsForLineOfFire:
 	Inherits: ^CoreUnit
 	# Applying "infantry"-damage to all actors based on this.
 	Armor:
@@ -354,6 +359,8 @@
 
 # Base for all vehicles
 ^CoreVehicle:
+	# Buildings and walls stop shots, so units move to a clear line of fire instead of shooting into them.
+	RepositionsForLineOfFire:
 	Inherits: ^CoreUnit
 	Armor:
 		Type: vehicle
@@ -366,7 +373,7 @@
 	# Vehicles have an animation while moving.
 	WithMoveAnimation:
 	# Destroying a vehicle always causes an explosion.
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieVehicle
 		EmptyWeapon: dieVehicle
 	# Group all vehicles in the map editor.
@@ -428,7 +435,7 @@
 	Mobile:
 		Locomotor: vehicleNonCrushing
 	# Uses smaller explosion
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieVehicleLight
 		EmptyWeapon: dieVehicleLight
 
@@ -453,7 +460,7 @@
 	#	Type: Circle
 	#		Radius: 1024
 	# Uses larger explosion
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieVehicleHeavy
 		EmptyWeapon: dieVehicleHeavy
 

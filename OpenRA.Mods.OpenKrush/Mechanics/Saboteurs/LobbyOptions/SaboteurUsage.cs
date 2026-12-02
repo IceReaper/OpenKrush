@@ -32,20 +32,32 @@ public class SaboteurUsageInfo : TraitInfo, ILobbyOptions
 	public const string Id = "SaboteurUsage";
 	public const SaboteurUsageType Default = SaboteurUsageType.Conquer;
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-saboteur-usage.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-saboteur-usage.description";
+
+	[FieldLoader.Ignore]
+	[FluentReference(LintDictionaryReference.Values)]
+	public readonly Dictionary<SaboteurUsageType, string> Values = new()
+	{
+		{ SaboteurUsageType.Destroy, "options-saboteur-usage.destroy" },
+		{ SaboteurUsageType.Conquer, "options-saboteur-usage.conquer" }
+	};
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		yield return new(
+			mapPreview,
 			SaboteurUsageInfo.Id,
-			"Usage",
-			"What happens when a saboteur conquers a building.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
-			new ReadOnlyDictionary<string, string>(
-				new Dictionary<SaboteurUsageType, string> { { SaboteurUsageType.Destroy, "Destroy" }, { SaboteurUsageType.Conquer, "Conquer" } }.ToDictionary(
-					e => e.Key.ToString(),
-					e => e.Value
-				)
-			),
+			new ReadOnlyDictionary<string, string>(this.Values.ToDictionary(e => e.Key.ToString(), e => e.Value)),
 			SaboteurUsageInfo.Default.ToString(),
 			false,
 			SaboteurUsageInfo.LobbyOptionsCategory

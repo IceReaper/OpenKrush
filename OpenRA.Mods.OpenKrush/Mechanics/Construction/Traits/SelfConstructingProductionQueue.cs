@@ -127,12 +127,13 @@ public class SelfConstructingProductionQueue : AdvancedProductionQueue
 					.Any(providesPrerequisite => buildable.Prerequisites.Contains(providesPrerequisite.Prerequisite)))
 					return false;
 
-				if (buildable is not TechLevelBuildableInfo)
+				if (buildable is not TechLevelBuildableInfo techLevelBuildable)
 					return true;
 
+				// Producers which cannot be researched, like conquered neutral buildings, only offer the basics.
 				var researchable = producer.TraitOrDefault<Researchable>();
 
-				return researchable.IsResearched(TechLevelBuildableInfo.Prefix + prod.Name);
+				return researchable?.IsResearched(TechLevelBuildableInfo.Prefix + prod.Name) ?? techLevelBuildable.Level <= 0;
 			}
 		);
 	}

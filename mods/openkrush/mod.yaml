@@ -3,4 +3,8 @@ Metadata:
 	Version: {DEV_VERSION}
 	Hidden: true
 
+FileSystem: DefaultFileSystem
+	Packages:
+		$openkrush: openkrush
+
 LoadScreen:

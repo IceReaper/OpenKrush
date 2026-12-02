@@ -7,6 +7,8 @@
 
 # Ingame specific player setup.
 Player:
+	# Feeds the observer army overview and statistics graphs.
+	PlayerStatistics:
 	Inherits: ^CorePlayer
 	# Developer debug menu
 	DeveloperMode:
@@ -50,6 +52,10 @@ EditorPlayer:
 ^CoreWorld:
 	# Make palettes usable in the world.
 	Inherits: ^Palettes
+	# Cliffs and blocking tiles of the tileset stop sight and shots.
+	TerrainAttributes:
+	# Chat command /terrain-attributes shows them, the map editor always does.
+	TerrainAttributesOverlay:
 	# Always render the world.
 	AlwaysVisible:
 	# Required for interaction between game window and input with the map.
@@ -67,7 +73,7 @@ EditorPlayer:
 		ShroudBlend: Multiply
 	# Random faction setup.
 	Faction@Random:
-		Name: Any
+		Name: faction-random.name
 		InternalName: Random
 		Side: Random
 	# Required for UI to load.
@@ -96,6 +102,9 @@ World:
 	BuildingInfluence:
 	# Pathfinding requirement.
 	PathFinder:
+	# Required by the pathfinder debug overlays of the observer and debug menus.
+	PathFinderOverlay:
+	HierarchicalPathFinderOverlay:
 	# Support for prespawned actors.
 	SpawnMapActors:
 	# Default game settings: gamespeed, techlevel, shortgame.
@@ -106,7 +115,7 @@ World:
 	CreateMapPlayers:
 	# Required to spawn player units at spawnpoint.
 	SpawnStartingUnits:
-		DropdownLabel: Units
+		DropdownLabel: dropdown-starting-units-short.label
 		StartingUnitsClass: support
 	# Cheat protection.
 	ValidateOrder:
@@ -167,8 +176,6 @@ EditorWorld:
 	Inherits: ^CoreWorld
 	# Displays actors in editor.
 	EditorActorLayer:
-	# Selecting, Copying, Pasting Support for map editor.
-	EditorSelectionLayer:
 	# Cursor attached stuff.
 	EditorCursorLayer:
 	# Undo / Redo support.
@@ -177,3 +184,4 @@ EditorWorld:
 	BuildableTerrainOverlay:
 		AllowedTerrainTypes: clear
 		Palette: openkrush
+	MarkerLayerOverlay:

@@ -5,6 +5,8 @@ evolved_tower_rotarycannon:
 	BurstDelays: 3
 	ReloadDelay: 4
 	Projectile: InstantHit
+		# Cannon towers fire in an arc over buildings and walls.
+		Blockable: false
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 45

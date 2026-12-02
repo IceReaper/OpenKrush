@@ -1,0 +1,5 @@
+# Build progress overlay for the observer production icons of the engine.
+clock:
+	idle:
+		Filename: chrome/clock/clock.png
+		Length: *

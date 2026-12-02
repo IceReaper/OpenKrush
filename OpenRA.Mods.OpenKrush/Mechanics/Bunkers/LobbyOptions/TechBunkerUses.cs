@@ -31,18 +31,32 @@ public class TechBunkerUsesInfo : TraitInfo, ILobbyOptions
 	public const string Id = "TechBunkerUses";
 	public const TechBunkerUsesType Default = TechBunkerUsesType.Infinitely;
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-tech-bunker-uses.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-tech-bunker-uses.description";
+
+	[FieldLoader.Ignore]
+	[FluentReference(LintDictionaryReference.Values)]
+	public readonly Dictionary<TechBunkerUsesType, string> Values = new()
+	{
+		{ TechBunkerUsesType.Once, "options-tech-bunker-uses.once" },
+		{ TechBunkerUsesType.Infinitely, "options-tech-bunker-uses.infinitely" }
+	};
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		yield return new(
+			mapPreview,
 			TechBunkerUsesInfo.Id,
-			"Uses",
-			"How many times a TechBunker can be used.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
-			new ReadOnlyDictionary<string, string>(
-				new Dictionary<TechBunkerUsesType, string> { { TechBunkerUsesType.Once, "Once" }, { TechBunkerUsesType.Infinitely, "Infinitely" } }
-					.ToDictionary(e => e.Key.ToString(), e => e.Value)
-			),
+			new ReadOnlyDictionary<string, string>(this.Values.ToDictionary(e => e.Key.ToString(), e => e.Value)),
 			TechBunkerUsesInfo.Default.ToString(),
 			false,
 			TechBunkerInfo.LobbyOptionsCategory

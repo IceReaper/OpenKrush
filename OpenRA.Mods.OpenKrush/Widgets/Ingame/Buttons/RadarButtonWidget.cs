@@ -19,12 +19,15 @@ using Traits;
 
 public class RadarButtonWidget : SidebarButtonWidget
 {
+	[FluentReference]
+	private const string Tooltip = "button-sidebar-radar-tooltip";
+
 	private bool hasRadar;
 
 	public RadarButtonWidget(SidebarWidget sidebar)
 		: base(sidebar, "button")
 	{
-		this.TooltipTitle = "Radar";
+		this.TooltipTitle = FluentProvider.GetMessage(RadarButtonWidget.Tooltip);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)

@@ -11,6 +11,8 @@ survivors_tower_cannontower:
 		TrailPalette: openkrush
 		Sequences: projectile
 		Speed: 450
+		# Cannon towers fire in an arc over buildings and walls.
+		Blockable: false
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 86

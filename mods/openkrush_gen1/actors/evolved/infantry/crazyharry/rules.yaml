@@ -3,14 +3,14 @@ evolved_infantry_crazyharry:
 	Inherits@2: ^CoreArmedSelf
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: Crazy Harry
+		Name: actor-evolved-infantry-crazyharry.name
 	Valued:
 		Cost: 250
 	Health:
 		HP: 650
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry

@@ -1,25 +1,33 @@
 survivors_tower_cannontower:
-	shoot: sprites.lvl|CannonTower.mobd
+	shoot:
+		Filename: sprites.lvl|CannonTower.mobd
 		Length: 3
 		Tick: 160
 		Facings: -16
 		Offset: 0,-10
-	turret: sprites.lvl|CannonTower.mobd
+	turret:
+		Filename: sprites.lvl|CannonTower.mobd
 		Start: 48
 		Facings: -16
 		Offset: 0,-10
-	idle: sprites.lvl|CannonTower.mobd
-		Start: 64
-		Offset: 0,-10
-	make0: sprites.lvl|CannonTower.mobd
+	idle:
+		Filename: sprites.lvl|CannonTower.mobd
 		Start: 65
 		Offset: 0,-10
-	make1: sprites.lvl|CannonTower.mobd
+	make0:
+		Filename: sprites.lvl|CannonTower.mobd
 		Start: 66
 		Offset: 0,-10
-	make2: sprites.lvl|CannonTower.mobd
+	make1:
+		Filename: sprites.lvl|CannonTower.mobd
 		Start: 67
 		Offset: 0,-10
-	damaged-idle: actors/survivors/towers/cannontower/frames.png
+	make2:
+		Filename: sprites.lvl|CannonTower.mobd
+		Start: 68
 		Offset: 0,-10
-	icon: actors/survivors/towers/cannontower/icon.png
+	damaged-idle:
+		Filename: actors/survivors/towers/cannontower/frames.png
+		Offset: 0,-10
+	icon:
+		Filename: actors/survivors/towers/cannontower/icon.png

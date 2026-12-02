@@ -2,7 +2,7 @@ survivors_building_airfield:
 	Inherits@1: ^CoreBuilding
 	Inherits@2: ^grants_superweapon
 	Tooltip:
-		Name: Airfield
+		Name: actor-survivors-building-airfield.name
 	Valued:
 		Cost: 2500
 	Health:
@@ -20,16 +20,15 @@ survivors_building_airfield:
 	Building:
 		Dimensions: 4,4
 		Footprint: =xx= xxxx xxxx =xx=
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1024, -2048
-			BottomRight: 1024, 1024
-		TargetableOffsets: -200,-512,0, -500,512,0, 819,-700,0, 700,300,0, 2300,-450,0, 2000,450,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 3072, 3072, 0, -512
 	AdvancedAirstrikePower:
+		# The OpenKrush sidebar draws icons without a palette, and no beacon poster or direction arrow is used.
+		IconPalette:
+		BeaconPosterPalette:
+		DirectionArrowPalette:
 		UnitType: survivors_aircraft_bomber
-		Description: Wilbur Bomber
+		Description: actor-survivors-building-airfield.airstrikepower-description
 		IconImage: survivors_aircraft_bomber
 		Icon: icon
 		ChargeInterval: 7500

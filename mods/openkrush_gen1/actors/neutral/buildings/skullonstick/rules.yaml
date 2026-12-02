@@ -1,7 +1,7 @@
 neutral_building_skullonstick:
 	Inherits: ^CoreDecoration
 	Tooltip:
-		Name: Skull on stick
+		Name: actor-neutral-building-skullonstick.name
 	Targetable:
 		TargetTypes: Ground
 	Health:
@@ -15,7 +15,7 @@ neutral_building_skullonstick:
 			Radius: 256
 	Selectable:
 		Bounds: 1024, 1024, 0, 0
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: breakWall
 		EmptyWeapon: breakWall
 	FrozenOnDeath:

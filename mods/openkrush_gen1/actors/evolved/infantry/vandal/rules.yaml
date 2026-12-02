@@ -4,14 +4,14 @@ evolved_infantry_vandal:
 	Inherits@3: ^has_muzzle
 	Inherits@4: ^saboteur
 	Tooltip:
-		Name: Vandal
+		Name: actor-evolved-infantry-vandal.name
 	Valued:
 		Cost: 150
 	Health:
 		HP: 500
 	Mobile:
 		Speed: 60
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry

@@ -22,13 +22,16 @@ using Traits;
 
 public class ResearchButtonWidget : SidebarButtonWidget
 {
+	[FluentReference]
+	private const string Tooltip = "button-sidebar-research-tooltip";
+
 	private bool researchAvailable;
 	private bool autoResearchEnabled;
 
 	public ResearchButtonWidget(SidebarWidget sidebar)
 		: base(sidebar, "button")
 	{
-		this.TooltipTitle = "Research";
+		this.TooltipTitle = FluentProvider.GetMessage(ResearchButtonWidget.Tooltip);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)

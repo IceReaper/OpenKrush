@@ -14,4 +14,4 @@
 	GrantExternalConditionToProduced:
 		Condition: produced
 	TooltipDescription:
-		Description: Produces infantry
+		Description: meta-produces-infantry.description

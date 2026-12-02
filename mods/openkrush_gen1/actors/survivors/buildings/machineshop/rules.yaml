@@ -4,7 +4,7 @@ survivors_building_machineshop:
 	Inherits@3: ^animated_building
 	Inherits@4: ^researchable
 	Tooltip:
-		Name: Machine Shop
+		Name: actor-survivors-building-machineshop.name
 	Valued:
 		Cost: 1500
 	Health:
@@ -22,11 +22,6 @@ survivors_building_machineshop:
 	Building:
 		Dimensions: 4,4
 		Footprint: xxxx xxxx ==== ====
-	HitShape:
-		Type: Rectangle
-			TopLeft: -1024, -2048
-			BottomRight: 1024, 0
-		TargetableOffsets: 819,-512,0, 819,512,0, 2458,-512,0, 2458,512,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 3072, 2048, 0, -1536
 	AdvancedSelectionDecorations:

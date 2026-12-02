@@ -2,14 +2,14 @@ survivors_infantry_scout:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Scout
+		Name: actor-survivors-infantry-scout.name
 	Valued:
 		Cost: 50
 	Health:
 		HP: 500
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 6c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

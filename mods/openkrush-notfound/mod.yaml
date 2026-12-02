@@ -1,41 +1,43 @@
 Metadata:
-	Title: Mod Content Manager
+	Title: mod-title
 	Version: {DEV_VERSION}
 	Hidden: true
 
-Packages:
-	^EngineDir
-	^EngineDir|mods/modcontent: modcontent
-	^EngineDir|mods/common: common
+FileSystem: DefaultFileSystem
+	Packages:
+		^EngineDir
+		^EngineDir|mods/common-content: content
+		^EngineDir|mods/common: common
+		$openkrush-notfound: notfound
 
 Rules:
-	modcontent|rules.yaml
+	content|rules.yaml
 
 Cursors:
-	modcontent|cursors.yaml
+	content|cursors.yaml
 
 Chrome:
-	modcontent|chrome.yaml
+	notfound|chrome.yaml
 
-Assemblies:
-	^BinDir|OpenRA.Mods.Common.dll
-	^BinDir|OpenRA.Mods.OpenKrush.dll
+Assemblies: OpenRA.Mods.Common.dll, OpenRA.Mods.OpenKrush.dll
 
 ChromeLayout:
-	modcontent|content.yaml
+	notfound|notfound.yaml
 
 Notifications:
-	modcontent|notifications.yaml
+	content|notifications.yaml
 
 LoadScreen: ModContentLoadScreen
-	Image: ^EngineDir|mods/modcontent/chrome.png
+	Image: notfound|chrome.png
 
 ChromeMetrics:
 	common|metrics.yaml
-	modcontent|metrics.yaml
+	content|metrics.yaml
 
-Translations:
-	common|languages/en.ftl
+FluentMessages:
+	common|fluent/common.ftl
+	content|fluent/content.ftl
+	notfound|fluent/notfound.ftl
 
 Fonts:
 	Tiny:
@@ -70,5 +72,3 @@ SpriteFormats: PngSheet
 TerrainFormat: DefaultTerrain
 
 SpriteSequenceFormat: DefaultSpriteSequence
-
-ModelSequenceFormat: PlaceholderModelSequence

@@ -1,7 +1,7 @@
 evolved_vehicle_derrick:
 	Inherits: ^oil_derrick
 	Tooltip:
-		Name: Derrick
+		Name: actor-evolved-vehicle-derrick.name
 	Valued:
 		Cost: 1000
 	Health:
@@ -13,7 +13,7 @@ evolved_vehicle_derrick:
 		Prerequisites: evolved_vehicles
 		BuildDuration: 500
 		Level: 0
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	DeploysOnActor:
 		IntoActor: evolved_building_drillrig

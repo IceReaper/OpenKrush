@@ -1,7 +1,7 @@
 evolved_wall_skeletalwall:
 	Inherits: ^CoreWall
 	Tooltip:
-		Name: Skeletal Wall
+		Name: actor-evolved-wall-skeletalwall.name
 	Valued:
 		Cost: 200
 	Health:

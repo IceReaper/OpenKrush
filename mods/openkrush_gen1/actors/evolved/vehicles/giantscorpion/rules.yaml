@@ -2,7 +2,7 @@ evolved_vehicle_giantscorpion:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Giant Scorpion
+		Name: actor-evolved-vehicle-giantscorpion.name
 	Valued:
 		Cost: 700
 	Health:
@@ -14,7 +14,7 @@ evolved_vehicle_giantscorpion:
 		Prerequisites: evolved_beasts
 		BuildDuration: 300
 		Level: 2
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	Voiced:
 		VoiceSet: evolved_vehicle_giantscorpion

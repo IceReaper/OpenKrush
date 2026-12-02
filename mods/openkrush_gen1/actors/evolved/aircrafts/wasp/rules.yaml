@@ -2,15 +2,15 @@ evolved_aircraft_wasp:
 	Inherits@1: ^CoreAircraft
 	Inherits@2: ^superweapon_bomber
 	Tooltip:
-		Name: Wasp
+		Name: actor-evolved-aircraft-wasp.name
 	TooltipDescription:
-		Description: Goes boom!
+		Description: actor-evolved-aircraft-wasp.description
 	Health:
 		HP: 1500
 	Aircraft:
 		Speed: 200
 		TurnSpeed: 12
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 		Type: CenterPosition
 	OffsetsArmament:

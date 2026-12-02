@@ -1,22 +1,30 @@
 Metadata:
-	Title: OpenKrush
+	Title: mod-title
 	Version: {DEV_VERSION}
 	Website: https://github.com/IceReaper/OpenKrush/
 	WebIcon32: https://raw.githubusercontent.com/IceReaper/OpenKrush/master/packaging/artwork/icon_32x32.png
-	WindowTitle: OpenKrush
+	WindowTitle: mod-windowtitle
 
 PackageFormats: LvlPackage
 
-Packages:
-	~^SupportDir|Content/openkrush_gen1/: original_gen1
-	^EngineDir
-	$openkrush: openkrush
-	$openkrush_gen1: openkrush_gen1
-	^EngineDir|mods/common: common
-	~original_gen1|fmv: gen1_fmv
-	~original_gen1|sprites.lvl: sprites.lvl
-	~original_gen1|mute.slv: mute.slv
-	~original_gen1|surv.slv: surv.slv
+FileSystem: GameFileSystem
+	SystemPackages:
+		^EngineDir
+		$openkrush: openkrush
+		$openkrush_gen1: openkrush_gen1
+		^EngineDir|mods/common: common
+	Installation:
+		SteamAppId: 1292170
+		GogProductId: 1207659107
+		Executable: kknd.exe
+	InstallationName: kknd1
+	ContentPackages:
+		kknd1|levels/sprite_en.lvl: sprites.lvl
+		~kknd1|fmv: gen1_fmv
+	FallbackPackages:
+		mute.slv: kknd1|levels/sound_en.slv, kknd1|levels/sound.slv
+		surv.slv: kknd1|levels/sound_en.slv, kknd1|levels/sound.slv
+	GameNotFoundMod: openkrush-notfound
 
 ModCredits:
 	ModCreditsFile: openkrush_gen1|CREDITS
@@ -39,6 +47,7 @@ Rules:
 
 Sequences:
 	openkrush|actors/mpspawn/sequences.yaml
+	openkrush|chrome/clock/sequences.yaml
 	openkrush_gen1|actors/oilpatch/sequences.yaml
 
 Weapons:
@@ -61,9 +70,7 @@ Include: tilesets/urban/mod.yaml
 Chrome:
 	openkrush_gen1|chrome.yaml
 
-Assemblies:
-	^BinDir|OpenRA.Mods.Common.dll
-	^BinDir|OpenRA.Mods.OpenKrush.dll
+Assemblies: OpenRA.Mods.Common.dll, OpenRA.Mods.OpenKrush.dll
 
 ChromeLayout:
 	common|chrome/ingame.yaml
@@ -77,10 +84,11 @@ ChromeLayout:
 	common|chrome/ingame-infostats.yaml
 	common|chrome/ingame-info-lobby-options.yaml
 	openkrush|chrome/ingame-menu.yaml
-	common|chrome/ingame-observer.yaml
+	openkrush|chrome/ingame-observer.yaml
 	openkrush|chrome/ingame-player.yaml
 	common|chrome/ingame-perf.yaml
-	common|chrome/ingame-debug.yaml
+	openkrush|chrome/ingame-debug.yaml
+	common|chrome/ingame-debug-hpf.yaml
 	common|chrome/ingame-debuginfo.yaml
 	common|chrome/ingame-infochat.yaml
 	openkrush|chrome/mainmenu.yaml
@@ -112,15 +120,22 @@ ChromeLayout:
 	common|chrome/dropdowns.yaml
 	common|chrome/musicplayer.yaml
 	common|chrome/tooltips.yaml
-	common|chrome/assetbrowser.yaml
+	openkrush|chrome/assetbrowser.yaml
 	common|chrome/missionbrowser.yaml
 	common|chrome/confirmation-dialogs.yaml
 	common|chrome/editor.yaml
 	common|chrome/playerprofile.yaml
 	common|chrome/text-notifications.yaml
 
-Translations:
-	common|languages/en.ftl
+FluentMessages:
+	common|fluent/common.ftl
+	common|fluent/chrome.ftl
+	common|fluent/hotkeys.ftl
+	common|fluent/rules.ftl
+	openkrush|fluent/mod.ftl
+	openkrush|fluent/chrome.ftl
+	openkrush|fluent/hotkeys.ftl
+	openkrush|fluent/rules.ftl
 
 Hotkeys:
 	common|hotkeys/chat.yaml
@@ -138,6 +153,7 @@ LoadScreen: LoadScreen
 
 ServerTraits:
 	LobbyCommands
+	SkirmishLogic
 	PlayerPinger
 	MasterServerPinger
 	LobbySettingsNotification
@@ -199,11 +215,9 @@ SpriteFormats: PngSheet, Mobd, Mapd, Blit
 
 VideoFormats: Vbc
 
-TerrainFormat: DefaultTerrain
+TerrainFormat: KrushTerrain
 
 SpriteSequenceFormat: OffsetsSpriteSequence
-
-ModelSequenceFormat: PlaceholderModelSequence
 
 AssetBrowser:
 	SpriteExtensions: .mobd, .mapd, .blit
@@ -214,53 +228,29 @@ GameSpeeds:
 	DefaultSpeed: default
 	Speeds:
 		slowest:
-			Name: Slowest
+			Name: options-game-speed.slowest
 			Timestep: 80
 			OrderLatency: 2
 		slower:
-			Name: Slower
+			Name: options-game-speed.slower
 			Timestep: 50
 			OrderLatency: 3
 		default:
-			Name: Normal
+			Name: options-game-speed.normal
 			Timestep: 40
 			OrderLatency: 3
 		fast:
-			Name: Fast
+			Name: options-game-speed.fast
 			Timestep: 35
 			OrderLatency: 4
 		faster:
-			Name: Faster
+			Name: options-game-speed.faster
 			Timestep: 30
 			OrderLatency: 4
 		fastest:
-			Name: Fastest
+			Name: options-game-speed.fastest
 			Timestep: 20
 			OrderLatency: 6
-
-ModContent:
-	InstallPromptMessage: OpenKrush requires artwork and audio from the original game.\n\nQuick Install will automatically download this content (without music\nor videos) from a mirror of the 1997 KKnD Xtreme demo release.\n\nAdvanced Install includes options for copying the music, videos, and\nother content from an original game disc or digital installation.
-	QuickDownload: demo
-	HeaderMessage: Game content may be extracted from the original game discs or an\nexisting digital install. OpenKrush can also download the base game\nfiles from an online mirror of the 1997 demo release of KKnD Xtreme.
-	Packages:
-		base: Base Game Files
-			TestFiles: ^SupportDir|Content/openkrush_gen1/sprites.lvl
-			Sources: gog, steam, kknd_english, xtreme_english
-			Required: true
-			Download: demo
-		kknd: Music and Cinematics
-			TestFiles: ^SupportDir|Content/openkrush_gen1/music/surv1.wav
-			Sources: gog, steam, kknd_english, xtreme_english
-		xtreme: Addon Music and Mission Briefings
-			TestFiles: ^SupportDir|Content/openkrush_gen1/music/surv4.wav
-			Sources: gog, steam, xtreme_english
-	Downloads:
-		openkrush_gen1|installer/demo.yaml
-	Sources:
-        openkrush_gen1|installer/gog.yaml
-        openkrush_gen1|installer/steam.yaml
-		openkrush_gen1|installer/kknd_english.yaml
-		openkrush_gen1|installer/xtreme_english.yaml
 
 DiscordService:
 	ApplicationId: 944902326177644544

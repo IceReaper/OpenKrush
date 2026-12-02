@@ -13,7 +13,7 @@
 
 namespace OpenRA.Mods.OpenKrush.Assets.SpriteLoaders;
 
-using Common.Graphics;
+using Common.SpriteLoaders;
 using FileFormats;
 using Graphics;
 using JetBrains.Annotations;
@@ -23,6 +23,21 @@ using Primitives;
 [UsedImplicitly]
 public class MobdLoader : ISpriteLoader
 {
+	// OpenRA needs the same amount of frames per facing, but some original rotational animations lack frames.
+	// Keyed by file name and rotational animation index, the number of times their first frame is repeated.
+	// TODO add the gen2 ones (Worm projectile, ...).
+	private static readonly Dictionary<string, Dictionary<int, int>> MissingFrames = new()
+	{
+		// Facing 3 of the last group: 8 frames instead of 10.
+		{ "Beetle.mobd", new() { { 51, 2 } } },
+
+		// Facings 4 and 5: 8 frames instead of 9.
+		{ "Flame.mobd", new() { { 4, 1 }, { 5, 1 } } },
+
+		// Facing 0 of the last group: 10 frames instead of 11.
+		{ "Gort.mobd", new() { { 48, 1 } } }
+	};
+
 	private class MobdSpriteFrame : ISpriteFrame
 	{
 		public SpriteFrameType Type => SpriteFrameType.Indexed8;
@@ -66,7 +81,18 @@ public class MobdLoader : ISpriteLoader
 		var mobd = new Mobd(segmentStream.BaseStream);
 		var tmp = new List<MobdSpriteFrame>();
 
-		tmp.AddRange(mobd.RotationalAnimations.SelectMany(mobdAnimation => mobdAnimation.Frames, (_, mobdFrame) => new MobdSpriteFrame(mobdFrame)));
+		MobdLoader.MissingFrames.TryGetValue(filename[(filename.LastIndexOf('|') + 1)..], out var missingFrames);
+
+		for (var i = 0; i < mobd.RotationalAnimations.Length; i++)
+		{
+			var animationFrames = mobd.RotationalAnimations[i].Frames.Select(mobdFrame => new MobdSpriteFrame(mobdFrame)).ToList();
+
+			if (missingFrames != null && missingFrames.TryGetValue(i, out var missing))
+				animationFrames.InsertRange(1, Enumerable.Repeat(animationFrames[0], missing));
+
+			tmp.AddRange(animationFrames);
+		}
+
 		tmp.AddRange(mobd.SimpleAnimations.SelectMany(mobdAnimation => mobdAnimation.Frames, (_, mobdFrame) => new MobdSpriteFrame(mobdFrame)));
 
 		uint[]? palette = null;

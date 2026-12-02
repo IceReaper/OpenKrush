@@ -2,14 +2,14 @@ survivors_infantry_rpglauncher:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: RPG Launcher
+		Name: actor-survivors-infantry-rpglauncher.name
 	Valued:
 		Cost: 165
 	Health:
 		HP: 400
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

@@ -1,7 +1,7 @@
 evolved_vehicle_oiltanker:
 	Inherits: ^oil_tanker
 	Tooltip:
-		Name: Oil Tanker
+		Name: actor-evolved-vehicle-oiltanker.name
 	Valued:
 		Cost: 750
 	Health:
@@ -13,7 +13,7 @@ evolved_vehicle_oiltanker:
 		Prerequisites: evolved_vehicles
 		BuildDuration: 600
 		Level: 2
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	AdvancedSelectionDecorations:
 		Offset: 0,-1

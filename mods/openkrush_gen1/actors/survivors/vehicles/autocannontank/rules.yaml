@@ -3,7 +3,7 @@ survivors_vehicle_autocannontank:
 	Inherits@2: ^CoreHeavyVehicle
 	Inherits@3: ^CoreTurret
 	Tooltip:
-		Name: Autocannon Tank
+		Name: actor-survivors-vehicle-autocannontank.name
 	Valued:
 		Cost: 1500
 	Health:
@@ -15,7 +15,7 @@ survivors_vehicle_autocannontank:
 		Prerequisites: survivors_vehicles
 		BuildDuration: 1000
 		Level: 5
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	WithTurretAttackAnimation:
 		Sequence: shoot

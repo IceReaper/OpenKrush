@@ -3,7 +3,7 @@ evolved_vehicle_missilecrab:
 	Inherits@2: ^CoreTurret
 	Inherits@3: ^CoreHeavyVehicle
 	Tooltip:
-		Name: Missile Crab
+		Name: actor-evolved-vehicle-missilecrab.name
 	Valued:
 		Cost: 1500
 	Health:
@@ -15,7 +15,7 @@ evolved_vehicle_missilecrab:
 		Prerequisites: evolved_beasts
 		BuildDuration: 1000
 		Level: 5
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	Voiced:
 		VoiceSet: evolved_vehicle_missilecrab

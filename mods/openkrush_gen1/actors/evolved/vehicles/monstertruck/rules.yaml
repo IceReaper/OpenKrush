@@ -3,7 +3,7 @@ evolved_vehicle_monstertruck:
 	Inherits@2: ^CoreTurret
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: Monster Truck
+		Name: actor-evolved-vehicle-monstertruck.name
 	Valued:
 		Cost: 500
 	Health:
@@ -15,7 +15,7 @@ evolved_vehicle_monstertruck:
 		Prerequisites: evolved_vehicles
 		BuildDuration: 300
 		Level: 1
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:

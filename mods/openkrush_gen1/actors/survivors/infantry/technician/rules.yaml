@@ -2,14 +2,14 @@ survivors_infantry_technician:
 	Inherits: ^CoreInfantry
 	Inherits@2: ^technician
 	Tooltip:
-		Name: Technician
+		Name: actor-survivors-infantry-technician.name
 	Valued:
 		Cost: 100
 	Health:
 		HP: 500
 	Mobile:
 		Speed: 60
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

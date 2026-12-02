@@ -2,14 +2,14 @@ survivors_infantry_swat:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: SWAT
+		Name: actor-survivors-infantry-swat.name
 	Valued:
 		Cost: 80
 	Health:
 		HP: 500
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

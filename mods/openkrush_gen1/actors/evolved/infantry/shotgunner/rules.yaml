@@ -3,14 +3,14 @@ evolved_infantry_shotgunner:
 	Inherits@2: ^CoreArmedSelf
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: Shotgunner
+		Name: actor-evolved-infantry-shotgunner.name
 	Valued:
 		Cost: 80
 	Health:
 		HP: 500
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry

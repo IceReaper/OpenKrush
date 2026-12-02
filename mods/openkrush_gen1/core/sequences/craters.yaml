@@ -1,28 +1,37 @@
 crater:
-	a: sprites.lvl|Extras.mobd
+	a:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 362
 		Offset: -16,-16
-	b: sprites.lvl|Extras.mobd
+	b:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 363
 		Offset: -16,-16
-	c: sprites.lvl|Extras.mobd
+	c:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 364
 		Offset: -16,-16
-	d: sprites.lvl|Extras.mobd
+	d:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 365
 		Offset: -16,-16
-	e: sprites.lvl|Extras.mobd
+	e:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 366
 		Offset: -16,-16
-	f: sprites.lvl|Extras.mobd
+	f:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 367
 		Offset: -16,-16
-	g: sprites.lvl|Extras.mobd
+	g:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 368
 		Offset: -16,-16
-	h: sprites.lvl|Extras.mobd
+	h:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 369
 		Offset: -16,-16
-	i: sprites.lvl|Extras.mobd
+	i:
+		Filename: sprites.lvl|Extras.mobd
 		Start: 370
 		Offset: -16,-16

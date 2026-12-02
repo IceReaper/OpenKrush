@@ -13,6 +13,7 @@
 
 namespace OpenRA.Mods.OpenKrush.Assets.VideoLoaders;
 
+using System.Globalization;
 using FileFormats;
 using JetBrains.Annotations;
 using Video;
@@ -27,9 +28,36 @@ public class VbcLoader : IVideoLoader
 		if (!VbcLoader.IsVbc(s))
 			return false;
 
-		video = new Vbc(s);
+		// Vbc reads the soundtrack completely while loading.
+		using var soundtrack = VbcLoader.OpenSoundtrack(s);
+		video = new Vbc(s, soundtrack);
 
 		return true;
+	}
+
+	// The digital releases keep audio and subtitles of each video in a per-language folder next to it, for
+	// example fmv/en/intro.vbc for fmv/intro.vbc. The system language comes first, English is always there.
+	private static Stream? OpenSoundtrack(Stream s)
+	{
+		if (s is not FileStream file)
+			return null;
+
+		var directory = Path.GetDirectoryName(file.Name);
+
+		if (directory == null)
+			return null;
+
+		var name = Path.GetFileName(file.Name);
+
+		foreach (var language in new[] { CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, "en" })
+		{
+			var path = Path.Combine(directory, language, name);
+
+			if (File.Exists(path))
+				return File.OpenRead(path);
+		}
+
+		return null;
 	}
 
 	private static bool IsVbc(Stream s)

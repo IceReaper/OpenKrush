@@ -4,7 +4,7 @@ evolved_vehicle_bikeandsidecar:
 	Inherits@3: ^CoreLightVehicle
 	Inherits@4: ^has_muzzle
 	Tooltip:
-		Name: Bike & Sidecar
+		Name: actor-evolved-vehicle-bikeandsidecar.name
 	Valued:
 		Cost: 300
 	Health:
@@ -16,7 +16,7 @@ evolved_vehicle_bikeandsidecar:
 		Prerequisites: evolved_vehicles
 		BuildDuration: 150
 		Level: 0
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:

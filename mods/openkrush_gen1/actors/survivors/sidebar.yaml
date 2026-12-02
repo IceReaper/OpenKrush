@@ -1,14 +1,20 @@
 sidebar-survivors:
 	Inherits: sidebar
-	infantry: actors/survivors/sidebar.png
+	infantry:
+		Filename: actors/survivors/sidebar.png
 		Start: 0
-	vehicle: actors/survivors/sidebar.png
+	vehicle:
+		Filename: actors/survivors/sidebar.png
 		Start: 1
-	aircraft: actors/survivors/sidebar.png
+	aircraft:
+		Filename: actors/survivors/sidebar.png
 		Start: 2
-	building: actors/survivors/sidebar.png
+	building:
+		Filename: actors/survivors/sidebar.png
 		Start: 3
-	tower: actors/survivors/sidebar.png
+	tower:
+		Filename: actors/survivors/sidebar.png
 		Start: 4
-	wall: actors/survivors/sidebar.png
+	wall:
+		Filename: actors/survivors/sidebar.png
 		Start: 5

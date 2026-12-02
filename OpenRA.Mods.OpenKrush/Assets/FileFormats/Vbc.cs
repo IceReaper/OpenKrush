@@ -31,11 +31,55 @@ public class Vbc : IVideo
 	public int SampleRate { get; }
 
 	private readonly VbcFrame[] frames;
+	private readonly VbcFrame[] soundtrackFrames;
 	private uint[,] currentFrame;
 	private uint[] palette;
 	private readonly int stride;
 
-	public Vbc(Stream stream)
+	// The digital releases split each video into the image track and a per-language soundtrack holding the
+	// audio and subtitles, both with the same frame count. Without a soundtrack, the video plays as it is.
+	public Vbc(Stream stream, Stream? soundtrack = null)
+	{
+		(this.Width, this.Height, this.SampleBits, this.SampleRate, this.frames) = Vbc.Read(stream);
+
+		var soundtrackFrames = this.frames;
+
+		if (soundtrack != null)
+		{
+			(_, _, this.SampleBits, this.SampleRate, soundtrackFrames) = Vbc.Read(soundtrack);
+
+			if (soundtrackFrames.Length != this.frames.Length)
+				throw new InvalidDataException("Invalid vbc (soundtrack frame count differs)");
+		}
+
+		this.FrameCount = (ushort)this.frames.Length;
+		this.soundtrackFrames = soundtrackFrames;
+
+		if (this.Width == 640 && this.Height == 240)
+		{
+			this.Height = 480;
+			this.stride = 2;
+		}
+		else
+			this.stride = 1;
+
+		this.currentFrame = new uint[this.Height / this.stride, this.Width];
+		this.palette = new uint[256];
+
+		var audio = new MemoryStream();
+
+		foreach (var frame in soundtrackFrames.Where(f => f.Audio != null))
+			audio.Write(frame.Audio);
+
+		this.AudioData = audio.ToArray();
+
+		var a = audio.Length / (this.SampleRate * 1 * (this.SampleBits / 8));
+		this.Framerate = (byte)(this.FrameCount / a);
+
+		this.Reset();
+	}
+
+	private static (ushort Width, ushort Height, int SampleBits, int SampleRate, VbcFrame[] Frames) Read(Stream stream)
 	{
 		if (stream.ReadASCII(4) != "SIFF")
 			throw new InvalidDataException("Invalid vbc (invalid SIFF section)");
@@ -50,48 +94,28 @@ public class Vbc : IVideo
 
 		stream.ReadUInt32(); // Length
 		stream.ReadUInt16(); // Version
-		this.Width = stream.ReadUInt16();
-		this.Height = stream.ReadUInt16();
+		var width = stream.ReadUInt16();
+		var height = stream.ReadUInt16();
 		stream.ReadUInt32(); // 0
-		this.FrameCount = stream.ReadUInt16();
-		this.SampleBits = stream.ReadUInt16();
-		this.SampleRate = stream.ReadUInt16();
-		stream.ReadUInt32(); // 0
-		stream.ReadUInt32(); // 0
+		var frameCount = stream.ReadUInt16();
+		var sampleBits = stream.ReadUInt16();
+		var sampleRate = stream.ReadUInt16();
 		stream.ReadUInt32(); // 0
 		stream.ReadUInt32(); // 0
-
-		if (this.Width == 640 && this.Height == 240)
-		{
-			this.Height = 480;
-			this.stride = 2;
-		}
-		else
-			this.stride = 1;
-
-		this.currentFrame = new uint[this.Height / this.stride, this.Width];
-		this.palette = new uint[256];
+		stream.ReadUInt32(); // 0
+		stream.ReadUInt32(); // 0
 
 		if (stream.ReadASCII(4) != "BODY")
 			throw new InvalidDataException("Invalid vbc (not BODY)");
 
 		stream.ReadUInt32(); // Length
 
-		this.frames = new VbcFrame[this.FrameCount];
+		var frames = new VbcFrame[frameCount];
 
-		for (var i = 0; i < this.FrameCount; i++)
-			this.frames[i] = new(stream);
+		for (var i = 0; i < frameCount; i++)
+			frames[i] = new(stream);
 
-		var audio = new MemoryStream();
-
-		foreach (var frame in this.frames.Where(f => f.Audio != null))
-			audio.WriteArray(frame.Audio);
-
-		this.AudioData = audio.ToArray();
-		var a = audio.Length / (this.SampleRate * 1 * (this.SampleBits / 8));
-		this.Framerate = (byte)(this.FrameCount / a);
-
-		this.Reset();
+		return (width, height, sampleBits, sampleRate, frames);
 	}
 
 	public void AdvanceFrame()
@@ -120,8 +144,10 @@ public class Vbc : IVideo
 
 			this.currentFrame = nextFrame.ApplyFrame(this.currentFrame, ref this.palette);
 
-			if (nextFrame.Text != null)
-				this.TextData += nextFrame.Text;
+			var text = this.soundtrackFrames[this.CurrentFrameIndex - 1].Text;
+
+			if (text != null)
+				this.TextData += text;
 		}
 
 		// TODO for better performance, we should get rid of this copying as soon we can use non-power-of-2 textures

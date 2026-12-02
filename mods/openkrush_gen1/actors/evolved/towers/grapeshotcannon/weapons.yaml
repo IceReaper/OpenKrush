@@ -12,6 +12,8 @@ evolved_tower_grapeshotcannon:
 		TrailPalette: openkrush
 		Sequences: projectile
 		Speed: 655
+		# Cannon towers fire in an arc over buildings and walls.
+		Blockable: false
 		Inaccuracy: 1c0
 	Warhead@Damage: SpreadDamage
 		Versus:

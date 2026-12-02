@@ -106,18 +106,17 @@ public class IntroLogic : ChromeLogic
 				}
 		);
 
-		var stream = fmvPackage?.Contents.Where(file => file.Equals(video, StringComparison.InvariantCultureIgnoreCase))
-			.Select(file => fmvPackage.GetStream(file))
-			.FirstOrDefault();
+		var file = fmvPackage?.Contents.FirstOrDefault(file => file.Equals(video, StringComparison.InvariantCultureIgnoreCase));
 
-		if (stream == null)
+		if (fmvPackage == null || file == null)
 		{
 			IntroLogic.state++;
 
 			return;
 		}
 
-		this.player.Video = new(stream);
+		// The digital releases keep the English audio and subtitles apart from the image track.
+		this.player.Video = new(fmvPackage.GetStream(file), fmvPackage.GetStream($"en/{file}"));
 		this.player.Play(() => IntroLogic.state++);
 	}
 

@@ -61,6 +61,16 @@ flags:
 		evolved: 234, 213, 22, 21
 		spectator: 234, 235, 22, 21
 		Random: 234, 235, 22, 21
+		random: 234, 235, 22, 21
+
+# Icons the engine's tooltips and chat expect. Krush has no power, the icon only fills the template.
+sidebar-bits:
+	Inherits: ^Glyphs
+	Regions:
+		production-tooltip-cost: 0, 160, 16, 16
+		production-tooltip-time: 17, 160, 16, 16
+		production-tooltip-power: 34, 160, 16, 16
+		indicator-muted: 0, 119, 26, 24
 
 # Used for the main menu frame
 dialog:
@@ -342,6 +352,36 @@ scrollheader:
 
 scrollheader-highlighted:
 	Inherits: button-hover
+
+# The observer dropdowns of the engine use their own collections; Krush styles them like the regular ones.
+observer-scrollpanel-button:
+	Inherits: scrollpanel-button
+
+observer-scrollpanel-button-hover:
+	Inherits: scrollpanel-button-hover
+
+observer-scrollpanel-button-pressed:
+	Inherits: scrollpanel-button-pressed
+
+observer-scrollpanel-button-disabled:
+	Inherits: scrollpanel-button-disabled
+
+observer-scrollheader:
+	Inherits: scrollheader
+
+observer-scrollheader-highlighted:
+	Inherits: scrollheader-highlighted
+
+observer-scrollitem:
+
+observer-scrollitem-hover:
+	Inherits: scrollitem-hover
+
+observer-scrollitem-pressed:
+	Inherits: scrollitem-pressed
+
+observer-scrollitem-highlighted:
+	Inherits: scrollitem-highlighted
 
 mainmenu-border:
 	Inherits: ^Dialog

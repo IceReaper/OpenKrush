@@ -1,5 +1,7 @@
 ^weapon_bullet:
 	Projectile: InstantHit
+		# Direct fire: buildings and walls in the way stop the shot.
+		Blockable: true
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		Spread: 32

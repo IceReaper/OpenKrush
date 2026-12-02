@@ -22,6 +22,21 @@ using Primitives;
 public sealed class SidebarWidget : Widget
 {
 	public const string Identifier = "OPENKRUSH_SIDEBAR";
+
+	[FluentReference]
+	private const string InfantryTooltip = "button-sidebar-infantry-tooltip";
+
+	[FluentReference]
+	private const string VehiclesTooltip = "button-sidebar-vehicles-tooltip";
+
+	[FluentReference]
+	private const string BuildingsTooltip = "button-sidebar-buildings-tooltip";
+
+	[FluentReference]
+	private const string TowersTooltip = "button-sidebar-towers-tooltip";
+
+	[FluentReference]
+	private const string WallsTooltip = "button-sidebar-walls-tooltip";
 	public readonly IngameUiWidget IngameUi;
 
 	public readonly Animation Buttons;
@@ -45,11 +60,11 @@ public sealed class SidebarWidget : Widget
 
 		ChromeMetrics.TryGet($"ButtonArea-{this.IngameUi.World.LocalPlayer.Faction.InternalName}", out this.ButtonArea);
 
-		this.AddChild(new ProductionCategoryButtonWidget(this, 0, new[] { "infantry" }, "Infantry"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 1, new[] { "vehicle", "beast" }, "Vehicles"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 2, new[] { "building" }, "Buildings"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 3, new[] { "tower" }, "Towers"));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 4, new[] { "wall" }, "Walls"));
+		this.AddChild(new ProductionCategoryButtonWidget(this, 0, new[] { "infantry" }, "Infantry", SidebarWidget.InfantryTooltip));
+		this.AddChild(new ProductionCategoryButtonWidget(this, 1, new[] { "vehicle", "beast" }, "Vehicles", SidebarWidget.VehiclesTooltip));
+		this.AddChild(new ProductionCategoryButtonWidget(this, 2, new[] { "building" }, "Buildings", SidebarWidget.BuildingsTooltip));
+		this.AddChild(new ProductionCategoryButtonWidget(this, 3, new[] { "tower" }, "Towers", SidebarWidget.TowersTooltip));
+		this.AddChild(new ProductionCategoryButtonWidget(this, 4, new[] { "wall" }, "Walls", SidebarWidget.WallsTooltip));
 
 		this.AddChild(this.bomber = new(this));
 

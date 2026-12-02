@@ -1,6 +1,6 @@
 ^extracts_oil:
 	WithIdleOverlay@Animation:
-        PauseOnCondition: !HasOil
+		PauseOnCondition: !HasOil
 	Drillrig:
 	Dock:
 		RequiresCondition: !selfconstructing && !deconstructing
@@ -9,4 +9,4 @@
 	GivesBuildableArea:
 		AreaTypes: defence
 	TooltipDescription:
-		Description: Extracts oil
+		Description: meta-extracts-oil.description

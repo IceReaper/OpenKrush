@@ -2,14 +2,14 @@ evolved_infantry_rioter:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Rioter
+		Name: actor-evolved-infantry-rioter.name
 	Valued:
 		Cost: 135
 	Health:
 		HP: 525
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry

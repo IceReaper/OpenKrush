@@ -19,20 +19,6 @@ public class MobdAnimation
 
 	public MobdAnimation(Stream stream)
 	{
-		// OpenRA needs the same amount of frames per facing, filling up missing frames:
-		var missingFrameWorkaround = 0;
-
-		// Beetle => 10,10,10,8,10,10,10,10,10,10,10,10,10,10,10,10
-		missingFrameWorkaround += stream.Position == 174278 ? 2 : 0;
-
-		// Flame => 9,9,9,9,8,8,9,9,9,9,9,9,9,9,9,9
-		missingFrameWorkaround += stream.Position is 2010426 or 2010466 ? 1 : 0;
-
-		// Gort => 10,11,11,11,11,11,11,11,11,11,11,11,11,11,11,11
-		missingFrameWorkaround += stream.Position == 2094122 ? 1 : 0;
-
-		// TODO add gen2 ones here! (Worm projectile, ...)
-
 		// TODO this is likely the animation speed.
 		//      Pattern is 0x00aabbcc
 		//      0x00000010
@@ -59,9 +45,6 @@ public class MobdAnimation
 			stream.Position = value;
 			var frame = new MobdFrame(stream);
 			frames.Add(frame);
-
-			if (missingFrameWorkaround-- > 0)
-				frames.Add(frame);
 
 			stream.Position = returnPosition;
 		}

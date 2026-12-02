@@ -2,14 +2,14 @@ evolved_infantry_pyromaniac:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Pyromaniac
+		Name: actor-evolved-infantry-pyromaniac.name
 	Valued:
 		Cost: 100
 	Health:
 		HP: 400
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry

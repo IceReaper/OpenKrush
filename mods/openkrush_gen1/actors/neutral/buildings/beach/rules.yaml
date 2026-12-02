@@ -1,7 +1,7 @@
 beach_a:
 	Inherits: ^CoreDecoration
 	Tooltip:
-		Name: Beach accessories
+		Name: actor-beach-a.name
 	Targetable:
 		TargetTypes: Ground
 	Health:
@@ -16,7 +16,7 @@ beach_a:
 			Radius: 1000
 	Selectable:
 		Bounds: 2048, 2048, 0, 0
-	Explodes:
+	FireWarheadsOnDeath:
 		Weapon: dieWall
 		EmptyWeapon: dieWall
 	RenderSprites:

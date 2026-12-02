@@ -32,20 +32,33 @@ public class TechBunkerContainsInfo : TraitInfo, ILobbyOptions
 	public const string Id = "TechBunkerContains";
 	public const TechBunkerContainsType Default = TechBunkerContainsType.Units;
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-tech-bunker-contains.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-tech-bunker-contains.description";
+
+	[FieldLoader.Ignore]
+	[FluentReference(LintDictionaryReference.Values)]
+	public readonly Dictionary<TechBunkerContainsType, string> Values = new()
+	{
+		{ TechBunkerContainsType.Resources, "options-tech-bunker-contains.resources" },
+		{ TechBunkerContainsType.Units, "options-tech-bunker-contains.units" },
+		{ TechBunkerContainsType.Both, "options-tech-bunker-contains.both" }
+	};
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		yield return new(
+			mapPreview,
 			TechBunkerContainsInfo.Id,
-			"Contains",
-			"What a TechBunker may contain.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
-			new ReadOnlyDictionary<string, string>(
-				new Dictionary<TechBunkerContainsType, string>
-				{
-					{ TechBunkerContainsType.Resources, "Resources" }, { TechBunkerContainsType.Units, "Units" }, { TechBunkerContainsType.Both, "Both" }
-				}.ToDictionary(e => e.Key.ToString(), e => e.Value)
-			),
+			new ReadOnlyDictionary<string, string>(this.Values.ToDictionary(e => e.Key.ToString(), e => e.Value)),
 			TechBunkerContainsInfo.Default.ToString(),
 			false,
 			TechBunkerInfo.LobbyOptionsCategory

@@ -3,14 +3,14 @@ evolved_infantry_kingzog:
 	Inherits@2: ^CoreArmedSelf
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: King Zog
+		Name: actor-evolved-infantry-kingzog.name
 	Valued:
 		Cost: 450
 	Health:
 		HP: 600
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	-Sacrificable:
 	OffsetsArmament:

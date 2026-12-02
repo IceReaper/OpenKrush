@@ -2,7 +2,7 @@ survivors_vehicle_barragecraft:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreTurret
 	Tooltip:
-		Name: Barrage Craft
+		Name: actor-survivors-vehicle-barragecraft.name
 	Valued:
 		Cost: 1100
 	Health:
@@ -14,7 +14,7 @@ survivors_vehicle_barragecraft:
 		Prerequisites: survivors_vehicles
 		BuildDuration: 850
 		Level: 4
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:

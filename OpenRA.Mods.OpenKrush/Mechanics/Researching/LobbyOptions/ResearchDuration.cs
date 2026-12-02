@@ -23,6 +23,14 @@ public class ResearchDurationInfo : TraitInfo, ILobbyOptions
 {
 	public const string Id = "ResearchDuration";
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-research-duration.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-research-duration.description";
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		var values = new Dictionary<string, string>();
@@ -31,9 +39,10 @@ public class ResearchDurationInfo : TraitInfo, ILobbyOptions
 			values.Add((i * 50).ToString(), $"{i * 50}%");
 
 		yield return new(
+			mapPreview,
 			ResearchDurationInfo.Id,
-			"Duration",
-			"Research duration.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
 			new ReadOnlyDictionary<string, string>(values),

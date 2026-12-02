@@ -2,14 +2,14 @@ survivors_infantry_sapper:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Sapper
+		Name: actor-survivors-infantry-sapper.name
 	Valued:
 		Cost: 135
 	Health:
 		HP: 525
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

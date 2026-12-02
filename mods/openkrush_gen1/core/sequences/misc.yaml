@@ -1,44 +1,56 @@
 overlay:
-	build-valid: sprites.lvl|Cursors.mobd
+	build-valid:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 98
 		Offset: -16, -16
-	build-invalid: sprites.lvl|Cursors.mobd
+	build-invalid:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 97
 		Offset: -16, -16
 
 editor-overlay:
-	copy: sprites.lvl|Cursors.mobd
+	copy:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 97
 		Offset: -16, -16
-	paste: sprites.lvl|Cursors.mobd
+	paste:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 98
 		Offset: -16, -16
 
 moveflsh:
-	idle: sprites.lvl|Cursors.mobd
+	idle:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 89
 		Length: 8
 
 indicators:
-	repair: sprites.lvl|Cursors.mobd
+	repair:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 26
 		Length: 9
 		ZOffset: 2000
-	research0: sprites.lvl|Cursors.mobd
+	research0:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 105
 		Length: 7
-	research1: sprites.lvl|Cursors.mobd
+	research1:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 112
 		Length: 7
-	research2: sprites.lvl|Cursors.mobd
+	research2:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 119
 		Length: 7
-	research3: sprites.lvl|Cursors.mobd
+	research3:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 126
 		Length: 7
-	research4: sprites.lvl|Cursors.mobd
+	research4:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 133
 		Length: 7
-	research5: sprites.lvl|Cursors.mobd
+	research5:
+		Filename: sprites.lvl|Cursors.mobd
 		Start: 140
 		Length: 7

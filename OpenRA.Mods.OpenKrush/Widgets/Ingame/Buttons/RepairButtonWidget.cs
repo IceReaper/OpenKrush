@@ -19,12 +19,15 @@ using Mechanics.Technicians.Traits;
 
 public class RepairButtonWidget : SidebarButtonWidget
 {
+	[FluentReference]
+	private const string Tooltip = "button-sidebar-repair-tooltip";
+
 	private bool technicians;
 
 	public RepairButtonWidget(SidebarWidget sidebar)
 		: base(sidebar, "button")
 	{
-		this.TooltipTitle = "Repair";
+		this.TooltipTitle = FluentProvider.GetMessage(RepairButtonWidget.Tooltip);
 	}
 
 	public override bool HandleKeyPress(KeyInput e)

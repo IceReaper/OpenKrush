@@ -1,36 +1,45 @@
 survivors_building_outpost:
-	animation: sprites.lvl|Outpost.mobd
-		Length: 120
+	animation:
+		Filename: sprites.lvl|Outpost.mobd
+		Length: 8
 		Tick: 120
 		Offset: -10,-27
 		ZOffset: -500
-	damaged-idle: sprites.lvl|Outpost.mobd
-		Start: 169
+	damaged-idle:
+		Filename: sprites.lvl|Outpost.mobd
+		Start: 8
 		Offset: -10,-27
 		ZOffset: -500
-	idle: sprites.lvl|Outpost.mobd
-		Start: 170
+	idle:
+		Filename: sprites.lvl|Outpost.mobd
+		Start: 9
 		Offset: -10,-27
 		ZOffset: -500
-	make0: sprites.lvl|Outpost.mobd
-		Start: 171
+	make0:
+		Filename: sprites.lvl|Outpost.mobd
+		Start: 10
 		Offset: -10,-27
 		ZOffset: -500
-	make1: sprites.lvl|Outpost.mobd
-		Start: 172
+	make1:
+		Filename: sprites.lvl|Outpost.mobd
+		Start: 11
 		Offset: -10,-27
 		ZOffset: -500
-	make2: sprites.lvl|Outpost.mobd
-		Start: 173
+	make2:
+		Filename: sprites.lvl|Outpost.mobd
+		Start: 12
 		Offset: -10,-27
 		ZOffset: -500
-	deploy: sprites.lvl|Outpost.mobd
-		Start: 175
+	deploy:
+		Filename: sprites.lvl|Outpost.mobd
+		Start: 14
 		Length: 9
 		Tick: 120
 		Offset: -10,-27
 		ZOffset: -500
-	critical-idle: actors/survivors/buildings/outpost/frames.png
+	critical-idle:
+		Filename: actors/survivors/buildings/outpost/frames.png
 		Offset: -10,-27
 		ZOffset: -500
-	icon: actors/survivors/buildings/outpost/icon.png
+	icon:
+		Filename: actors/survivors/buildings/outpost/icon.png

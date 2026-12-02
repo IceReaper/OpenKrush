@@ -18,11 +18,13 @@ oilpatch:
 		TerrainTypes: Clear
 		Dimensions: 5,5
 		Footprint: ===== ===== ===== ===== =====
-	# Oilpatch hitshape is only the center cell.
+	# Its footprint occupies no cell, so the hit shape is the center cell instead of the footprint.
 	HitShape:
 		Type: Rectangle
 			TopLeft: -512, -512
 			BottomRight: 512, 512
+		UseTargetableCellsOffsets: false
+		TargetableOffsets: 0,0,0
 	Selectable:
 		Bounds: 1024, 1024, 0, 0
 	# Oil has a healthbar when hovered, which shows the oil amount.
@@ -40,6 +42,6 @@ oilpatch:
 		ValidOwnerNames: Neutral
 	# Obviously the tooltip
 	Tooltip:
-		Name: Oilpatch
+		Name: actor-oilpatch.name
 	TooltipDescription:
-		Description: Deploy a Derrick here
+		Description: actor-oilpatch.description

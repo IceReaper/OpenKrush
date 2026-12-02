@@ -1,36 +1,45 @@
 evolved_building_clanhall:
-	animation: sprites.lvl|Clanhall.mobd
+	animation:
+		Filename: sprites.lvl|Clanhall.mobd
 		Length: 72
 		Tick: 160
 		Offset: -3,-46
 		ZOffset: -500
-	damaged-idle: sprites.lvl|Clanhall.mobd
-		Start: 131
+	damaged-idle:
+		Filename: sprites.lvl|Clanhall.mobd
+		Start: 72
 		Offset: -3,-46
 		ZOffset: -500
-	idle: sprites.lvl|Clanhall.mobd
-		Start: 132
+	idle:
+		Filename: sprites.lvl|Clanhall.mobd
+		Start: 73
 		Offset: -3,-46
 		ZOffset: -500
-	make0: sprites.lvl|Clanhall.mobd
-		Start: 133
+	make0:
+		Filename: sprites.lvl|Clanhall.mobd
+		Start: 74
 		Offset: -3,-46
 		ZOffset: -500
-	make1: sprites.lvl|Clanhall.mobd
-		Start: 134
+	make1:
+		Filename: sprites.lvl|Clanhall.mobd
+		Start: 75
 		Offset: -3,-46
 		ZOffset: -500
-	make2: sprites.lvl|Clanhall.mobd
-		Start: 135
+	make2:
+		Filename: sprites.lvl|Clanhall.mobd
+		Start: 76
 		Offset: -3,-46
 		ZOffset: -500
-	deploy: sprites.lvl|Clanhall.mobd
-		Start: 137
+	deploy:
+		Filename: sprites.lvl|Clanhall.mobd
+		Start: 78
 		Length: 9
 		Tick: 120
 		Offset: -3,-46
 		ZOffset: -500
-	critical-idle: actors/evolved/buildings/clanhall/frames.png
+	critical-idle:
+		Filename: actors/evolved/buildings/clanhall/frames.png
 		Offset: -3,-46
 		ZOffset: -500
-	icon: actors/evolved/buildings/clanhall/icon.png
+	icon:
+		Filename: actors/evolved/buildings/clanhall/icon.png

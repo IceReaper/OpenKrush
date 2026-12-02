@@ -30,18 +30,32 @@ public class ResearchModeInfo : TraitInfo, ILobbyOptions
 	public const string Id = "ResearchMode";
 	public const ResearchModeType Default = ResearchModeType.FullLevel;
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-research-mode.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-research-mode.description";
+
+	[FieldLoader.Ignore]
+	[FluentReference(LintDictionaryReference.Values)]
+	public readonly Dictionary<ResearchModeType, string> Values = new()
+	{
+		{ ResearchModeType.FullLevel, "options-research-mode.full-level" },
+		{ ResearchModeType.SingleTech, "options-research-mode.single-tech" }
+	};
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		yield return new(
+			mapPreview,
 			ResearchModeInfo.Id,
-			"Mode",
-			"Wether to research a full tech level or a single technology.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
-			new ReadOnlyDictionary<string, string>(
-				new Dictionary<ResearchModeType, string> { { ResearchModeType.FullLevel, "Full Level" }, { ResearchModeType.SingleTech, "Single Tech" } }
-					.ToDictionary(e => e.Key.ToString(), e => e.Value)
-			),
+			new ReadOnlyDictionary<string, string>(this.Values.ToDictionary(e => e.Key.ToString(), e => e.Value)),
 			ResearchModeInfo.Default.ToString(),
 			false,
 			ResearchUtils.LobbyOptionsCategory

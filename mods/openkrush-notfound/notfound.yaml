@@ -1,0 +1,58 @@
+Background@MODCONTENT_BACKGROUND:
+	Background: background
+	Width: WINDOW_WIDTH
+	Height: WINDOW_HEIGHT
+	Children:
+		Background@NOTFOUND_PANEL:
+			Logic: GameNotFoundLogic
+			X: (WINDOW_WIDTH - WIDTH) / 2
+			Y: (WINDOW_HEIGHT - HEIGHT) / 2
+			Width: 500
+			Height: 240
+			Background: panel-bg
+			Children:
+				Background@RULE:
+					X: 30
+					Y: 50
+					Width: 440
+					Height: 180
+					Background: panel-rule
+				Label@TITLE:
+					Y: 14
+					Width: PARENT_WIDTH
+					Height: 25
+					Text: label-notfound-title
+					Align: Center
+					Font: MediumBold
+				Label@MESSAGE:
+					X: 30
+					Y: 66
+					Width: PARENT_WIDTH - 60
+					Height: 110
+					Text: label-notfound-message
+					Align: Center
+					WordWrap: true
+				Label@INVALID:
+					X: 30
+					Y: 66
+					Width: PARENT_WIDTH - 60
+					Height: 110
+					Text: label-notfound-invalid
+					Align: Center
+					WordWrap: true
+				Button@BROWSE_BUTTON:
+					X: 30
+					Y: PARENT_HEIGHT - 52
+					Width: 180
+					Height: 32
+					Text: button-notfound-browse
+					Font: Bold
+				Button@QUIT_BUTTON:
+					X: PARENT_WIDTH - WIDTH - 30
+					Y: PARENT_HEIGHT - 52
+					Background: button-highlighted
+					Width: 110
+					Height: 32
+					Text: button-notfound-quit
+					Font: Bold
+					Key: escape

@@ -3,14 +3,14 @@ survivors_infantry_sniper:
 	Inherits@2: ^CoreArmedSelf
 	Inherits@3: ^has_muzzle
 	Tooltip:
-		Name: Sniper
+		Name: actor-survivors-infantry-sniper.name
 	Valued:
 		Cost: 250
 	Health:
 		HP: 550
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 7c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

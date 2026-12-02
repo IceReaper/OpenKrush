@@ -24,6 +24,14 @@ public class OilBurnInfo : TraitInfo, ILobbyOptions
 {
 	public const string Id = "OilBurn";
 
+	[FluentReference]
+	[Desc("Descriptive label for this option in the lobby.")]
+	public readonly string DropdownLabel = "dropdown-oil-burn.label";
+
+	[FluentReference]
+	[Desc("Tooltip description for this option in the lobby.")]
+	public readonly string DropdownDescription = "dropdown-oil-burn.description";
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		var values = new Dictionary<string, string>();
@@ -32,9 +40,10 @@ public class OilBurnInfo : TraitInfo, ILobbyOptions
 			values.Add(i.ToString(), $"{i}%");
 
 		yield return new(
+			mapPreview,
 			OilBurnInfo.Id,
-			"Burn",
-			"Percent amount of oil to burn when ignited.",
+			this.DropdownLabel,
+			this.DropdownDescription,
 			true,
 			0,
 			new ReadOnlyDictionary<string, string>(values),

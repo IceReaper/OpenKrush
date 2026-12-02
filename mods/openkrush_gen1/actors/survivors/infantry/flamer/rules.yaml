@@ -2,14 +2,14 @@ survivors_infantry_flamer:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
 	Tooltip:
-		Name: Flamer
+		Name: actor-survivors-infantry-flamer.name
 	Valued:
 		Cost: 100
 	Health:
 		HP: 400
 	Mobile:
 		Speed: 50
-	RevealsShroud:
+	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry

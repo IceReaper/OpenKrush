@@ -17,6 +17,7 @@ using Common.Traits;
 using Common.Traits.Render;
 using Graphics;
 using JetBrains.Annotations;
+using LineOfFire;
 using OpenRA.Traits;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
@@ -42,6 +43,58 @@ public class OffsetsArmament : Armament
 	{
 		this.info = info;
 		this.wsb = self.TraitOrDefault<WithSpriteBody>();
+	}
+
+	// The first tick of the current streak of shots held back by something in the way, or -1.
+	private ((CPos Self, CPos Target) Cells, int Tick, bool Obstructed)? obstructionCache;
+
+	public int ObstructedSince { get; private set; } = -1;
+
+	public int LastObstructed { get; private set; } = -1;
+
+	public Target ObstructedTarget { get; private set; }
+
+	protected override bool CanFire(Actor self, in Target target)
+	{
+		if (!base.CanFire(self, target))
+			return false;
+
+		if (!this.IsObstructed(self, target))
+		{
+			this.ObstructedSince = -1;
+
+			return true;
+		}
+
+		if (this.ObstructedSince == -1)
+			this.ObstructedSince = self.World.WorldTick;
+
+		this.LastObstructed = self.World.WorldTick;
+		this.ObstructedTarget = target;
+
+		return false;
+	}
+
+	// A unit waiting for a clear line checks it every tick its weapon is ready. While neither it nor the target
+	// moved to another cell, the answer stays the same: check again only now and then.
+	private bool IsObstructed(Actor self, in Target target)
+	{
+		var map = self.World.Map;
+		var cells = (map.CellContaining(self.CenterPosition), map.CellContaining(target.CenterPosition));
+
+		if (this.obstructionCache is { } cache && cache.Cells == cells && self.World.WorldTick - cache.Tick < 8)
+			return cache.Obstructed;
+
+		var obstructed = LineOfFire.IsObstructed(self, self.CenterPosition, target, this.Weapon);
+		this.obstructionCache = (cells, self.World.WorldTick, obstructed);
+
+		return obstructed;
+	}
+
+	public void ResetObstruction()
+	{
+		this.ObstructedSince = -1;
+		this.obstructionCache = null;
 	}
 
 	protected override WVec CalculateMuzzleOffset(Actor self, Barrel barrel)

@@ -25,6 +25,12 @@ using Primitives;
 // TODO implement support for the colored bar with "jump-to-factory" (only if producer is not the player!)
 public class ProductionPaletteColumnWidget : Widget
 {
+	[FluentReference("cost")]
+	private const string TooltipCost = "label-production-tooltip-cost";
+
+	[FluentReference("time")]
+	private const string TooltipTime = "label-production-tooltip-time";
+
 	private readonly SidebarWidget sidebar;
 	public readonly ProductionQueue Queue;
 	private ActorInfo[] buildableItems = Array.Empty<ActorInfo>();
@@ -213,9 +219,16 @@ public class ProductionPaletteColumnWidget : Widget
 					},
 					IsActive = IsActive,
 					IsFocused = () => this.Parent.Children.Count > 1 && this.IsFocused,
-					TooltipTitle = buildableItem.TraitInfoOrDefault<TooltipInfo>().Name,
-					TooltipText =
-						$"{(valued == null ? "" : $"Cost: {valued.Cost}\n")}Time: {buildTime}{(description != null ? $"\n{description.Description}" : null)}"
+					TooltipTitle = FluentProvider.GetMessage(buildableItem.TraitInfoOrDefault<TooltipInfo>().Name),
+					TooltipText = string.Join(
+						"\n",
+						new[]
+						{
+							valued == null ? null : FluentProvider.GetMessage(ProductionPaletteColumnWidget.TooltipCost, "cost", valued.Cost),
+							FluentProvider.GetMessage(ProductionPaletteColumnWidget.TooltipTime, "time", buildTime),
+							description == null ? null : FluentProvider.GetMessage(description.Description)
+						}.Where(line => line != null)
+					)
 				};
 
 				this.AddChild(button);
