@@ -56,10 +56,6 @@ actor-evolved-building-beastenclosure =
     .name = Beast Enclosure
     .description = Produces beasts
 
-actor-evolved-building-beastforge =
-    .name = Beast Forge
-    .description = Produces vehicles & beasts
-
 actor-evolved-building-blacksmith =
     .name = Blacksmith
 

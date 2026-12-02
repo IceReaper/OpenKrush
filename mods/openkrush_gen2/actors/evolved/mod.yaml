@@ -1,0 +1,9 @@
+Rules:
+	openkrush_gen2|actors/evolved/rules.yaml
+
+Sequences:
+	openkrush_gen2|actors/evolved/sidebar.yaml
+	openkrush_gen2|actors/evolved/rallypoint.yaml
+
+ChromeMetrics:
+	openkrush_gen2|actors/evolved/metrics.yaml

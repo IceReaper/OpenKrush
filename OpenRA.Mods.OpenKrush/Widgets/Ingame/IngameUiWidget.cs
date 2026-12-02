@@ -38,7 +38,7 @@ public sealed class IngameUiWidget : Widget
 
 	private ISound? oilSound;
 
-	[ObjectCreator.UseCtorAttribute]
+	[ObjectCreator.UseCtor]
 	public IngameUiWidget(World world, WorldRenderer worldRenderer)
 	{
 		this.World = world;

@@ -13,8 +13,8 @@
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.LineOfFire.Traits;
 
+using Activities;
 using Common.Traits;
-using OpenRA.Activities;
 using DataFromAssets.Traits;
 using JetBrains.Annotations;
 using OpenRA.Traits;

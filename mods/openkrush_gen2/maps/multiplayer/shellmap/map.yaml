@@ -1,0 +1,21 @@
+MapFormat: 11
+RequiresMod: openkrush_gen2
+Title: Shellmap
+Author: OpenKrush Team
+Tileset: placeholder
+MapSize: 64,64
+Bounds: 1,1,62,62
+Visibility: Shellmap
+Categories: Shellmap
+Players:
+	PlayerReference@Neutral:
+		Name: Neutral
+		OwnsWorld: True
+		NonCombatant: True
+		Faction: Random
+	PlayerReference@Creeps:
+		Name: Creeps
+		NonCombatant: True
+		Faction: Random
+Actors:
+Rules:

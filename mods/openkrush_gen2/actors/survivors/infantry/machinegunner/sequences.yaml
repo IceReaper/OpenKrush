@@ -1,0 +1,48 @@
+# Idle and shoot list their 8 facings twice, the second copy is unused.
+survivors_infantry_machinegunner:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Gunner.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 2
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 2
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 48
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 96
+		Length: 39
+		Tick: 80
+	# Death animations from S_I_Death, picked by the unit record (TryStartDeathAnim).
+	die-1:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 29
+		Length: 8
+		Tick: 71
+	die-2:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 37
+		Length: 8
+		Tick: 71
+	die-3:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 45
+		Length: 8
+		Tick: 71
+	die-4:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 53
+		Length: 7
+		Tick: 80
+	icon:
+		Filename: actors/survivors/infantry/machinegunner/icon.png

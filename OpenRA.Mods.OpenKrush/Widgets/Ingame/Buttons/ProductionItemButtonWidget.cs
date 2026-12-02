@@ -27,6 +27,10 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 	public Action<MouseInput>? ClickedRight;
 	public Func<bool>? IsActive;
 	public Func<bool>? IsFocused;
+	public Func<bool>? IsDisabled;
+
+	// Replaces the icon of the item: the sprites are drawn side by side, like the two halves of a constructible.
+	public Func<Sprite[]>? Sprites;
 	public Func<int>? Progress;
 	public Func<int>? Amount;
 
@@ -143,6 +147,9 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 
 	public override void PrepareRenderables()
 	{
+		if (this.Sprites != null)
+			return;
+
 		if (!this.initialized)
 		{
 			this.initialized = true;
@@ -194,10 +201,34 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 
 	protected override void DrawContents()
 	{
+		this.DrawIcon();
+
+		if (this.IsDisabled?.Invoke() ?? false)
+			WidgetUtils.FillRectWithColor(this.RenderBounds, Color.FromArgb(160, 0, 0, 0));
+	}
+
+	private void DrawIcon()
+	{
 		if (this.IsFocused?.Invoke() ?? false)
 			WidgetUtils.FillRectWithColor(this.RenderBounds, Color.FromArgb(25, 255, 255, 255));
 
-		if (this.image != null)
+		if (this.Sprites != null)
+		{
+			var sprites = this.Sprites();
+			var x = this.Center.X - (int)sprites.Sum(sprite => sprite.Size.X) / 2;
+
+			foreach (var sprite in sprites)
+			{
+				WidgetUtils.DrawSpriteCentered(
+					sprite,
+					this.Sidebar.IngameUi.Palette,
+					new int2(x + (int)sprite.Size.X / 2, this.Center.Y + (this.Active ? 1 : 0)).ToVector2()
+				);
+
+				x += (int)sprite.Size.X;
+			}
+		}
+		else if (this.image != null)
 			WidgetUtils.DrawSpriteCentered(this.image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 		else
 		{

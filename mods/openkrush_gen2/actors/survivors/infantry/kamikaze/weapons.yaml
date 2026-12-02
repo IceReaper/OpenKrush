@@ -1,0 +1,18 @@
+# Only triggers the detonation, the explosion does the damage.
+survivors_infantry_kamikaze:
+	Range: 1c0
+	ReloadDelay: 30
+	Projectile: InstantHit
+	Warhead@Damage: SpreadDamage
+		Damage: 0
+
+survivors_infantry_kamikaze_explosion:
+	Inherits: ^weapon_explosion
+	Warhead@Damage: SpreadDamage
+		Spread: 5c0
+		Versus:
+			infantry: 1000
+			vehicle: 2500
+			building: 1250
+	Warhead@Effect: ShrapnelCreateEffect
+		Explosions: kamikaze

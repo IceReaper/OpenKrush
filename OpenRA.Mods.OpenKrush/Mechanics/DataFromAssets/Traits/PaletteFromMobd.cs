@@ -20,20 +20,25 @@ using JetBrains.Annotations;
 using OpenRA.Graphics;
 using OpenRA.Traits;
 using Primitives;
+using System.Collections.Immutable;
 
 // TODO see PaletteFromEmbeddedSpritePalette
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 [Desc("Load palette from MOBD file.")]
 public class PaletteFromMobdInfo : TraitInfo, IProvidesCursorPaletteInfo
 {
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	[PaletteDefinition]
 	[Desc("Internal palette name")]
 	public readonly string Name = "";
 
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	[Desc("Filename to load")]
 	public readonly string Filename = "";
+
+	[PaletteDefinition(true)]
+	[Desc("Prefix of the player palettes, with the MOBD's player color indices remapped. None if empty.")]
+	public readonly string? PlayerBaseName;
 
 	public readonly bool AllowModifiers = true;
 
@@ -47,17 +52,7 @@ public class PaletteFromMobdInfo : TraitInfo, IProvidesCursorPaletteInfo
 	ImmutablePalette IProvidesCursorPaletteInfo.ReadPalette(IReadOnlyFileSystem fileSystem)
 	{
 		var colors = new uint[Palette.Size];
-
-		if (fileSystem.Open(this.Filename) is not SegmentStream segmentStream)
-			return new(colors);
-
-		var mobd = new Mobd(segmentStream, false);
-		var frame = mobd.RotationalAnimations.FirstOrDefault(a => a.Frames.Length > 0) ?? mobd.SimpleAnimations.FirstOrDefault(a => a.Frames.Length > 0);
-
-		if (frame == null)
-			return new(colors);
-
-		var palette = frame.Frames.FirstOrDefault()?.RenderFlags.Palette;
+		var palette = this.ReadRenderFlags(fileSystem)?.Palette;
 
 		if (palette == null)
 			return new(colors);
@@ -67,12 +62,54 @@ public class PaletteFromMobdInfo : TraitInfo, IProvidesCursorPaletteInfo
 
 		return new(colors);
 	}
+
+	public ImmutableArray<int> ReadPlayerColorIndices(IReadOnlyFileSystem fileSystem)
+	{
+		return this.ReadRenderFlags(fileSystem)?.PlayerColorIndices ?? ImmutableArray<int>.Empty;
+	}
+
+	// All frames of a MOBD share one palette.
+	private MobdRenderFlags? ReadRenderFlags(IReadOnlyFileSystem fileSystem)
+	{
+		if (fileSystem.Open(this.Filename) is not SegmentStream segmentStream)
+			return null;
+
+		// MOBD offsets count from the start of the containing archive.
+		segmentStream.BaseStream.Position = segmentStream.BaseOffset;
+		var mobd = new Mobd(segmentStream.BaseStream, false);
+
+		return mobd.RotationalAnimations.Concat(mobd.SimpleAnimations).SelectMany(animation => animation.Frames).FirstOrDefault()?.RenderFlags;
+	}
 }
 
-public class PaletteFromMobd : ILoadsPalettes, IProvidesAssetBrowserPalettes
+// The player color indices keep the saturation and brightness of the original faction color, only their hue changes.
+public class MobdPlayerColorRemap : IPaletteRemap
+{
+	private readonly ImmutableArray<int> remapIndices;
+	private readonly float hue;
+
+	public MobdPlayerColorRemap(ImmutableArray<int> remapIndices, Color color)
+	{
+		this.remapIndices = remapIndices;
+		this.hue = color.ToAhsv().H;
+	}
+
+	public Color GetRemappedColor(Color original, int index)
+	{
+		if (!this.remapIndices.Contains(index))
+			return original;
+
+		var (alpha, _, saturation, value) = original.ToAhsv();
+
+		return Color.FromAhsv(alpha, this.hue, saturation, value);
+	}
+}
+
+public class PaletteFromMobd : ILoadsPalettes, ILoadsPlayerPalettes, IProvidesAssetBrowserPalettes
 {
 	private readonly World world;
 	private readonly PaletteFromMobdInfo info;
+	private ImmutableArray<int>? playerColorIndices;
 
 	public PaletteFromMobd(World world, PaletteFromMobdInfo info)
 	{
@@ -83,6 +120,16 @@ public class PaletteFromMobd : ILoadsPalettes, IProvidesAssetBrowserPalettes
 	public void LoadPalettes(WorldRenderer wr)
 	{
 		wr.AddPalette(this.info.Name, ((IProvidesCursorPaletteInfo)this.info).ReadPalette(this.world.Map), this.info.AllowModifiers);
+	}
+
+	public void LoadPlayerPalettes(WorldRenderer wr, string playerName, Color color, bool replaceExisting)
+	{
+		if (string.IsNullOrEmpty(this.info.PlayerBaseName))
+			return;
+
+		this.playerColorIndices ??= this.info.ReadPlayerColorIndices(this.world.Map);
+		var palette = new ImmutablePalette(wr.Palette(this.info.Name).Palette, new MobdPlayerColorRemap(this.playerColorIndices.Value, color));
+		wr.AddPalette(this.info.PlayerBaseName + playerName, palette, this.info.AllowModifiers, replaceExisting);
 	}
 
 	public IEnumerable<string> PaletteNames

@@ -1,0 +1,83 @@
+survivors_aircraft_bomber:
+	Inherits: ^CoreAircraft
+	Tooltip:
+		Name: actor-survivors-aircraft-bomber.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 151
+		Prerequisites: survivors_vehicles
+		BuildDuration: 4500
+		Level: 5
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 8c0
+	# KKnD2 flight (PlaneFlightTick, StartPlaneTakeoff, StartPlaneLanding): planes never hover, take off and land
+	# vertically on any free cell and park when idle. Speed, turn and climb rate are its per tick values at ~30 ticks per second;
+	# cruise at z 0x10000 (128 px).
+	Aircraft:
+		Speed: 90
+		TurnSpeed: 8
+		# Vertical takeoff up to z 0x4000, then the plane flies on and climbs to cruise altitude in flight. Landing
+		# descends in flight to z 0x2000 within 4 cells, stops above the cell and drops vertically.
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		AltitudeVelocity: 22
+		CruiseAltitude: 4096
+		# KKnD2 (UpdatePlaneClimb) climbs in flight at the vertical takeoff rate, a quarter of the flight speed:
+		# cruise altitude is reached 384 px after takeoff.
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+		AirborneCondition: airborne
+	WithAircraftAnimation:
+	# The shadow copies the plane's frame at ground level, shifted down by the unit record's +0x100.
+	WithShadow:
+		Offset: 0,96,0
+		# The shadow sits south of the plane and would sort in front of it: keep it below.
+		ZOffset: -1024
+	OffsetsArmament:
+		Weapon: survivors_aircraft_bomber
+		FireSequence: idle
+		PauseOnCondition: !ammo
+		# KKnD2 (FirePlaneWeapon) bombs only at cruise altitude.
+		MinimumAltitude: 4096
+	# Attack runs: fly out, turn, fire while passing the target.
+	AttackAircraft:
+		AttackType: Strafe
+		FacingTolerance: 64
+	AutoTarget:
+	# KKnD2: 6 bombs per sortie, 3 per pass (FirePlaneWeapon). Empty or done with its attack, the bomber lands where it
+	# took off; empty, it rearms completely after AwaitOverflyRearm's 600 raw = 301 ticks.
+	AmmoPool:
+		Ammo: 6
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 301
+		Count: 6
+		RequiresCondition: !airborne
+	ReturnsHome:
+	RenderSprites:
+		PlayerPalette: S_A_Bomber_player
+	SpawnActorOnDeath:
+		Actor: survivors_aircraft_bomber_wreck
+
+survivors_aircraft_bomber_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: survivors_aircraft_bomber
+		PlayerPalette: S_A_Bomber_player
+	# KKnD2 falls at 2.5 times the flight speed in height units.
+	PlaneWreck:
+		FallVelocity: 28
+
+^Palettes:
+	PaletteFromMobd@S_A_Bomber:
+		Name: S_A_Bomber
+		Filename: sprites.lpk|S_A_Bomber.mobd
+		PlayerBaseName: S_A_Bomber_player

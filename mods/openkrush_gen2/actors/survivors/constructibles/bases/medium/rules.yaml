@@ -1,0 +1,29 @@
+survivors_constructible_medium:
+	Inherits: ^survivors_constructible
+	Passenger:
+		Weight: 7
+	ConstructibleChassis:
+		Name: constructible-chassis-medium
+		Points: 7
+		BuildDuration: 600
+		Level: 3
+	Valued:
+		Cost: 700
+	Health:
+		HP: 2000
+	Mobile:
+		Speed: 45
+		TurnSpeed: 12
+	RenderSprites:
+		Image: survivors_constructible_medium
+		PlayerPalette: S_C_Medium_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: survivors_constructible_destruct_large
+		EmptyWeapon: survivors_constructible_destruct_large
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@S_C_Medium:
+		Name: S_C_Medium
+		Filename: sprites.lpk|S_C_Medium.mobd
+		PlayerBaseName: S_C_Medium_player

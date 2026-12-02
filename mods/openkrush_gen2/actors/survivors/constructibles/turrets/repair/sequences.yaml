@@ -1,0 +1,15 @@
+^survivors_constructible_turret_repair:
+	turret-repair:
+		Filename: sprites.lpk|S_C_TRepair.mobd
+		Facings: -16
+	shoot-repair:
+		Filename: sprites.lpk|S_C_TRepair.mobd
+		Start: 16
+		Length: 13
+		Tick: 60
+		Facings: -16
+	icon-repair:
+		Filename: actors/survivors/constructibles/turrets/repair/icon.png
+	designer-repair:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 4

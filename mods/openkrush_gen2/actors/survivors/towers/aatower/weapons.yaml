@@ -1,0 +1,23 @@
+survivors_tower_aatower:
+	Inherits: ^weapon_explosion
+	ValidTargets: Air
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 76
+	Projectile: Missile
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: large_rocket
+		Speed: 192
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+	Warhead@Damage: SpreadDamage
+		Spread: 768
+		ValidTargets: Air
+		Versus:
+			infantry: 0
+			vehicle: 0
+			building: 0
+			aircraft: 190

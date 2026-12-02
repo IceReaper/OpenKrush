@@ -1,0 +1,24 @@
+survivors_vehicle_enforcer:
+	Inherits: ^weapon_explosion
+	MinRange: 2c0
+	Range: 9c0
+	Burst: 2
+	BurstDelays: 2
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Spread: 512
+		Versus:
+			infantry: 300
+			vehicle: 125
+			building: 34
+			aircraft: 125
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: plasma_hit
+		ExplosionPalette: P_Laser

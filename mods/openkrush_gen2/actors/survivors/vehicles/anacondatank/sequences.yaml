@@ -1,0 +1,23 @@
+# The first 8 frames (8 facings) are not used: idle has 16.
+survivors_vehicle_anacondatank:
+	Defaults:
+		Filename: sprites.lpk|S_V_AnacondaTank.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 3
+		Tick: 120
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|S_V_TAnacondaTank.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|S_V_TAnacondaTank.mobd
+		Start: 16
+		Length: 2
+		Tick: 60
+		Facings: -16
+	icon:
+		Filename: actors/survivors/vehicles/anacondatank/icon.png

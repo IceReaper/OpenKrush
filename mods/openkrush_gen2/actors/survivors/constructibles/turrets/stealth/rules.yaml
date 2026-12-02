@@ -1,0 +1,28 @@
+^survivors_constructible_turret_stealth:
+	ConstructiblePart@stealth:
+		Kind: Turret
+		Name: constructible-part-stealth
+		Points: 8
+		Cost: 700
+		BuildDuration: 1500
+		Condition: stealth
+		Icon: icon-stealth
+		DesignerIcon: designer-stealth
+		Level: 4
+	WithOffsetsSpriteTurret@stealth:
+		Sequence: turret-stealth
+		Palette: S_C_TStealth_player
+		IsPlayerPalette: true
+		RequiresCondition: stealth
+	# KKnD2 hides allies within 128 px from enemy minimaps.
+	ProximityExternalCondition@stealth:
+		Condition: stealthed
+		Range: 4c0
+		ValidRelationships: Ally
+		RequiresCondition: stealth
+
+^Palettes:
+	PaletteFromMobd@S_C_TStealth:
+		Name: S_C_TStealth
+		Filename: sprites.lpk|S_C_TStealth.mobd
+		PlayerBaseName: S_C_TStealth_player

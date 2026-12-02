@@ -1,0 +1,11 @@
+# P59, the beam between two force wall posts. It hits the unit itself, without the veteran bonus of the post.
+survivors_wall_forcewall_beam:
+	ValidTargets: Ground
+	Warhead@Damage: TargetDamage
+		Damage: 100
+		ValidTargets: Ground
+		Versus:
+			infantry: 1125
+			vehicle: 3750
+			building: 125
+			aircraft: 3750

@@ -1,0 +1,23 @@
+survivors_tower_sentrygun:
+	Inherits: ^weapon_bullet
+	Range: 8c0
+	Burst: 5
+	BurstDelays: 1
+	ReloadDelay: 1
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: bullet
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Spread: 512
+		Versus:
+			infantry: 79
+			vehicle: 38
+			building: 19
+			aircraft: 38
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: bullet_hit
+		ExplosionPalette: P_Projectiles

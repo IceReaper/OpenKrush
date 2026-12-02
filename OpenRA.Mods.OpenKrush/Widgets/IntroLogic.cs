@@ -29,7 +29,7 @@ public class IntroLogic : ChromeLogic
 	private readonly VbcPlayerWidget? player;
 	private readonly MusicInfo? song;
 
-	[ObjectCreator.UseCtorAttribute]
+	[ObjectCreator.UseCtor]
 	public IntroLogic(Widget widget, World world, ModData modData)
 	{
 		if (IntroLogic.state != 0)

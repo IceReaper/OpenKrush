@@ -14,9 +14,9 @@
 namespace OpenRA.Mods.OpenKrush.LoadScreens;
 
 using Common.LoadScreens;
+using FileSystem;
 using Graphics;
 using JetBrains.Annotations;
-using OpenRA.FileSystem;
 using System.Diagnostics;
 using System.Numerics;
 

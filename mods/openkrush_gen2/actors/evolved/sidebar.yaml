@@ -1,0 +1,52 @@
+sidebar-evolved:
+	Inherits: sidebar
+	infantry:
+		Filename: actors/evolved/sidebar.png
+		Start: 0
+	vehicle:
+		Filename: actors/evolved/sidebar.png
+		Start: 1
+	aircraft:
+		Filename: actors/evolved/sidebar.png
+		Start: 2
+	building:
+		Filename: actors/evolved/sidebar.png
+		Start: 3
+	tower:
+		Filename: actors/evolved/sidebar.png
+		Start: 4
+	wall:
+		Filename: actors/evolved/sidebar.png
+		Start: 5
+	# Every KKnD2 faction has its own button background.
+	button:
+		Filename: actors/evolved/sidebar.png
+		Start: 6
+	unit:
+		Filename: actors/evolved/sidebar.png
+		Start: 6
+	button-down:
+		Filename: actors/evolved/sidebar.png
+		Start: 7
+	unit-down:
+		Filename: actors/evolved/sidebar.png
+		Start: 7
+	button-small:
+		Filename: actors/evolved/sidebar.png
+		Start: 8
+	# The command symbols of KKnD2 are not player coloured. Its sidebar has no research and repair buttons: those are custom.
+	radar:
+		Filename: actors/evolved/sidebar.png
+		Start: 9
+	options:
+		Filename: actors/evolved/sidebar.png
+		Start: 10
+	sell:
+		Filename: actors/evolved/sidebar.png
+		Start: 11
+	research:
+		Filename: actors/evolved/sidebar.png
+		Start: 12
+	repair:
+		Filename: actors/evolved/sidebar.png
+		Start: 13

@@ -1,0 +1,22 @@
+^survivors_constructible_turret_sapc:
+	ConstructiblePart@sapc:
+		Kind: Turret
+		Name: constructible-part-sapc
+		Points: 5
+		Cost: 200
+		BuildDuration: 300
+		Condition: sapc
+		Icon: icon-sapc
+		DesignerIcon: designer-sapc
+		Level: 1
+	WithOffsetsSpriteTurret@sapc:
+		Sequence: turret-sapc
+		Palette: S_C_TSAPC_player
+		IsPlayerPalette: true
+		RequiresCondition: sapc
+
+^Palettes:
+	PaletteFromMobd@S_C_TSAPC:
+		Name: S_C_TSAPC
+		Filename: sprites.lpk|S_C_TSAPC.mobd
+		PlayerBaseName: S_C_TSAPC_player

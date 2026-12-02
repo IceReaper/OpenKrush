@@ -1,0 +1,39 @@
+survivors_infantry_flamer:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^survivors_infantry
+	Tooltip:
+		Name: actor-survivors-infantry-flamer.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 320
+		Prerequisites: survivors_infantry
+		BuildDuration: 420
+		Level: 2
+	# The flame is not a flying projectile: it is an animation at the muzzle, from the flame leaving the nozzle to its
+	# burst at the target. The projectile only times the damage.
+	OffsetsArmament:
+		Weapon: survivors_infantry_flamer
+		FireSequence: shoot
+		MuzzleSequence: muzzle
+		MuzzlePalette: P_Fire
+	WithMuzzleOverlay:
+	Veterancy:
+		# KKnD2: an idle veteran heals fully in 3600 / 1800 ticks.
+		HealDurations: 3600, 1800
+		Experience: 2000, 3000
+	RenderSprites:
+		PlayerPalette: S_I_Flamer_player
+
+^Palettes:
+	PaletteFromMobd@S_I_Flamer:
+		Name: S_I_Flamer
+		Filename: sprites.lpk|S_I_Flamer.mobd
+		PlayerBaseName: S_I_Flamer_player

@@ -1,0 +1,8 @@
+Rules:
+	openkrush_gen2|actors/bunker/vehicles/disintegrator/rules.yaml
+
+Sequences:
+	openkrush_gen2|actors/bunker/vehicles/disintegrator/sequences.yaml
+
+Weapons:
+	openkrush_gen2|actors/bunker/vehicles/disintegrator/weapons.yaml

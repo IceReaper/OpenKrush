@@ -1,0 +1,14 @@
+^extracts_oil:
+	WithIdleOverlay@Animation:
+		PauseOnCondition: !HasOil
+	# KKnD2: a tanker loads 1 oil per tick.
+	Drillrig:
+		Rate: 1
+	Dock:
+		RequiresCondition: !selfconstructing && !deconstructing
+	AttackNotification:
+		Notifications: DrillRigUnderAttack
+	GivesBuildableArea:
+		AreaTypes: defence
+	TooltipDescription:
+		Description: meta-extracts-oil.description

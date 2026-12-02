@@ -1,0 +1,11 @@
+^oil_tanker:
+	Inherits: ^CoreVehicle
+	Tanker:
+		Capacity: 400
+	AttackNotification:
+		Notifications: TankerUnderAttack
+	IgnoreRallyPoint:
+	Selectable:
+		Priority: 15
+	TooltipDescription:
+		Description: meta-oil-tanker.description

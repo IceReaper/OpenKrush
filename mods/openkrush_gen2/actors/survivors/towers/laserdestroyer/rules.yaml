@@ -1,0 +1,40 @@
+survivors_tower_laserdestroyer:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-survivors-tower-laserdestroyer.name
+	Valued:
+		Cost: 3500
+	Health:
+		HP: 2000
+	TechLevelBuildable:
+		BuildPaletteOrder: 400
+		Prerequisites: survivors_towers
+		BuildDuration: 1800
+		Level: 4
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: survivors_tower_laserdestroyer
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 12
+	WithOffsetsSpriteTurret:
+		# Towers keep the attack frame between the shots of a burst (AwaitSwivelTurretShot).
+		HoldFireFrameInBurst: true
+		Palette: S_Tower4Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_Tower4_player
+
+^Palettes:
+	PaletteFromMobd@S_Tower4:
+		Name: S_Tower4
+		Filename: sprites.lpk|S_Tower4.mobd
+		PlayerBaseName: S_Tower4_player
+	PaletteFromMobd@S_Tower4Turret:
+		Name: S_Tower4Turret
+		Filename: sprites.lpk|S_Tower4Turret.mobd
+		PlayerBaseName: S_Tower4Turret_player

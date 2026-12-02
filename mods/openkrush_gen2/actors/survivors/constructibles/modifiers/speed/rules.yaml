@@ -1,0 +1,14 @@
+^survivors_constructible_modifier_speed:
+	ConstructiblePart@speed:
+		Kind: Option
+		Name: constructible-part-speed
+		Points: 1
+		Cost: 100
+		BuildDuration: 150
+		Condition: speed
+		DesignerIcon: designer-speed
+		Level: 1
+	# TODO the repair turret heals 4 HP per tick on an adjacent vehicle it is ordered to repair.
+	SpeedMultiplier@speed:
+		Modifier: 150
+		RequiresCondition: speed

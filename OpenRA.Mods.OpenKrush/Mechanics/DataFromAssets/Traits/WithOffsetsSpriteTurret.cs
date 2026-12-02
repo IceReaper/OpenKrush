@@ -19,11 +19,16 @@ using Common.Traits.Render;
 using Graphics;
 using JetBrains.Annotations;
 using OpenRA.Graphics;
+using OpenRA.Traits;
 
 [UsedImplicitly]
 [Desc("Use asset provided turret offset.")]
 public class WithOffsetsSpriteTurretInfo : WithSpriteTurretInfo, IRenderActorPreviewSpritesInfo
 {
+	[Desc("Between the passes of a burst keep the last frame of the fire sequence, as KKnD2 towers do, instead of",
+		"turning back to the turret sequence like vehicle turrets.")]
+	public readonly bool HoldFireFrameInBurst = false;
+
 	public override object Create(ActorInitializer init)
 	{
 		return new WithOffsetsSpriteTurret(init.Self, this);
@@ -77,14 +82,44 @@ public class WithOffsetsSpriteTurretInfo : WithSpriteTurretInfo, IRenderActorPre
 	}
 }
 
-public class WithOffsetsSpriteTurret : WithSpriteTurret
+public class WithOffsetsSpriteTurret : WithSpriteTurret, ITick
 {
+	private readonly WithOffsetsSpriteTurretInfo info;
 	private readonly WithSpriteBody wsb;
+	private OffsetsArmament[] frameDriven = Array.Empty<OffsetsArmament>();
+	private OffsetsArmament? shown;
 
-	public WithOffsetsSpriteTurret(Actor self, WithSpriteTurretInfo info)
+	public WithOffsetsSpriteTurret(Actor self, WithOffsetsSpriteTurretInfo info)
 		: base(self, info)
 	{
+		this.info = info;
 		this.wsb = self.TraitOrDefault<WithSpriteBody>();
+	}
+
+	protected override void Created(Actor self)
+	{
+		base.Created(self);
+		this.frameDriven = self.TraitsImplementing<OffsetsArmament>().Where(a => a.IsFrameDriven && a.Info.Turret == this.info.Turret).ToArray();
+	}
+
+	// Shows the fire sequence frame the armament is at in the simulation.
+	void ITick.Tick(Actor self)
+	{
+		if (this.frameDriven.Length == 0)
+			return;
+
+		var armament = this.frameDriven.FirstOrDefault(a => a.InPass)
+			?? (this.info.HoldFireFrameInBurst ? this.frameDriven.FirstOrDefault(a => a.InBurst && a.FireFrame >= 0) : null);
+
+		if (armament == this.shown)
+			return;
+
+		this.shown = armament;
+
+		if (armament == null)
+			this.DefaultAnimation.PlayRepeating(this.NormalizeSequence(self, this.info.Sequence));
+		else
+			this.DefaultAnimation.PlayFetchIndex(this.NormalizeSequence(self, armament.FireSequence), () => Math.Max(0, armament.FireFrame));
 	}
 
 	protected override WVec TurretOffset(Actor self)

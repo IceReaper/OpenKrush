@@ -1,0 +1,21 @@
+survivors_constructible_antiair:
+	Inherits: ^weapon_explosion
+	MinRange: 3c0
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 53
+	Projectile: Missile
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: large_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+	Warhead@Damage: SpreadDamage
+		Spread: 768
+		Versus:
+			infantry: 50
+			vehicle: 50
+			building: 20
+			aircraft: 300

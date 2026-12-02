@@ -1,0 +1,22 @@
+# The first 8 frames (8 facings) are not used: idle has 16.
+# TODO the 8 single frames after the shoot animation are not identified yet.
+survivors_vehicle_dirtbike:
+	Defaults:
+		Filename: sprites.lpk|S_V_DirtBike.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	# The bike has no animation of its own while driving.
+	move:
+		Start: 8
+		Facings: -16
+	aim:
+		Start: 8
+		Facings: -16
+	# Shoot has 8 facings, followed by a copy of them.
+	shoot:
+		Start: 24
+		Length: 4
+		Facings: -8
+	icon:
+		Filename: actors/survivors/vehicles/dirtbike/icon.png

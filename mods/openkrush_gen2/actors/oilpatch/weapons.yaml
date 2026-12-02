@@ -1,0 +1,13 @@
+oilburn:
+	Range: 0c480
+	ReloadDelay: 1
+	Projectile: SourceExplosion
+	Warhead@1Damage: SpreadDamage
+		Damage: 5
+		DamageTypes: Fire
+		Spread: 0c480
+		Falloff: 100, 100
+		Versus:
+			infantry: 100
+			vehicle: 100
+			building: 100

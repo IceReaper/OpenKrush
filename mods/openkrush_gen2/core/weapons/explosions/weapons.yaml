@@ -1,0 +1,174 @@
+# TODO impact sounds and shrapnels, once the KKnD2 sounds and debris are extracted.
+dieVehicleLight:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+
+dieVehicle:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+
+dieVehicleHeavy:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+
+breakBuilding:
+	Warhead@1: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Radius: 100,10
+	Warhead@2: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Radius: 500,600
+	Warhead@3: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Radius: 1000,600
+	Warhead@4: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Radius: 1500,600
+
+breakSmallBuilding:
+	Warhead@1: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Radius: 100,100
+	Warhead@2: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Radius: 1000,100
+
+dieBuilding:
+	Warhead@1: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+		Delay: 0
+		Radius: 50,50
+	Warhead@2: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Delay: 10
+		Radius: 750,750
+	Warhead@3: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Delay: 19
+		Radius: 750,750
+	Warhead@4: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Delay: 29
+		Radius: 750,750
+	Warhead@5: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: l
+		ExplosionPalette: B_Explosions
+		Delay: 38
+		Radius: 750,750
+	Warhead@6: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: l
+		ExplosionPalette: B_Explosions
+		Delay: 48
+		Radius: 750,750
+	Warhead@7: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xl_fast
+		ExplosionPalette: B_Explosions
+		Delay: 58
+
+dieSmallBuilding:
+	Warhead@1: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+		Delay: 0
+		Radius: 50,50
+	Warhead@2: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Delay: 10
+		Radius: 500,500
+	Warhead@3: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Delay: 19
+		Radius: 500,500
+	Warhead@4: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+		Delay: 29
+		Radius: 500,500
+	Warhead@5: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: l
+		ExplosionPalette: B_Explosions
+		Delay: 38
+		Radius: 100,100
+
+breakTower:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: B_Explosions
+
+dieTower:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: l
+		ExplosionPalette: B_Explosions
+
+breakWall:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xs
+		ExplosionPalette: B_Explosions
+
+dieWall:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+
+# KKnD2 crash record (PlaneCrashImpact): 1800 against everything on the ground within 64 px, own units included.
+planeCrash:
+	Warhead@Damage: SpreadDamage
+		Damage: 1800
+		DamageTypes: Explosion
+		Spread: 2048
+		Falloff: 100, 100
+	Warhead@Smudge: LeaveSmudge
+		SmudgeType: Crater
+
+# KKnD2 SpawnDeathExplosion: visual only.
+diePlane:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: m
+		ExplosionPalette: B_Explosions
+
+diePlaneLarge:
+	Warhead: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: l
+		ExplosionPalette: B_Explosions

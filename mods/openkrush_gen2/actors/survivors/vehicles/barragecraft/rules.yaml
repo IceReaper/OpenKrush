@@ -1,0 +1,41 @@
+survivors_vehicle_barragecraft:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Passenger:
+		Weight: 8
+	Tooltip:
+		Name: actor-survivors-vehicle-barragecraft.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 2500
+	Mobile:
+		Speed: 40
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 131
+		Prerequisites: survivors_vehicles
+		BuildDuration: 900
+		Level: 3
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_barragecraft
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 12
+	WithOffsetsSpriteTurret:
+		Palette: S_V_TABarrageCraft_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_V_ABarrageCraft_player
+
+^Palettes:
+	PaletteFromMobd@S_V_ABarrageCraft:
+		Name: S_V_ABarrageCraft
+		Filename: sprites.lpk|S_V_ABarrageCraft.mobd
+		PlayerBaseName: S_V_ABarrageCraft_player
+	PaletteFromMobd@S_V_TABarrageCraft:
+		Name: S_V_TABarrageCraft
+		Filename: sprites.lpk|S_V_TABarrageCraft.mobd
+		PlayerBaseName: S_V_TABarrageCraft_player

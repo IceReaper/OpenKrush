@@ -21,7 +21,7 @@ using OpenRA.Traits;
 [Desc("This actor has a different voice for each veterancy level.")]
 public class VeterancyVoicedInfo : TraitInfo
 {
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	[Desc("Which voice sets to use.")]
 	[VoiceSetReference]
 	public readonly string[] VoiceSets = Array.Empty<string>();

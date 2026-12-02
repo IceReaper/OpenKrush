@@ -1,0 +1,47 @@
+# The sprite starts with the 16 facings of the laser bolt. Idle lists its 8 facings twice, only the first copy is
+# used. Shoot comes with 16 facings, followed by an unused set of 8.
+survivors_infantry_laserrifleman:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Sniper.mobd
+	idle:
+		Start: 16
+		Facings: -8
+	aim:
+		Start: 32
+		Stride: 3
+		Facings: -16
+	shoot:
+		Start: 32
+		Length: 3
+		Tick: 120
+		Facings: -16
+	move:
+		Start: 104
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 152
+		Length: 33
+		Tick: 80
+	projectile:
+		Facings: -16
+	# Projectile hits are drawn additive (the HitEffect scripts set the blitter's add flag).
+	hit:
+		Start: 185
+		Length: 8
+		BlendMode: Additive
+	# Death animations from S_I_Death, picked by the unit record (TryStartDeathAnim).
+	die-1:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 68
+		Length: 9
+		Tick: 71
+	die-2:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 77
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/survivors/infantry/laserrifleman/icon.png

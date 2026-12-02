@@ -15,15 +15,20 @@ namespace OpenRA.Mods.OpenKrush.Widgets.Ingame.Buttons;
 
 using Common.Traits;
 using Common.Widgets;
+using Mechanics.Constructibles.Traits;
 
 public class ProductionCategoryButtonWidget : SidebarButtonWidget
 {
 	public readonly string[] Categories;
+	public readonly bool Constructibles;
+	private readonly string sequence;
 	private readonly Hotkey hotkey;
 
-	public ProductionCategoryButtonWidget(SidebarWidget sidebar, int index, string[] categories, string hotkeyType, string tooltip)
+	public ProductionCategoryButtonWidget(SidebarWidget sidebar, int index, string sequence, string[] categories, bool constructibles, string hotkeyType, string tooltip)
 		: base(sidebar, "unit")
 	{
+		this.Constructibles = constructibles;
+		this.sequence = sequence;
 		this.Categories = categories;
 		this.Bounds = new(0, index * SidebarButtonWidget.Size, SidebarButtonWidget.Size, SidebarButtonWidget.Size);
 		this.TooltipTitle = FluentProvider.GetMessage(tooltip);
@@ -81,7 +86,11 @@ public class ProductionCategoryButtonWidget : SidebarButtonWidget
 
 		var queues = actors.SelectMany(actor => actor.TraitsImplementing<ProductionQueue>(), (actor, productionQueue) => new { actor, productionQueue })
 			.Where(t => this.Categories.Contains(t.productionQueue.Info.Type))
-			.Where(t => t.productionQueue.BuildableItems().Any())
+			.Where(
+				t => this.Constructibles
+					? t.productionQueue is ConstructibleProductionQueue constructibles && constructibles.CanDesign()
+					: t.productionQueue.BuildableItems().Any(item => !item.HasTraitInfo<ConstructibleSlotInfo>())
+			)
 			.Select(t => t.productionQueue)
 			.ToList();
 
@@ -96,7 +105,7 @@ public class ProductionCategoryButtonWidget : SidebarButtonWidget
 		}
 
 		foreach (var queue in queues)
-			this.AddChild(new ProductionPaletteColumnWidget(this.Sidebar, queue));
+			this.AddChild(new ProductionPaletteColumnWidget(this.Sidebar, queue, this.Constructibles));
 
 		this.Children.Sort(
 			(a, b) =>
@@ -131,12 +140,19 @@ public class ProductionCategoryButtonWidget : SidebarButtonWidget
 			((ProductionPaletteColumnWidget)this.Children[0]).IsFocused = true;
 
 		this.Children.ForEach(c => c.Visible = this.Active);
+
+		// Hiding the constructible columns closes their designer.
+		if (!this.Active)
+		{
+			foreach (var column in this.Children.OfType<ProductionPaletteColumnWidget>())
+				column.Designer?.Close();
+		}
 		this.Type = this.Children.Count > 0 ? "unit" : "button";
 	}
 
 	protected override void DrawContents()
 	{
-		this.Sidebar.Buttons.PlayFetchIndex(this.Categories[0], () => 0);
+		this.Sidebar.Buttons.PlayFetchIndex(this.sequence, () => 0);
 		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 	}
 

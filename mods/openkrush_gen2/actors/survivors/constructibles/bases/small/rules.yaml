@@ -1,0 +1,29 @@
+survivors_constructible_small:
+	Inherits: ^survivors_constructible
+	Passenger:
+		Weight: 5
+	ConstructibleChassis:
+		Name: constructible-chassis-small
+		Points: 5
+		BuildDuration: 300
+		Level: 1
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 60
+		TurnSpeed: 12
+	RenderSprites:
+		Image: survivors_constructible_small
+		PlayerPalette: S_C_Small_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: survivors_constructible_destruct_small
+		EmptyWeapon: survivors_constructible_destruct_small
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@S_C_Small:
+		Name: S_C_Small
+		Filename: sprites.lpk|S_C_Small.mobd
+		PlayerBaseName: S_C_Small_player

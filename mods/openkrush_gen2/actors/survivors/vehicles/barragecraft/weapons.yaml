@@ -1,0 +1,24 @@
+survivors_vehicle_barragecraft:
+	Inherits: ^weapon_explosion
+	MinRange: 2c0
+	Range: 8c0
+	Burst: 1
+	ReloadDelay: 76
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: small_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		# Fired in an arc, over buildings and walls.
+		Blockable: false
+		LaunchAngle: 62
+	Warhead@Damage: SpreadDamage
+		Spread: 768
+		Versus:
+			infantry: 250
+			vehicle: 600
+			building: 70
+			aircraft: 600

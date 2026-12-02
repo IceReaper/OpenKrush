@@ -1,0 +1,13 @@
+survivors_aircraft_fighter:
+	Inherits: ^weapon_bullet
+	MinRange: 2c0
+	Range: 8c0
+	Burst: 1
+	ReloadDelay: 16
+	Warhead@Damage: SpreadDamage
+		Spread: 128
+		Versus:
+			infantry: 30
+			vehicle: 40
+			building: 15
+			aircraft: 40

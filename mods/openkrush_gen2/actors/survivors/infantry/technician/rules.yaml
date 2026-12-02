@@ -1,0 +1,27 @@
+survivors_infantry_technician:
+	Inherits@1: ^CoreInfantry
+	Inherits@3: ^survivors_infantry
+	Inherits@4: ^technician
+	Tooltip:
+		Name: actor-survivors-infantry-technician.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 500
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 601
+		Prerequisites: survivors_infantry
+		BuildDuration: 210
+		Level: 0
+	RenderSprites:
+		PlayerPalette: S_I_Technician_player
+
+^Palettes:
+	PaletteFromMobd@S_I_Technician:
+		Name: S_I_Technician
+		Filename: sprites.lpk|S_I_Technician.mobd
+		PlayerBaseName: S_I_Technician_player

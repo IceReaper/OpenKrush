@@ -1,0 +1,28 @@
+# KKnD2 constructible turrets, converted like the other gen2 weapons: Versus is the original damage per class,
+# ranges and splash are original pixels x 32, reloads original/2+1 ticks.
+survivors_constructible_artillery:
+	Inherits: ^weapon_explosion
+	MinRange: 7c0
+	Range: 12c0
+	Burst: 1
+	ReloadDelay: 453
+	ValidTargets: Ground
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: shell
+		Speed: 160
+		Blockable: false
+		LaunchAngle: 128
+	Warhead@Damage: SpreadDamage
+		Spread: 1c0
+		ValidTargets: Ground
+		Versus:
+			infantry: 300
+			vehicle: 1000
+			building: 200
+			aircraft: 1000
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: shell_hit
+		ExplosionPalette: P_Projectiles

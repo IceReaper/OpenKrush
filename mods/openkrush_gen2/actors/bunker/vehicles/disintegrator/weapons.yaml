@@ -1,0 +1,31 @@
+bunker_vehicles_disintegrator:
+	Range: 7c0
+	ReloadDelay: 90
+	Report: openkrush_gen2|actors/bunker/vehicles/disintegrator/sound.wav
+	Projectile: Laser
+		# Direct fire: buildings and walls in the way stop the shot.
+		Blockable: true
+		Duration: 5
+		Distortion: 256
+		DistortionAnimation: 64
+		SegmentLength: 512
+		Color: 429CEF
+		ZOffset: 2500
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Laser
+		Spread: 512
+		Falloff: 100, 100
+		AffectsParent: true
+		Versus:
+			infantry: 300
+			vehicle: 400
+			building: 250
+	Warhead@Effect: ShrapnelCreateEffect
+		Image: projectiles
+		ExplosionPalette: openkrush
+		Explosions: laser
+		ImpactSounds: mute.slv|10.wav
+	Warhead@Smudge: LeaveSmudge
+		Chance: 35
+		SmudgeType: Crater

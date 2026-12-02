@@ -1,0 +1,108 @@
+# Frame indices count through all animation groups of each MOBD in order. Which frames a weapon shows comes from its
+# KKnD2 weapon record (sprite, animation, hit animation; ~/.cache/openra/gen2re/units.yaml lists the records), mapped
+# to these indices with the MOBD's animation table. Directional projectiles have 16 facings.
+projectiles:
+	Defaults:
+		ZOffset: 1023
+	# P5, grenadier.
+	grenade:
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+		Start: 216
+		Length: 8
+	# P7 rocketeer, P29 barrage craft.
+	small_rocket:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 816
+		Length: 2
+		Facings: -16
+	# Shot trails are drawn additive, like all effects (EmitShotTrail).
+	small_rocket_trail:
+		Filename: sprites.lpk|B_Explosions.mobd
+		Start: 167
+		Length: 11
+		BlendMode: Additive
+	# P26, ATV.
+	red_bullet:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 26
+	# P50, laser destroyer.
+	red_laser:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 24
+		Length: 2
+	# P32, juggernaut secondary.
+	medium_rocket:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 784
+		Length: 2
+		Facings: -16
+	# P49, AA tower.
+	large_rocket:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 720
+		Length: 4
+		Facings: -16
+	# P28, anaconda tank.
+	shell:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 860
+		Length: 2
+	# P47, sentry gun.
+	bullet:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 848
+		Length: 4
+	# P30 enforcer, EMP and sonic boom turrets.
+	plasma:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 33
+	# Plasma turret.
+	plasma_turret:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 57
+		Length: 6
+	# P48, cannon tower.
+	plasma_large:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 19
+		Length: 4
+	# P63, bomber: the bomb falls in the bomber's direction.
+	bomb:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 48
+		Length: 38
+		Facings: -16
+	# The hits of projectiles with their own hit animation, drawn additive like all hits.
+	red_bullet_hit:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 27
+		Length: 8
+		BlendMode: Additive
+	red_laser_hit:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 7
+		Length: 17
+		BlendMode: Additive
+	shell_hit:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 862
+		Length: 10
+		BlendMode: Additive
+	bullet_hit:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 852
+		Length: 8
+		BlendMode: Additive
+	plasma_hit:
+		Filename: sprites.lpk|P_Laser.mobd
+		Length: 19
+		BlendMode: Additive
+	emp_hit:
+		Filename: sprites.lpk|P_Special.mobd
+		Start: 12
+		Length: 14
+		BlendMode: Additive
+	sonicboom_hit:
+		Filename: sprites.lpk|P_Special.mobd
+		Length: 12
+		BlendMode: Additive

@@ -1,0 +1,23 @@
+# Chassis and turrets have the layout of the other KKnD2 vehicles: 16 idle facings (the first 8 frames are unused)
+# and 8 moving facings, turrets 16 facings followed by the fire frames.
+^survivors_constructible:
+	Inherits@sapc: ^survivors_constructible_turret_sapc
+	Inherits@lapc: ^survivors_constructible_turret_lapc
+	Inherits@repair: ^survivors_constructible_turret_repair
+	Inherits@radar: ^survivors_constructible_turret_radar
+	Inherits@artillery: ^survivors_constructible_turret_artillery
+	Inherits@antiair: ^survivors_constructible_turret_antiair
+	Inherits@plasma: ^survivors_constructible_turret_plasma
+	Inherits@stealth: ^survivors_constructible_turret_stealth
+	Inherits@emp: ^survivors_constructible_turret_emp
+	Inherits@sonicboom: ^survivors_constructible_turret_sonicboom
+	Inherits@lta: ^survivors_constructible_turret_lta
+	Inherits@speed: ^survivors_constructible_modifier_speed
+	Inherits@armour: ^survivors_constructible_modifier_armour
+	Inherits@selfrepair: ^survivors_constructible_modifier_selfrepair
+	Inherits@radarjam: ^survivors_constructible_modifier_radarjam
+	Inherits@destruct: ^survivors_constructible_modifier_destruct
+
+survivors_constructible_slot:
+	icon:
+		Filename: actors/survivors/vehicles/anacondatank/icon.png

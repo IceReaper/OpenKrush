@@ -1,0 +1,25 @@
+General:
+	Name: tileset-placeholder
+	Id: placeholder
+	TileSize: 32,32
+	EditorTemplateOrder: Terrain
+	SheetSize: 2048
+
+Terrain:
+	TerrainType@Clear:
+		Type: Clear
+	TerrainType@Dirt:
+		Type: Dirt
+		TargetTypes: Ground
+		Color: 6B5A3E
+		AcceptsSmudgeType: Crater
+
+Templates:
+	Template@0:
+		Id: 0
+		Images: tilesets/placeholder/tiles/Ground.png
+		Size: 1,1
+		Categories: Terrain
+		Palette: openkrush
+		Tiles:
+			0: Dirt

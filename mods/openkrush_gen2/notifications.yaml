@@ -1,0 +1,24 @@
+# TODO split
+Speech:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Prefixes:
+		survivors: survivors_
+		evolved: evolved_
+		series9: series9_
+	Notifications:
+		BuildingReady: BuildingReady.wav, BuildingReady2.wav
+		ResearchStarted: ResearchStarted.wav
+		ResearchCompleted: ResearchCompleted1.wav, ResearchCompleted2.wav
+		ResearchCanceled:
+		AirstrikeReady: AirstrikeReady.wav
+		EnemyInfiltrated: EnemyInfiltrated.wav
+		EnemyConquered: EnemyConquered.wav
+		BuildingLost: BuildingLost.wav
+		BuildingUnderAttack: BuildingUnderAttack.wav
+		UnitUnderAttack: UnitUnderAttack.wav
+		UnitUnderAttackVeteran: UnitUnderAttackVeteran.wav
+		TankerUnderAttack: TankerUnderAttack.wav
+		DrillRigUnderAttack: DrillRigUnderAttack.wav
+		BunkerUnderAttack: BunkerUnderAttack.wav
+		DrillrigLow: DrillrigLow.wav, DrillrigLow2.wav
+		DrillrigEmpty: DrillrigEmpty.wav

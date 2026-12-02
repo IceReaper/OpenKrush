@@ -1,5 +1,5 @@
 Container@MAINMENU:
-	Logic: MainMenuLogic, IntroLogic
+	Logic: MainMenuLogic, IntroLogic, SwitchGameLogic
 	Children:
 		LogicKeyListener@GLOBAL_KEYHANDLER:
 			Logic: MusicHotkeyLogic, ScreenshotHotkeyLogic, MuteHotkeyLogic
@@ -66,6 +66,12 @@ Container@MAINMENU:
 							Width: 140
 							Height: 30
 							Text: button-extras-title
+							Font: Bold
+						Button@SWITCH_GAME_BUTTON:
+							X: PARENT_WIDTH / 2 - WIDTH / 2
+							Y: 220
+							Width: 140
+							Height: 30
 							Font: Bold
 						Button@QUIT_BUTTON:
 							X: PARENT_WIDTH / 2 - WIDTH / 2

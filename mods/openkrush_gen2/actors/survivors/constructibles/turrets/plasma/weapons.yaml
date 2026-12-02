@@ -1,0 +1,22 @@
+survivors_constructible_plasma:
+	Inherits: ^weapon_explosion
+	Range: 9c0
+	Burst: 1
+	ReloadDelay: 53
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma_turret
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Spread: 768
+		Versus:
+			infantry: 80
+			vehicle: 175
+			building: 400
+			aircraft: 175
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: plasma_hit
+		ExplosionPalette: P_Laser

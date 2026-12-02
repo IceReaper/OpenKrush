@@ -1,0 +1,5 @@
+beacon:
+	x:
+		Filename: core/sequences/beacon/frames.png
+		Length: 10
+		Tick: 600

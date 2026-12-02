@@ -1,0 +1,22 @@
+survivors_tower_laserdestroyer:
+	Inherits: ^weapon_explosion
+	Range: 11c0
+	Burst: 1
+	ReloadDelay: 31
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_RedProjectiles
+		Sequences: red_laser
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Spread: 1024
+		Versus:
+			infantry: 400
+			vehicle: 933
+			building: 95
+			aircraft: 933
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: red_laser_hit
+		ExplosionPalette: P_RedProjectiles

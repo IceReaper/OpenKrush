@@ -1,0 +1,13 @@
+^survivors_infantry_death:
+	Defaults:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Tick: 120
+	# Death animation 0, after the burning run (EndDeathRun).
+	die-burn:
+		Length: 14
+		Tick: 70
+	# TODO the crush death is not identified in KKnD2 yet.
+	die-crush:
+		Start: 21
+		Tick: 2000
+		ZOffset: -2000

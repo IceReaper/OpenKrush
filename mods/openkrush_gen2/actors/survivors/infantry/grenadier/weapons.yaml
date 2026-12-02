@@ -1,0 +1,21 @@
+survivors_infantry_grenadier:
+	Inherits: ^weapon_explosion
+	Burst: 1
+	MinRange: 1c0
+	Range: 5c512
+	ReloadDelay: 76
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_SmallProjectiles
+		Sequences: grenade
+		Speed: 96
+		# Thrown in an arc, over buildings and walls.
+		Blockable: false
+		LaunchAngle: 62
+	Warhead@Damage: SpreadDamage
+		Spread: 640
+		Versus:
+			aircraft: 375
+			infantry: 125
+			vehicle: 375
+			building: 35

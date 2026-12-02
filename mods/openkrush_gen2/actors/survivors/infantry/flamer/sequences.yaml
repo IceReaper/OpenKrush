@@ -1,0 +1,41 @@
+# Idle, aim and shoot list their 8 facings twice, the second copy is unused.
+survivors_infantry_flamer:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Flamer.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 6
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 6
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 112
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 160
+		Length: 41
+		Tick: 80
+	# P6 flame. Its 10 frames take as long as the projectile needs for the weapon's range, so the burst at the end
+	# meets the damage.
+	muzzle:
+		Filename: sprites.lpk|P_Fire.mobd
+		Length: 10
+		Tick: 80
+		Facings: -16
+		ZOffset: 1000
+	# Death animations from S_I_Death, picked by the unit record (TryStartDeathAnim).
+	die-1:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 14
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/survivors/infantry/flamer/icon.png

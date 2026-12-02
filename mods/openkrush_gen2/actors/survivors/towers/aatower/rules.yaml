@@ -1,0 +1,40 @@
+survivors_tower_aatower:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-survivors-tower-aatower.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 300
+		Prerequisites: survivors_towers
+		BuildDuration: 1350
+		Level: 3
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: survivors_tower_aatower
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 12
+	WithOffsetsSpriteTurret:
+		# Towers keep the attack frame between the shots of a burst (AwaitSwivelTurretShot).
+		HoldFireFrameInBurst: true
+		Palette: S_Tower3Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_Tower3_player
+
+^Palettes:
+	PaletteFromMobd@S_Tower3:
+		Name: S_Tower3
+		Filename: sprites.lpk|S_Tower3.mobd
+		PlayerBaseName: S_Tower3_player
+	PaletteFromMobd@S_Tower3Turret:
+		Name: S_Tower3Turret
+		Filename: sprites.lpk|S_Tower3Turret.mobd
+		PlayerBaseName: S_Tower3Turret_player

@@ -1,0 +1,22 @@
+survivors_wall_forcewall:
+	Defaults:
+		Filename: sprites.lpk|S_Wall2.mobd
+	idle:
+		Start: 4
+		Length: 8
+		Tick: 120
+	# Animation 0xfc, shown while linked to another post (0xf8, idle, when not).
+	linked:
+		Start: 12
+		Length: 8
+		Tick: 120
+	make0:
+		Start: 0
+	make1:
+		Start: 1
+	make2:
+		Start: 2
+	make3:
+		Start: 3
+	icon:
+		Filename: actors/survivors/walls/forcewall/icon.png

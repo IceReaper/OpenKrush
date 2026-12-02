@@ -1,0 +1,17 @@
+^survivors_constructible_turret_lta:
+	turret-lta:
+		Filename: sprites.lpk|S_C_TSpecial.mobd
+		Facings: -16
+		Length: 16
+		Tick: 100
+	shoot-lta:
+		Filename: sprites.lpk|S_C_TSpecial.mobd
+		Start: 256
+		Length: 1
+		Tick: 60
+		Facings: -16
+	icon-lta:
+		Filename: actors/survivors/constructibles/turrets/lta/icon.png
+	designer-lta:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 12

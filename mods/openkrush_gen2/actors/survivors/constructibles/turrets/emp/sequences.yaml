@@ -1,0 +1,17 @@
+^survivors_constructible_turret_emp:
+	turret-emp:
+		Filename: sprites.lpk|S_C_TEMP.mobd
+		Facings: -16
+		Length: 10
+		Tick: 100
+	shoot-emp:
+		Filename: sprites.lpk|S_C_TEMP.mobd
+		Start: 160
+		Length: 6
+		Tick: 60
+		Facings: -16
+	icon-emp:
+		Filename: actors/survivors/constructibles/turrets/emp/icon.png
+	designer-emp:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 10

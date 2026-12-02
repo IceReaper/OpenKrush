@@ -1,0 +1,9 @@
+^survivors_constructible_turret_sapc:
+	turret-sapc:
+		Filename: sprites.lpk|S_C_TSAPC.mobd
+		Facings: -16
+	icon-sapc:
+		Filename: actors/survivors/constructibles/turrets/sapc/icon.png
+	designer-sapc:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 2

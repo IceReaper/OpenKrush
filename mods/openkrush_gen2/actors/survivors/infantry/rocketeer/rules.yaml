@@ -1,0 +1,34 @@
+survivors_infantry_rocketeer:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^survivors_infantry
+	Tooltip:
+		Name: actor-survivors-infantry-rocketeer.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 430
+		Prerequisites: survivors_infantry
+		BuildDuration: 540
+		Level: 3
+	OffsetsArmament:
+		Weapon: survivors_infantry_rocketeer
+		FireSequence: shoot
+	Veterancy:
+		# KKnD2: an idle veteran heals fully in 3600 / 1800 ticks.
+		HealDurations: 3600, 1800
+		Experience: 1700, 2700
+	RenderSprites:
+		PlayerPalette: S_I_Rocketeer_player
+
+^Palettes:
+	PaletteFromMobd@S_I_Rocketeer:
+		Name: S_I_Rocketeer
+		Filename: sprites.lpk|S_I_Rocketeer.mobd
+		PlayerBaseName: S_I_Rocketeer_player

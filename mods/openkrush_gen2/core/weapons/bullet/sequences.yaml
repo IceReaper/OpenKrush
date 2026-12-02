@@ -1,0 +1,16 @@
+weapon_bullet:
+	Defaults:
+		Filename: sprites.lpk|B_Explosions.mobd
+		ZOffset: 1023
+		# Effects KKnD2 spawns as one-shot effects or projectile hits are drawn additive (SpawnOneShotEffect, the projectile
+		# HitEffect scripts and EmitShotTrail set the blitter's add flag).
+		BlendMode: Additive
+	hit_a:
+		Start: 139
+		Length: 4
+	hit_b:
+		Start: 143
+		Length: 4
+	hit_c:
+		Start: 147
+		Length: 5

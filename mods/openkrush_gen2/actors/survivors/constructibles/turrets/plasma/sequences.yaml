@@ -1,0 +1,15 @@
+^survivors_constructible_turret_plasma:
+	turret-plasma:
+		Filename: sprites.lpk|S_C_TLaser.mobd
+		Facings: -16
+	shoot-plasma:
+		Filename: sprites.lpk|S_C_TLaser.mobd
+		Start: 16
+		Length: 3
+		Tick: 60
+		Facings: -16
+	icon-plasma:
+		Filename: actors/survivors/constructibles/turrets/plasma/icon.png
+	designer-plasma:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 8

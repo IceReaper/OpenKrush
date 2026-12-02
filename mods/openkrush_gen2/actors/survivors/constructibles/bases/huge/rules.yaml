@@ -1,0 +1,29 @@
+survivors_constructible_huge:
+	Inherits: ^survivors_constructible
+	Passenger:
+		Weight: 10
+	ConstructibleChassis:
+		Name: constructible-chassis-huge
+		Points: 10
+		BuildDuration: 900
+		Level: 4
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 2500
+	Mobile:
+		Speed: 30
+		TurnSpeed: 12
+	RenderSprites:
+		Image: survivors_constructible_huge
+		PlayerPalette: S_C_Large_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: survivors_constructible_destruct_large
+		EmptyWeapon: survivors_constructible_destruct_large
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@S_C_Large:
+		Name: S_C_Large
+		Filename: sprites.lpk|S_C_Large.mobd
+		PlayerBaseName: S_C_Large_player

@@ -1,0 +1,17 @@
+^produces_buildings:
+	ProvidesResearchableRadar:
+		RequiresCondition: !selfconstructing && !deconstructing
+	ResearchableProduction:
+		Produces: building, tower, wall
+		RequiresCondition: !selfconstructing && !deconstructing
+	Researchable:
+		# KKnD2: every upgrade costs 350 and takes 25 seconds, whatever building and level. Upgraded labs make it
+		# faster and cheaper, see Researches.
+		ResearchTimeBase: 750
+		ResearchTimeTechLevel: 0
+		ResearchCostBase: 350
+		ResearchCostTechLevel: 0
+		RequiresCondition: !selfconstructing && !deconstructing
+	BaseBuilding:
+	TooltipDescription:
+		Description: meta-produces-buildings.description

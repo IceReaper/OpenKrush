@@ -1,0 +1,24 @@
+survivors_vehicle_anacondatank:
+	Inherits: ^weapon_explosion
+	MinRange: 2c0
+	Range: 7c0
+	Burst: 2
+	BurstDelays: 6
+	ReloadDelay: 43
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: shell
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Spread: 512
+		Versus:
+			infantry: 125
+			vehicle: 338
+			building: 40
+			aircraft: 338
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: shell_hit
+		ExplosionPalette: P_Projectiles

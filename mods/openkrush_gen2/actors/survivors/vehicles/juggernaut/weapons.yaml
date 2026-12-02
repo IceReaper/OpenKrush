@@ -1,0 +1,36 @@
+survivors_vehicle_juggernaut:
+	Inherits: ^weapon_bullet
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 10
+	BurstDelays: 1
+	ReloadDelay: 11
+	Warhead@Damage: SpreadDamage
+		Spread: 128
+		Versus:
+			infantry: 30
+			vehicle: 70
+			building: 10
+			aircraft: 70
+
+# P32, from the same turret animation as the gun: points with id 1.
+survivors_vehicle_juggernaut_rocket:
+	Inherits: ^weapon_explosion
+	MinRange: 2c0
+	Range: 10c0
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: medium_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		Blockable: false
+	Warhead@Damage: SpreadDamage
+		Spread: 768
+		Versus:
+			infantry: 30
+			vehicle: 70
+			building: 10
+			aircraft: 70

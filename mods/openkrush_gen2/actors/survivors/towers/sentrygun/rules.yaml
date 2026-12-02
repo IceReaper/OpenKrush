@@ -1,0 +1,40 @@
+survivors_tower_sentrygun:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-survivors-tower-sentrygun.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 1000
+	TechLevelBuildable:
+		BuildPaletteOrder: 110
+		Prerequisites: survivors_towers
+		BuildDuration: 450
+		Level: 1
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: survivors_tower_sentrygun
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 12
+	WithOffsetsSpriteTurret:
+		# Towers keep the attack frame between the shots of a burst (AwaitSwivelTurretShot).
+		HoldFireFrameInBurst: true
+		Palette: S_Tower1Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_Tower1_player
+
+^Palettes:
+	PaletteFromMobd@S_Tower1:
+		Name: S_Tower1
+		Filename: sprites.lpk|S_Tower1.mobd
+		PlayerBaseName: S_Tower1_player
+	PaletteFromMobd@S_Tower1Turret:
+		Name: S_Tower1Turret
+		Filename: sprites.lpk|S_Tower1Turret.mobd
+		PlayerBaseName: S_Tower1Turret_player

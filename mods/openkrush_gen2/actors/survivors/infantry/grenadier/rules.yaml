@@ -1,0 +1,34 @@
+survivors_infantry_grenadier:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^survivors_infantry
+	Tooltip:
+		Name: actor-survivors-infantry-grenadier.name
+	Valued:
+		Cost: 125
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 210
+		Prerequisites: survivors_infantry
+		BuildDuration: 420
+		Level: 1
+	OffsetsArmament:
+		Weapon: survivors_infantry_grenadier
+		FireSequence: shoot
+	Veterancy:
+		# KKnD2: an idle veteran heals fully in 3600 / 1800 ticks.
+		HealDurations: 3600, 1800
+		Experience: 500, 1000
+	RenderSprites:
+		PlayerPalette: S_I_Grenadier_player
+
+^Palettes:
+	PaletteFromMobd@S_I_Grenadier:
+		Name: S_I_Grenadier
+		Filename: sprites.lpk|S_I_Grenadier.mobd
+		PlayerBaseName: S_I_Grenadier_player

@@ -1,0 +1,25 @@
+survivors_infantry_rocketeer:
+	Inherits: ^weapon_explosion
+	# Homing rockets also hit aircraft.
+	ValidTargets: Ground, Air
+	Burst: 1
+	MinRange: 1c512
+	Range: 7c0
+	ReloadDelay: 76
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: small_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		ValidTargets: Ground, Air
+		Spread: 768
+		Versus:
+			aircraft: 107
+			infantry: 50
+			vehicle: 50
+			building: 20

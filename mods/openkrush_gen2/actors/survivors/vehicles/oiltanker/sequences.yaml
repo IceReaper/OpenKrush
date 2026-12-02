@@ -1,0 +1,14 @@
+survivors_vehicle_oiltanker:
+	Defaults:
+		Filename: sprites.lpk|S_V_Tanker.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	# The 16 facings are stored as two sets of 8: the main directions first, then the ones between them.
+	move:
+		Frames: 24, 25, 40, 41, 26, 27, 42, 43, 28, 29, 44, 45, 30, 31, 46, 47, 32, 33, 48, 49, 34, 35, 50, 51, 36, 37, 52, 53, 38, 39, 54, 55
+		Length: 2
+		Tick: 120
+		Facings: -16
+	icon:
+		Filename: actors/survivors/vehicles/oiltanker/icon.png

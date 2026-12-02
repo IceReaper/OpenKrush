@@ -1,0 +1,13 @@
+survivors_infantry_machinegunner:
+	Inherits: ^weapon_bullet
+	Range: 5c512
+	Burst: 3
+	BurstDelays: 1
+	ReloadDelay: 50
+	Warhead@Damage: SpreadDamage
+		Spread: 128
+		Versus:
+			aircraft: 10
+			infantry: 50
+			vehicle: 10
+			building: 5

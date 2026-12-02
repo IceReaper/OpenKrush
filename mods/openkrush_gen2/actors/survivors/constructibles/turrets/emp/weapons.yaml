@@ -1,0 +1,22 @@
+survivors_constructible_emp:
+	Inherits: ^weapon_explosion
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 91
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Spread: 4c0
+		Versus:
+			infantry: 200
+			vehicle: 1000
+			building: 200
+			aircraft: 1000
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: emp_hit
+		ExplosionPalette: P_Special

@@ -17,6 +17,8 @@ using Buttons;
 using Common.Traits;
 using Common.Traits.Render;
 using Common.Widgets;
+using Graphics;
+using Mechanics.Constructibles.Traits;
 using Mechanics.Construction.Orders;
 using Mechanics.Construction.Traits;
 using OpenRA.Widgets;
@@ -31,17 +33,31 @@ public class ProductionPaletteColumnWidget : Widget
 	[FluentReference("time")]
 	private const string TooltipTime = "label-production-tooltip-time";
 
+	[FluentReference]
+	private const string DesignerTooltip = "button-constructible-designer-tooltip";
+
 	private readonly SidebarWidget sidebar;
 	public readonly ProductionQueue Queue;
 	private ActorInfo[] buildableItems = Array.Empty<ActorInfo>();
 	private int scrollOffset;
 	private int visibleIcons;
 
+	// Including the designer button above the items.
+	private int rows;
+
+	private ProductionItemButtonWidget? designerButton;
+	private readonly Dictionary<string, Sprite[]> slotSprites = new();
+	public ConstructibleDesignerWidget? Designer;
+
 	public bool IsFocused;
 
-	public ProductionPaletteColumnWidget(SidebarWidget sidebar, ProductionQueue queue)
+	// Whether the column shows the constructible slots of the queue, or its other items.
+	private readonly bool constructibles;
+
+	public ProductionPaletteColumnWidget(SidebarWidget sidebar, ProductionQueue queue, bool constructibles)
 	{
 		this.sidebar = sidebar;
+		this.constructibles = constructibles;
 		this.Queue = queue;
 		this.Bounds = new(0, 0, SidebarButtonWidget.Size, SidebarButtonWidget.Size);
 	}
@@ -51,14 +67,15 @@ public class ProductionPaletteColumnWidget : Widget
 		if (!this.IsFocused || e.IsRepeat || e.Event != KeyInputEvent.Down)
 			return false;
 
-		var lastItem = Math.Min(12, this.Children.Count);
+		var items = this.Children.Where(child => child != this.designerButton).ToArray();
+		var lastItem = Math.Min(12, items.Length);
 
 		for (var i = 0; i < lastItem; i++)
 		{
 			if (e.Key != Game.ModData.Hotkeys[$"Production{i + 1:00}"].GetValue().Key)
 				continue;
 
-			((ProductionItemButtonWidget)this.Children[i]).ClickedLeft?.Invoke(
+			((ProductionItemButtonWidget)items[i]).ClickedLeft?.Invoke(
 				new(MouseInputEvent.Down, MouseButton.None, int2.Zero, int2.Zero, e.Modifiers, 0)
 			);
 
@@ -91,7 +108,7 @@ public class ProductionPaletteColumnWidget : Widget
 
 						break;
 
-					case 1 when this.scrollOffset + this.visibleIcons < this.buildableItems.Length:
+					case 1 when this.scrollOffset + this.visibleIcons < this.rows:
 						Game.Sound.PlayNotification(this.sidebar.IngameUi.World.Map.Rules, null, "Sounds", "ClickSound", null);
 						this.scrollOffset++;
 
@@ -102,7 +119,7 @@ public class ProductionPaletteColumnWidget : Widget
 			}
 
 			case MouseInputEvent.Scroll:
-				this.scrollOffset = Math.Max(0, Math.Min(this.scrollOffset += mi.Delta.Y < 0 ? 1 : -1, this.buildableItems.Length - this.visibleIcons));
+				this.scrollOffset = Math.Max(0, Math.Min(this.scrollOffset += mi.Delta.Y < 0 ? 1 : -1, this.rows - this.visibleIcons));
 
 				break;
 
@@ -121,21 +138,49 @@ public class ProductionPaletteColumnWidget : Widget
 
 	public override void Tick()
 	{
-		this.buildableItems = this.Queue.BuildableItems().ToArray();
+		// The original games order each column by fixed per-unit values, which the mods carry as BuildPaletteOrder.
+		// Constructible slots show up without a design too, clicking an empty one opens the designer.
+		var items = this.constructibles && this.Queue is ConstructibleProductionQueue constructibleSlots
+			? constructibleSlots.Slots()
+			: this.Queue.BuildableItems().Where(item => !item.HasTraitInfo<ConstructibleSlotInfo>());
+		this.buildableItems = items.OrderBy(item => item.TraitInfo<BuildableInfo>().BuildPaletteOrder).ToArray();
 
-		this.visibleIcons = Math.Min((Game.Renderer.Resolution.Height - this.RenderBounds.Top) / SidebarButtonWidget.Size, this.buildableItems.Length);
+		if (this.constructibles && this.Queue is ConstructibleProductionQueue constructibleQueue && this.designerButton == null && this.buildableItems.Length > 0)
+		{
+			this.designerButton = new(this.sidebar)
+			{
+				Sprites = () => new[] { this.DesignerSymbol() },
+				ClickedLeft = _ =>
+				{
+					if (this.Designer != null)
+						this.Designer.Close();
+					else
+						this.Designer = ConstructibleDesignerWidget.Open(this, constructibleQueue, this.sidebar.IngameUi, this.sidebar);
+				},
+				IsActive = () => this.Designer != null,
+				IsFocused = () => this.Parent.Children.Count > 1 && this.IsFocused,
+				TooltipTitle = FluentProvider.GetMessage(ProductionPaletteColumnWidget.DesignerTooltip)
+			};
+
+			this.AddChild(this.designerButton);
+		}
+
+		var header = this.designerButton == null ? 0 : 1;
+		this.rows = this.buildableItems.Length + header;
+
+		this.visibleIcons = Math.Min((Game.Renderer.Resolution.Height - this.RenderBounds.Top) / SidebarButtonWidget.Size, this.rows);
 		this.Bounds.Height = this.visibleIcons * SidebarButtonWidget.Size;
 
-		if (this.visibleIcons < this.buildableItems.Length)
+		if (this.visibleIcons < this.rows)
 		{
 			this.visibleIcons = (Game.Renderer.Resolution.Height - this.RenderBounds.Top - SidebarButtonWidget.Size / 2) / SidebarButtonWidget.Size;
 			this.Bounds.Height = this.visibleIcons * SidebarButtonWidget.Size + SidebarButtonWidget.Size / 2;
 		}
 
-		this.scrollOffset = Math.Max(0, Math.Min(this.scrollOffset, this.buildableItems.Length - this.visibleIcons));
+		this.scrollOffset = Math.Max(0, Math.Min(this.scrollOffset, this.rows - this.visibleIcons));
 
 		var oldButtons = this.Children
-			.Where(c => c is ProductionItemButtonWidget && this.buildableItems.All(b => b.Name != ((ProductionItemButtonWidget)c).Item))
+			.Where(c => c is ProductionItemButtonWidget && c != this.designerButton && this.buildableItems.All(b => b.Name != ((ProductionItemButtonWidget)c).Item))
 			.ToArray();
 
 		foreach (var oldButton in oldButtons)
@@ -145,7 +190,7 @@ public class ProductionPaletteColumnWidget : Widget
 		{
 			var buildableItem = this.buildableItems[i];
 
-			var button = this.Children.FirstOrDefault(c => c is ProductionItemButtonWidget widget && widget.Item == buildableItem.Name);
+			var button = this.Children.FirstOrDefault(c => c is ProductionItemButtonWidget widget && widget != this.designerButton && widget.Item == buildableItem.Name);
 
 			if (button == null)
 			{
@@ -189,6 +234,10 @@ public class ProductionPaletteColumnWidget : Widget
 					},
 					ClickedLeft = mi =>
 					{
+						// Empty slots are filled with the designer.
+						if (this.constructibles && this.Queue is ConstructibleProductionQueue designs && designs.Design(buildableItem) == null)
+							return;
+
 						var count = mi.Modifiers.HasModifier(Modifiers.Shift) ? 5 :
 							mi.Modifiers.HasModifier(Modifiers.Ctrl) ? 11 : 1;
 
@@ -218,6 +267,10 @@ public class ProductionPaletteColumnWidget : Widget
 						this.sidebar.IngameUi.World.IssueOrder(Order.CancelProduction(this.Queue.Actor, buildableItem.Name, count));
 					},
 					IsActive = IsActive,
+					// Empty slots are plain buttons, only a design which became unavailable is dimmed.
+					IsDisabled = () => (!this.constructibles || ((ConstructibleProductionQueue)this.Queue).Design(buildableItem) != null)
+						&& this.Queue.BuildableItems().All(item => item != buildableItem),
+					Sprites = this.constructibles && this.Queue is ConstructibleProductionQueue slotQueue ? () => this.SlotSprites(slotQueue, buildableItem) : null,
 					IsFocused = () => this.Parent.Children.Count > 1 && this.IsFocused,
 					TooltipTitle = FluentProvider.GetMessage(buildableItem.TraitInfoOrDefault<TooltipInfo>().Name),
 					TooltipText = string.Join(
@@ -234,20 +287,101 @@ public class ProductionPaletteColumnWidget : Widget
 				this.AddChild(button);
 			}
 
-			if (i < this.scrollOffset || i >= this.scrollOffset + this.visibleIcons)
-				button.Visible = false;
-			else
-			{
-				button.Visible = true;
-				button.Bounds.Y = (i - this.scrollOffset) * SidebarButtonWidget.Size;
-			}
+			if (this.constructibles && this.Queue is ConstructibleProductionQueue slots)
+				this.DescribeSlot((ProductionItemButtonWidget)button, buildableItem, slots);
+
+			var row = i + header;
+
+			ProductionPaletteColumnWidget.Place(button, row - this.scrollOffset, this.visibleIcons);
 		}
+
+		if (this.designerButton != null)
+			ProductionPaletteColumnWidget.Place(this.designerButton, -this.scrollOffset, this.visibleIcons);
+	}
+
+	private static void Place(Widget button, int position, int visibleIcons)
+	{
+		button.Visible = position >= 0 && position < visibleIcons;
+		button.Bounds.Y = position * SidebarButtonWidget.Size;
+	}
+
+	private Sprite DesignerSymbol()
+	{
+		this.sidebar.Buttons.PlayFetchIndex("constructible-designer", () => 0);
+
+		return this.sidebar.Buttons.Image;
+	}
+
+	// The slots in view, for the designer arrows next to them.
+	public IEnumerable<(ActorInfo Slot, Rectangle Bounds)> VisibleSlots()
+	{
+		return this.Children.OfType<ProductionItemButtonWidget>()
+			.Where(button => button != this.designerButton && button.Visible && button.Item != null)
+			.Select(button => (this.sidebar.IngameUi.World.Map.Rules.Actors[button.Item!], button.RenderBounds));
+	}
+
+	// A slot shows its design as the chassis half next to the turret half, empty slots show nothing.
+	private Sprite[] SlotSprites(ConstructibleProductionQueue queue, ActorInfo slot)
+	{
+		if (queue.Design(slot) is not { } design)
+			return Array.Empty<Sprite>();
+
+		var key = design.ToString();
+
+		if (this.slotSprites.TryGetValue(key, out var sprites))
+			return sprites;
+
+		var animation = new Animation(this.sidebar.IngameUi.World, design.Chassis.TraitInfo<RenderSpritesInfo>().Image ?? design.Chassis.Name);
+
+		sprites = new[] { design.ChassisInfo.Icon, design.Turret.Icon }.OfType<string>()
+			.Where(animation.HasSequence)
+			.Select(
+				sequence =>
+				{
+					animation.PlayFetchIndex(sequence, () => 0);
+
+					return animation.Image;
+				}
+			)
+			.ToArray();
+
+		this.slotSprites[key] = sprites;
+
+		return sprites;
+	}
+
+	// A slot shows its current design, which changes in the designer.
+	private void DescribeSlot(ProductionItemButtonWidget button, ActorInfo slot, ConstructibleProductionQueue queue)
+	{
+		if (queue.Design(slot) is not { } design)
+		{
+			button.TooltipTitle = null;
+			button.TooltipText = null;
+
+			return;
+		}
+
+		button.TooltipTitle = $"{FluentProvider.GetMessage(design.ChassisInfo.Name)} {FluentProvider.GetMessage(design.Turret.Name)}";
+
+		button.TooltipText = string.Join(
+			"\n",
+			new[]
+			{
+				FluentProvider.GetMessage(ProductionPaletteColumnWidget.TooltipCost, "cost", design.Cost),
+				FluentProvider.GetMessage(
+					ProductionPaletteColumnWidget.TooltipTime,
+					"time",
+					WidgetUtils.FormatTime(design.BuildDuration, false, this.sidebar.IngameUi.World.Timestep)
+				),
+				design.Options.Length == 0 ? null : string.Join(", ", design.Options.Select(option => FluentProvider.GetMessage(option.Name)))
+			}.Where(line => line != null)
+		);
 	}
 
 	public override void Draw()
 	{
 		// TODO this whole block can be removed when arrows are widgets!
-		if (this.visibleIcons >= this.buildableItems.Length)
+		if (this.visibleIcons >= this.rows)
 			return;
 
 		var position = new int2(
@@ -278,7 +412,7 @@ public class ProductionPaletteColumnWidget : Widget
 		this.sidebar.Buttons.PlayFetchIndex("button-small-up", () => 0);
 		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, (position + new int2(SidebarButtonWidget.Size / 2, 0)).ToVector2());
 
-		if (this.scrollOffset + this.visibleIcons == this.buildableItems.Length)
+		if (this.scrollOffset + this.visibleIcons == this.rows)
 		{
 			WidgetUtils.FillRectWithColor(
 				new(

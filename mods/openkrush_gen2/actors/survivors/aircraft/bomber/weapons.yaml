@@ -1,0 +1,25 @@
+survivors_aircraft_bomber:
+	Inherits: ^weapon_explosion
+	# KKnD2 releases 3 bombs per pass, 11 ticks apart, while flying at the target. The release window is KkndPatch's
+	# fixed 117 px (FixBomberBombVelocityFollowsTargetDistance): all three leave the bomber before it passes the target.
+	Range: 3c672
+	Burst: 3
+	BurstDelays: 11
+	ReloadDelay: 61
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: bomb
+		Speed: 64
+		Blockable: false
+	Warhead@Damage: SpreadDamage
+		Spread: 1024
+		Versus:
+			infantry: 250
+			vehicle: 200
+			building: 150
+			aircraft: 200
+	Warhead@Effect:
+		Image: weapon_explosions
+		Explosions: bomb
+		ExplosionPalette: B_Explosions

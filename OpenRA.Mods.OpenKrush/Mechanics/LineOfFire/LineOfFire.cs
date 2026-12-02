@@ -19,9 +19,9 @@ using Common.Traits;
 using Flames.Projectiles;
 using GameRules;
 using Laser.Projectiles;
+using OpenRA.Traits;
 using Terrain.Traits;
 using Traits;
-using OpenRA.Traits;
 
 // In KKnD, units never shoot into buildings or walls on purpose: they move until the way is clear. Walls also stop
 // shots fired anyway, buildings let them pass, see BlocksLineOfFire. Enemy walls are the exception, they exist to be

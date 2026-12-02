@@ -1,0 +1,15 @@
+# Idle lists its 8 facings twice, the second copy is unused.
+survivors_infantry_kamikaze:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Kamikaze.mobd
+	idle:
+		Facings: -8
+	# TODO The two 18-frame animations (arming the bomb) are not used yet.
+	move:
+		Start: 52
+		Length: 6
+		Tick: 120
+		Facings: -8
+	icon:
+		Filename: actors/survivors/infantry/kamikaze/icon.png

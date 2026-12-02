@@ -1,0 +1,4 @@
+^survivors_constructible_modifier_destruct:
+	designer-destruct:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 20

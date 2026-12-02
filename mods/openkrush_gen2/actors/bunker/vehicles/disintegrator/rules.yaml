@@ -1,0 +1,35 @@
+bunker_vehicles_disintegrator:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Tooltip:
+		Name: actor-bunker-vehicles-disintegrator.name
+	OffsetsArmament@1:
+		BurstOffsets: 0
+		MuzzlePalette:
+		Weapon: bunker_vehicles_disintegrator
+	OffsetsArmament@2:
+		BurstOffsets: 1
+		MuzzlePalette:
+		Name: secondary
+		Weapon: bunker_vehicles_disintegrator
+	Turreted:
+		TurnSpeed: 27
+	Voiced:
+		VoiceSet: BunkerVoice
+	TechLevelBuildable:
+		Level: -1
+	MapEditorData:
+		Categories: Bunker
+	Veterancy:
+		Experience: 7500, 15000
+	AttackNotification:
+		Notifications: BunkerUnderAttack
+	Health:
+		HP: 6000
+	Mobile:
+		Speed: 42
+		TurnSpeed: 27
+	TerrainRevealsShroud:
+		Range: 8c0
+	AdvancedSelectionDecorations:
+		Offset: 0,-10

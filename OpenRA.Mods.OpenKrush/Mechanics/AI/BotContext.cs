@@ -13,13 +13,13 @@
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.AI;
 
-using Common;
-using Docking.Traits;
 using Common.Traits;
+using Docking.Traits;
 using Oil.Traits;
 using OpenRA.Traits;
-using Traits;
 using System.Collections.Immutable;
+using Traits;
+using Veterancy.Traits;
 
 // Everything the managers know about the world, rebuilt every think cycle. Enemy information is limited to what
 // a human player in the same seat could know: actors currently in sight, buildings remembered under fog and
@@ -349,7 +349,7 @@ public sealed class BotContext
 
 	public bool IsPrecious(Actor unit)
 	{
-		return this.IsIrreplaceable(unit) || unit.TraitOrDefault<Veterancy.Traits.Veterancy>() is { Level: > 0 };
+		return this.IsIrreplaceable(unit) || unit.TraitOrDefault<Veterancy>() is { Level: > 0 };
 	}
 
 	// Losses are cheap to replace and money waits to be spent.

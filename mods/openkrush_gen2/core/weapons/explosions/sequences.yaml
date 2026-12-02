@@ -1,0 +1,45 @@
+weapon_explosions:
+	Defaults:
+		Filename: sprites.lpk|B_Explosions.mobd
+		ZOffset: 1500
+		# Effects KKnD2 spawns as one-shot effects or projectile hits are drawn additive (SpawnOneShotEffect, the projectile
+		# HitEffect scripts and EmitShotTrail set the blitter's add flag).
+		BlendMode: Additive
+	xs:
+		Start: 121
+		Length: 18
+		Tick: 60
+	kamikaze:
+		Start: 152
+		Length: 15
+		Tick: 60
+	s:
+		Start: 106
+		Length: 15
+		Tick: 60
+	m:
+		Start: 68
+		Length: 18
+		Tick: 80
+	# The bomber's bomb hit.
+	bomb:
+		Start: 86
+		Length: 20
+		Tick: 60
+	l:
+		Start: 26
+		Length: 19
+		Tick: 80
+	xl:
+		Length: 26
+		Tick: 80
+		ZOffset: 2500
+	xl_fast:
+		Length: 26
+		Tick: 40
+		ZOffset: 2500
+	# The LTA's temporal anomaly (weapon record 0x4bc788), around the LTA and on its victims.
+	temporal-anomaly:
+		Filename: sprites.lpk|B_Special.mobd
+		Start: 24
+		Length: 16

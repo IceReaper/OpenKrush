@@ -1,0 +1,16 @@
+^survivors_constructible_modifier_selfrepair:
+	ConstructiblePart@selfrepair:
+		Kind: Option
+		Name: constructible-part-selfrepair
+		Points: 2
+		Cost: 750
+		BuildDuration: 300
+		Condition: selfrepair
+		DesignerIcon: designer-selfrepair
+		Level: 5
+	# KKnD2 heals an idle unit by its full health in 3000 ticks.
+	ChangesHealth@selfrepair:
+		PercentageStep: 1
+		Delay: 30
+		StartIfBelow: 100
+		RequiresCondition: selfrepair

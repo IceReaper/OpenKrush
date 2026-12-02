@@ -15,6 +15,7 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.Misc.Traits;
 
 using Common.Traits;
 using Common.Traits.Render;
+using DataFromAssets.Traits;
 using JetBrains.Annotations;
 using OpenRA.Traits;
 
@@ -35,10 +36,12 @@ public class WithAimAttackAnimationInfo : TraitInfo, Requires<WithSpriteBodyInfo
 	}
 }
 
-public class WithAimAttackAnimation : ITick, INotifyAttack, INotifyAiming
+public class WithAimAttackAnimation : ITick, INotifyAttack, INotifyAiming, INotifyCreated
 {
 	private readonly WithAimAttackAnimationInfo info;
 	private readonly WithSpriteBody wsb;
+	private OffsetsArmament[] frameDriven = Array.Empty<OffsetsArmament>();
+	private OffsetsArmament? shown;
 	private bool aiming;
 
 	public WithAimAttackAnimation(ActorInitializer init, WithAimAttackAnimationInfo info)
@@ -47,9 +50,15 @@ public class WithAimAttackAnimation : ITick, INotifyAttack, INotifyAiming
 		this.wsb = init.Self.TraitOrDefault<WithSpriteBody>();
 	}
 
+	void INotifyCreated.Created(Actor self)
+	{
+		this.frameDriven = self.TraitsImplementing<OffsetsArmament>().Where(a => a.IsFrameDriven).ToArray();
+	}
+
 	void INotifyAttack.Attacking(Actor self, in Target target, Armament a, Barrel barrel)
 	{
-		this.wsb.PlayCustomAnimation(self, this.info.SequenceFire);
+		if (a is not OffsetsArmament { IsFrameDriven: true })
+			this.wsb.PlayCustomAnimation(self, this.info.SequenceFire);
 	}
 
 	void INotifyAttack.PreparingAttack(Actor self, in Target target, Armament a, Barrel barrel)
@@ -58,8 +67,33 @@ public class WithAimAttackAnimation : ITick, INotifyAttack, INotifyAiming
 
 	void ITick.Tick(Actor self)
 	{
+		if (this.frameDriven.Length > 0)
+		{
+			this.ShowFireFrame(self);
+
+			return;
+		}
+
 		if (!string.IsNullOrEmpty(this.info.SequenceAim) && this.aiming && this.wsb.DefaultAnimation.CurrentSequence.Name == "idle")
 			this.wsb.PlayCustomAnimation(self, this.info.SequenceAim);
+	}
+
+	// Shows the frame the armament is at. Between passes KKnD2 holds the last attack frame while the unit keeps
+	// attacking, and shows its stand animation before the first pass.
+	private void ShowFireFrame(Actor self)
+	{
+		var armament = this.frameDriven.FirstOrDefault(a => a.InPass)
+			?? (this.aiming ? this.frameDriven.FirstOrDefault(a => a.FireFrame >= 0) : null);
+
+		if (armament == this.shown)
+			return;
+
+		this.shown = armament;
+
+		if (armament == null)
+			this.wsb.CancelCustomAnimation(self);
+		else
+			this.wsb.DefaultAnimation.PlayFetchIndex(this.wsb.NormalizeSequence(self, armament.FireSequence), () => Math.Max(0, armament.FireFrame));
 	}
 
 	void INotifyAiming.StartedAiming(Actor self, AttackBase attack)

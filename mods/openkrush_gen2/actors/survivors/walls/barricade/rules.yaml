@@ -1,0 +1,26 @@
+survivors_wall_barricade:
+	Inherits: ^CoreWall
+	Tooltip:
+		Name: actor-survivors-wall-barricade.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 500
+	TechLevelBuildable:
+		BuildPaletteOrder: 120
+		Prerequisites: survivors_walls
+		BuildDuration: 150
+		Level: 2
+		BuildLimit: 100
+	TerrainRevealsShroud:
+		Range: 10c0
+	WithWallSpriteBody:
+		Type: survivors_wall_barricade
+	RenderSprites:
+		PlayerPalette: S_Wall1_player
+
+^Palettes:
+	PaletteFromMobd@S_Wall1:
+		Name: S_Wall1
+		Filename: sprites.lpk|S_Wall1.mobd
+		PlayerBaseName: S_Wall1_player

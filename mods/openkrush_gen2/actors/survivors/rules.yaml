@@ -1,0 +1,23 @@
+World:
+	Faction@Survivors:
+		Name: faction-survivors.name
+		InternalName: survivors
+	StartingUnits@survivors0:
+		Class: none
+		ClassName: options-starting-units.mobile-base
+		BaseActor: survivors_vehicle_mobileoutpost
+		Factions: survivors
+	StartingUnits@survivors1:
+		Class: support
+		ClassName: options-starting-units.with-derrick
+		BaseActor: survivors_vehicle_mobileoutpost
+		SupportActors: survivors_vehicle_mobiledrillrig
+		InnerSupportRadius: 4
+		OuterSupportRadius: 6
+		Factions: survivors
+
+^Palettes:
+	PaletteFromMobd@S_I_Death:
+		Name: S_I_Death
+		Filename: sprites.lpk|S_I_Death.mobd
+		PlayerBaseName: S_I_Death_player

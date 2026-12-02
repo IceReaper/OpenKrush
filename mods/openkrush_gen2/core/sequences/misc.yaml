@@ -1,0 +1,94 @@
+# Frame indices count through all animation groups of B_Cursors.mobd in order.
+overlay:
+	build-valid:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 133
+		Offset: -16, -16
+	build-invalid:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 131
+		Offset: -16, -16
+
+editor-overlay:
+	copy:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 131
+		Offset: -16, -16
+	paste:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 133
+		Offset: -16, -16
+
+moveflsh:
+	idle:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 119
+		Length: 11
+
+indicators:
+	repair:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 14
+		Length: 8
+		ZOffset: 2000
+	# One frame per research progress step.
+	research0:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 141
+	research1:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 142
+	research2:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 143
+	research3:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 144
+	research4:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 145
+	research5:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 146
+	research6:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 147
+	research7:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 148
+	research8:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 149
+	research9:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 150
+	research10:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 151
+	research11:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 152
+	research12:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 153
+	research13:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 154
+	research14:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 155
+	research15:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 156
+	research16:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 157
+	research17:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 158
+	research18:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 159
+	research19:
+		Filename: sprites.lpk|B_Cursors.mobd
+		Start: 160

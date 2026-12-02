@@ -19,12 +19,10 @@ using Researching.Orders;
 using Researching.Traits;
 using Role = BotRoles.Role;
 
-// Keeps every research lab busy. The headquarters and the unit factories advance together, as the headquarters
-// level gates what the factories can unlock. The oil economy comes next.
+// Keeps every research lab busy. The core buildings advance together: the headquarters level gates what the
+// factories and the building unlocking towers can unlock. The oil economy comes next.
 public class ResearchManager : IBotManager
 {
-	private const Role Core = Role.BaseCenter | Role.UnitProducer;
-
 	private static readonly Role[] Priorities = { Role.PowerStation, Role.ResearchLab, Role.RepairBay };
 
 	public void Tick(BotContext context)
@@ -46,7 +44,7 @@ public class ResearchManager : IBotManager
 			.GroupBy(actor => actor.Info)
 			.Select(kind => kind.OrderByDescending(actor => actor.Trait<Researchable>().Level).ThenBy(actor => actor.ActorID).First())
 			.Where(actor => actor.Trait<Researchable>().ResearchedBy == null)
-			.OrderBy(actor => context.Roles.IsAny(actor.Info, ResearchManager.Core) ? 0 : 1)
+			.OrderBy(actor => context.Roles.IsAny(actor.Info, Role.Core) ? 0 : 1)
 			.ThenBy(actor => actor.Trait<Researchable>().Level)
 			.ThenBy(actor => ResearchManager.Priority(context, actor))
 			.ToList();

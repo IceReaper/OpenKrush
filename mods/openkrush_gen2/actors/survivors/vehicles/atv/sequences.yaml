@@ -1,0 +1,23 @@
+# The first 8 frames (8 facings) are not used: idle has 16.
+survivors_vehicle_atv:
+	Defaults:
+		Filename: sprites.lpk|S_V_ATV.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 2
+		Tick: 120
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|S_V_TATV.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|S_V_TATV.mobd
+		Start: 16
+		Length: 4
+		Tick: 60
+		Facings: -16
+	icon:
+		Filename: actors/survivors/vehicles/atv/icon.png

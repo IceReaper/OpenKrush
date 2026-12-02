@@ -1,0 +1,11 @@
+^survivors_constructible_turret_stealth:
+	turret-stealth:
+		Filename: sprites.lpk|S_C_TStealth.mobd
+		Facings: -16
+		Length: 6
+		Tick: 100
+	icon-stealth:
+		Filename: actors/survivors/constructibles/turrets/stealth/icon.png
+	designer-stealth:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 9

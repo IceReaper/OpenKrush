@@ -1,0 +1,13 @@
+survivors_vehicle_hoverbuggy:
+	Inherits: ^weapon_bullet
+	Range: 6c0
+	Burst: 6
+	BurstDelays: 1
+	ReloadDelay: 46
+	Warhead@Damage: SpreadDamage
+		Spread: 128
+		Versus:
+			infantry: 35
+			vehicle: 89
+			building: 12
+			aircraft: 89

@@ -14,11 +14,10 @@
 namespace OpenRA.Mods.OpenKrush.Mechanics.Flames.Projectiles;
 
 using Common;
-using Common.Graphics;
 using Common.Traits;
 using GameRules;
+using Graphics;
 using JetBrains.Annotations;
-using OpenRA.Graphics;
 using Traits;
 
 // In KKnD, a flame flies to the spot it was aimed at and vanishes there without exploding. It burns the first

@@ -1,0 +1,54 @@
+^Palettes:
+	PaletteFromPng@openkrush:
+		Name: openkrush
+		Filename: core/rules/palette.png
+		CursorPalette: true
+	PlayerColorPalette@player:
+		BasePalette: openkrush
+		RemapIndex: 8, 9, 10, 11, 12, 13
+	ColorPickerPalette@colorpicker:
+		Name: colorpicker
+		BasePalette: openkrush
+		RemapIndex: 8, 9, 10, 11, 12, 13
+		AllowModifiers: false
+	PaletteFromPaletteWithAlpha@fog:
+		Name: fog
+		BasePalette: openkrush
+		Alpha: 0.5
+	PaletteFromPng@moveflash: # TODO replace this by openkrush
+		Name: moveflash
+		Filename: core/rules/palette.png
+	# Every KKnD2 MOBD carries its own palette.
+	PaletteFromMobd@cursors:
+		Name: cursors
+		Filename: sprites.lpk|B_Cursors.mobd
+	PaletteFromMobd@craters:
+		Name: craters
+		Filename: sprites.lpk|B_Bore.mobd
+	PaletteFromMobd@oil:
+		Name: oil
+		Filename: sprites.lpk|B_Oil.mobd
+	PaletteFromMobd@B_Explosions:
+		Name: B_Explosions
+		Filename: sprites.lpk|B_Explosions.mobd
+	PaletteFromMobd@B_Special:
+		Name: B_Special
+		Filename: sprites.lpk|B_Special.mobd
+	PaletteFromMobd@P_Fire:
+		Name: P_Fire
+		Filename: sprites.lpk|P_Fire.mobd
+	PaletteFromMobd@P_Projectiles:
+		Name: P_Projectiles
+		Filename: sprites.lpk|P_Projectiles.mobd
+	PaletteFromMobd@P_SmallProjectiles:
+		Name: P_SmallProjectiles
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+	PaletteFromMobd@P_RedProjectiles:
+		Name: P_RedProjectiles
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+	PaletteFromMobd@P_Laser:
+		Name: P_Laser
+		Filename: sprites.lpk|P_Laser.mobd
+	PaletteFromMobd@P_Special:
+		Name: P_Special
+		Filename: sprites.lpk|P_Special.mobd

@@ -22,7 +22,7 @@ using Widgets.Ingame;
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class FocusInUiInfo : ConditionalTraitInfo
 {
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	public readonly string Category = "";
 
 	public override object Create(ActorInitializer init)

@@ -1,0 +1,35 @@
+survivors_building_repairbay:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^repairs_vehicles
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-survivors-building-repairbay.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 5000
+	TechLevelBuildable:
+		BuildPaletteOrder: 510
+		Prerequisites: survivors_buildings
+		BuildDuration: 1350
+		Level: 2
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,5
+		Footprint: xxxx xxxx xxxx ==== ====
+		LocalCenterOffset: -1024,-1024,0
+	Dock:
+		Position: 1664,992,0
+	Selectable:
+		Bounds: 3904, 4160, 960, 32
+	RenderSprites:
+		PlayerPalette: S_B_Repairbay_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Repairbay:
+		Name: S_B_Repairbay
+		Filename: sprites.lpk|S_B_Repairbay.mobd
+		PlayerBaseName: S_B_Repairbay_player

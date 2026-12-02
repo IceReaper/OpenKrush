@@ -21,7 +21,7 @@ using OpenRA.Traits;
 [Desc("Play together with an attack.")]
 public class WithLoopedAttackSoundInfo : TraitInfo
 {
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	[Desc("Sound filename to use")]
 	public readonly string[] Report = Array.Empty<string>();
 

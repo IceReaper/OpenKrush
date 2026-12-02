@@ -1,0 +1,15 @@
+World:
+	Faction@Evolved:
+		Name: faction-evolved.name
+		InternalName: evolved
+		# TODO selectable, once the faction has its units.
+		Selectable: false
+	# TODO the starting units, once the faction has its mobile base and derrick.
+	StartingUnits@evolved0:
+		Class: none
+		ClassName: options-starting-units.mobile-base
+		Factions: evolved
+	StartingUnits@evolved1:
+		Class: support
+		ClassName: options-starting-units.with-derrick
+		Factions: evolved

@@ -1,0 +1,13 @@
+survivors_vehicle_mobiledrillrig:
+	Defaults:
+		Filename: sprites.lpk|S_V_MobileDrillrig.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 4
+		Tick: 120
+		Facings: -8
+	icon:
+		Filename: actors/survivors/vehicles/mobiledrillrig/icon.png
