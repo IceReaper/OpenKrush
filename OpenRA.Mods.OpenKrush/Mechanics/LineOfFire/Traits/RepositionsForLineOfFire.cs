@@ -102,11 +102,18 @@ public class RepositionsForLineOfFire : ITick, INotifyCreated
 			.OrderBy(cell => (cell - self.Location).LengthSquared)
 			.Take(this.info.MaximumCandidates);
 
+		var pathFinder = self.World.WorldActor.Trait<IPathFinder>();
+
 		foreach (var cell in candidates)
 		{
 			var position = map.CenterOfCell(cell);
 
 			if (!this.mobile.CanEnterCell(cell, null, BlockedByActor.Immovable))
+				continue;
+
+			// A target on a hill is shot at from its top: the nearest spot there may lie right behind the cliff,
+			// which only the way around reaches, if any.
+			if (!pathFinder.PathExistsForLocomotor(this.mobile.Locomotor, self.Location, cell))
 				continue;
 
 			if (!LineOfFire.IsObstructed(self, position, target, armament.Weapon))
