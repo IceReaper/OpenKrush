@@ -25,6 +25,9 @@ using Traits;
 // the spawn points shown in the lobby.
 public sealed class BotContext
 {
+	// How far from an unreachable position to look for a reachable cell, in cells.
+	private const int DestinationSearchRadius = 12;
+
 	public readonly World World;
 	public readonly Player Player;
 	public readonly IBot Bot;
@@ -277,12 +280,34 @@ public sealed class BotContext
 
 	public void Move(Actor subject, WPos position)
 	{
-		this.Order("Move", subject, Target.FromCell(this.World, this.World.Map.CellContaining(position)));
+		this.Order("Move", subject, Target.FromCell(this.World, this.Destination(subject, position)));
 	}
 
 	public void AttackMove(Actor subject, WPos position)
 	{
-		this.Order("AttackMove", subject, Target.FromCell(this.World, this.World.Map.CellContaining(position)));
+		this.Order("AttackMove", subject, Target.FromCell(this.World, this.Destination(subject, position)));
+	}
+
+	// Positions come from straight lines and actor centers, so they may lie on a cliff, across water or under a
+	// building. Sent there, a unit drives as far as it gets and stays: the nearest cell it can reach and stand on
+	// is used instead, which makes it drive around the obstacle.
+	private CPos Destination(Actor subject, WPos position)
+	{
+		var map = this.World.Map;
+		var cell = map.CellContaining(position);
+
+		if (subject.TraitOrDefault<Mobile>() is not { } mobile)
+			return cell;
+
+		var pathFinder = this.World.WorldActor.Trait<IPathFinder>();
+
+		foreach (var candidate in map.FindTilesInCircle(cell, BotContext.DestinationSearchRadius))
+		{
+			if (mobile.CanEnterCell(candidate, subject, BlockedByActor.Immovable) && pathFinder.PathExistsForLocomotor(mobile.Locomotor, subject.Location, candidate))
+				return candidate;
+		}
+
+		return cell;
 	}
 
 	// Tankers one drillrig keeps busy: ideally the next one arrives just when the previous one leaves. A tanker
