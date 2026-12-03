@@ -59,8 +59,14 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Radius in cells around oil patches kept free for power stations, so tankers drive short distances.")]
 	public readonly int OilReserveRadius = 6;
 
-	[Desc("Ticks between two expansions.")]
-	public readonly int ExpansionInterval = 25 * 60 * 3;
+	[Desc("Ticks at least between two mobile bases.")]
+	public readonly int ExpansionDelay = 25 * 20;
+
+	[Desc("Mobile bases on their way to new oil at the same time, with plenty of money. One per SurplusCash spendable.")]
+	public readonly int MaximumParallelExpansions = 3;
+
+	[Desc("Ticks the bot remembers that a factory did not fit into a base other than the main one.")]
+	public readonly int FullBaseMemory = 25 * 60 * 3;
 
 	[Desc("Total value of combat units guarding a tech bunker until it stays open.")]
 	public readonly int BunkerGuardStrength = 1500;

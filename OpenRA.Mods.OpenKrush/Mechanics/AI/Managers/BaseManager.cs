@@ -58,26 +58,33 @@ public class BaseManager : IBotManager
 		return context.OwnWith(Role.BaseCenter | Role.Building);
 	}
 
-	// Bases keep getting added during the whole game: more oil fields mean more income and more fronts.
+	// Bases keep getting added during the whole game: more oil fields mean more income and more fronts. The bot
+	// expands whenever it can, next to defending and attacking: a free oil field without enemies around, no base
+	// under attack, and the money for it. Plenty of money sends several mobile bases at once, each to its own field.
 	private void ProduceMobileBases(BotContext context)
 	{
-		// With the oil around the bases used up, a base next to oil further away is the only way to more income,
-		// however far it is. Otherwise expanding waits for an army which can protect the new base. There is no
-		// limit: only running out of oil to expand to stops it, and money to spare speeds it up.
-		var bases = this.Bases(context).Count();
-		var hungry = context.FreeOilPatches == 0 && context.WorkingDrillrigs < context.Info.DrillrigsPerBase * Math.Max(1, bases);
-		var interval = hungry || context.Rich ? context.Info.ExpansionInterval / 2 : context.Info.ExpansionInterval;
+		var bases = this.Bases(context).ToArray();
+		var hungry = context.FreeOilPatches == 0 && context.WorkingDrillrigs < context.Info.DrillrigsPerBase * Math.Max(1, bases.Length);
 
-		if (context.World.WorldTick < this.lastExpansion + interval)
+		if (context.World.WorldTick < this.lastExpansion + context.Info.ExpansionDelay)
 			return;
 
-		if (context.OwnWith(Role.MobileBase).Any() || context.Queued(info => context.Roles.Is(info, Role.MobileBase)) > 0)
+		var underway = context.OwnWith(Role.MobileBase).Count() + context.Queued(info => context.Roles.Is(info, Role.MobileBase));
+		var parallel = Math.Clamp(context.Spendable / Math.Max(1, context.Info.SurplusCash), 1, context.Info.MaximumParallelExpansions);
+
+		if (underway >= parallel)
 			return;
 
-		if (!hungry && context.OwnWith(Role.Combat).Sum(actor => context.Cost(actor.Info)) < context.Info.AttackStrength / 2)
+		if (bases.Any(actor => context.HasEnemyNear(actor.CenterPosition, context.Info.DefenseRadius)))
 			return;
 
 		if (this.FindExpansion(context, context.BaseCenter ?? context.Player.HomeLocation) == null)
+			return;
+
+		// Mobile bases already heading somewhere hold their field; each further one needs a field of its own.
+		var withoutField = underway - this.expansions.Keys.Count(actor => !actor.IsDead && actor.IsInWorld);
+
+		if (withoutField > 0 && this.FreeFields(context) <= withoutField)
 			return;
 
 		if (context.TryProduce(info => context.Roles.Is(info, Role.MobileBase), hungry ? 0 : context.Info.CashReserve))
@@ -168,22 +175,45 @@ public class BaseManager : IBotManager
 			.MinByOrDefault(candidate => (candidate!.Value - near).LengthSquared);
 	}
 
-	// The richest known oil field away from the existing bases and not known to be occupied by an enemy.
-	private CPos? FindExpansion(BotContext context, CPos from)
+	// Oil patches away from the existing bases and expansions, not known to be occupied by an enemy.
+	private CPos[] FreePatches(BotContext context)
 	{
-		var bases = this.Bases(context).Select(actor => actor.Location).ToArray();
+		return context.KnownOilPatches.Select(patch => patch.Location).Where(cell => this.IsFree(context, cell)).ToArray();
+	}
+
+	private bool IsFree(BotContext context, CPos cell)
+	{
 		var fieldRange = context.Info.OilClaimRange * context.Info.OilClaimRange / 4;
 
-		bool IsFree(CPos cell)
+		return this.Bases(context).All(actor => (actor.Location - cell).LengthSquared > fieldRange)
+			&& !this.expansions.Values.Any(target => (target - cell).LengthSquared <= fieldRange)
+			&& !context.HasEnemyNear(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
+			&& !context.IsBuiltOn(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
+			&& !context.RememberedEnemyBuildings.Any(frozen => (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange);
+	}
+
+	// Free patches close together form one field, one base each.
+	private int FreeFields(BotContext context)
+	{
+		var fieldRange = context.Info.OilClaimRange * context.Info.OilClaimRange / 4;
+		var patches = this.FreePatches(context).ToList();
+		var fields = 0;
+
+		while (patches.Count > 0)
 		{
-			return bases.All(location => (location - cell).LengthSquared > fieldRange)
-				&& !this.expansions.Values.Any(target => (target - cell).LengthSquared <= fieldRange)
-				&& !context.HasEnemyNear(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
-				&& !context.IsBuiltOn(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
-				&& !context.RememberedEnemyBuildings.Any(frozen => (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange);
+			var first = patches[0];
+			patches.RemoveAll(patch => (patch - first).LengthSquared <= fieldRange);
+			fields++;
 		}
 
-		var patches = context.KnownOilPatches.Select(patch => patch.Location).Where(IsFree).ToArray();
+		return fields;
+	}
+
+	// The richest free oil field.
+	private CPos? FindExpansion(BotContext context, CPos from)
+	{
+		var fieldRange = context.Info.OilClaimRange * context.Info.OilClaimRange / 4;
+		var patches = this.FreePatches(context);
 
 		if (patches.Length > 0)
 			return patches.OrderByDescending(patch => patches.Count(other => (other - patch).LengthSquared <= fieldRange))
@@ -198,7 +228,7 @@ public class BaseManager : IBotManager
 		var distance = 2 * context.Info.DefenseRadius;
 
 		return context.World.Map.FindTilesInAnnulus(from, distance - 2, distance + 4)
-			.Where(IsFree)
+			.Where(cell => this.IsFree(context, cell))
 			.Select(cell => (CPos?)cell)
 			.FirstOrDefault();
 	}
@@ -432,7 +462,7 @@ public class BaseManager : IBotManager
 
 		// Extra factories rather go to the other bases, so the main base does not grow huge and the units start
 		// closer to the front. Only when none is left there, the main base takes them.
-		var othersFull = this.Bases(context).Count() == 1 || context.World.WorldTick - this.factoryWithoutSpace < context.Info.ExpansionInterval;
+		var othersFull = this.Bases(context).Count() == 1 || context.World.WorldTick - this.factoryWithoutSpace < context.Info.FullBaseMemory;
 
 		if (othersFull && ExtraFactory() is { } extraFactory)
 			return (extraFactory, baseCenter.Location);
