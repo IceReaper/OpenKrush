@@ -11,10 +11,10 @@ evolved_vehicle_clanhallwagon:
 		TurnSpeed: 20
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 1000
+		BuildDuration: 750
 		Level: 3
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 5c0
 	Transforms:
 		IntoActor: evolved_building_clanhall
 		TransformSounds: mute.slv|189.wav

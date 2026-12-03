@@ -4,18 +4,18 @@ survivors_vehicle_barragecraft:
 	Tooltip:
 		Name: actor-survivors-vehicle-barragecraft.name
 	Valued:
-		Cost: 1100
+		Cost: 1000
 	Health:
-		HP: 1500
+		HP: 1800
 	Mobile:
-		Speed: 45
+		Speed: 40
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 850
-		Level: 4
+		BuildDuration: 300
+		Level: 3
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 9c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_vehicle_barragecraft

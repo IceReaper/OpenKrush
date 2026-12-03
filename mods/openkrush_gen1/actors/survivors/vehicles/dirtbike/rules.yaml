@@ -6,18 +6,18 @@ survivors_vehicle_dirtbike:
 	Tooltip:
 		Name: actor-survivors-vehicle-dirtbike.name
 	Valued:
-		Cost: 200
+		Cost: 250
 	Health:
-		HP: 400
+		HP: 500
 	Mobile:
-		Speed: 115
-		TurnSpeed: 164
+		Speed: 102
+		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 150
+		BuildDuration: 100
 		Level: 0
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_vehicle_dirtbike

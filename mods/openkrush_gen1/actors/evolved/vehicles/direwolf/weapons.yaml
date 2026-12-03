@@ -9,6 +9,6 @@ evolved_vehicle_direwolf:
 	AfterFireSoundDelay: 8
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 30
-			vehicle: 11
-			building: 11
+			infantry: 40
+			vehicle: 30
+			building: 15

@@ -7,6 +7,6 @@ evolved_vehicle_monstertruck:
 	Report: mute.slv|5.wav
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 45
-			vehicle: 25
+			infantry: 40
+			vehicle: 30
 			building: 15

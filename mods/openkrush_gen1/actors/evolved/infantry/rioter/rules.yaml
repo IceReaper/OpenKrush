@@ -4,17 +4,17 @@ evolved_infantry_rioter:
 	Tooltip:
 		Name: actor-evolved-infantry-rioter.name
 	Valued:
-		Cost: 135
+		Cost: 125
 	Health:
-		HP: 525
+		HP: 500
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
 		BuildDuration: 175
-		Level: 3
+		Level: 2
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_rioter

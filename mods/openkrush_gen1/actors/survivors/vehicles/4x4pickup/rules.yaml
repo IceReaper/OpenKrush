@@ -6,7 +6,7 @@ survivors_vehicle_4x4pickup:
 	Tooltip:
 		Name: actor-survivors-vehicle-4x4pickup.name
 	Valued:
-		Cost: 300
+		Cost: 350
 	Health:
 		HP: 800
 	Mobile:

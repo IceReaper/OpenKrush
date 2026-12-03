@@ -9,7 +9,7 @@ evolved_building_vespiary:
 		HP: 5000
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 1500
+		BuildDuration: 1000
 		BuildLimit: 1
 		Level: 5
 	SaboteurConquerable:

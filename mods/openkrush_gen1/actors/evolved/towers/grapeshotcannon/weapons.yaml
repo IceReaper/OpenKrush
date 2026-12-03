@@ -1,6 +1,6 @@
 evolved_tower_grapeshotcannon:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 8c0
 	Burst: 5
 	BurstDelays: 1
 	ReloadDelay: 50

@@ -6,6 +6,6 @@ survivors_vehicle_autocannontank:
 	ReloadDelay: 3
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 50
-			vehicle: 33
-			building: 13
+			infantry: 40
+			vehicle: 30
+			building: 15

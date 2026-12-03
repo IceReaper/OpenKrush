@@ -1,6 +1,6 @@
 survivors_tower_cannontower:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 8c0
 	Burst: 2
 	BurstDelays: 4
 	ReloadDelay: 60
@@ -15,6 +15,6 @@ survivors_tower_cannontower:
 		Blockable: false
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 86
-			vehicle: 129
-			building: 55
+			infantry: 80
+			vehicle: 150
+			building: 80

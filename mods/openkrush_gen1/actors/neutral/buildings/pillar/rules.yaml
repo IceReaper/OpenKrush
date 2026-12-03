@@ -5,7 +5,7 @@ neutral_building_pillar_a:
 	Targetable:
 		TargetTypes: Ground
 	Health:
-		HP: 700
+		HP: 500
 	Building:
 		Dimensions: 1,2
 		Footprint: =x

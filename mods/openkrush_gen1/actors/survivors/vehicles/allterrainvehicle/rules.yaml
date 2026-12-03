@@ -7,16 +7,16 @@ survivors_vehicle_allterrainvehicle:
 	Valued:
 		Cost: 500
 	Health:
-		HP: 1000
+		HP: 1200
 	Mobile:
-		Speed: 70
+		Speed: 77
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 300
-		Level: 1
+		BuildDuration: 175
+		Level: 0
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_vehicle_allterrainvehicle

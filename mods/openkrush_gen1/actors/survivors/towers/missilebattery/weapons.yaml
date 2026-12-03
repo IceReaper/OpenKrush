@@ -1,6 +1,6 @@
 survivors_tower_missilebattery:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 8c0
 	Burst: 3
 	BurstDelays: 13
 	ReloadDelay: 50

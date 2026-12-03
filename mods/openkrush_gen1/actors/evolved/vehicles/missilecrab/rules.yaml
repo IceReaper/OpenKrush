@@ -5,18 +5,18 @@ evolved_vehicle_missilecrab:
 	Tooltip:
 		Name: actor-evolved-vehicle-missilecrab.name
 	Valued:
-		Cost: 1500
+		Cost: 1100
 	Health:
-		HP: 2500
+		HP: 1800
 	Mobile:
-		Speed: 45
+		Speed: 40
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: evolved_beasts
-		BuildDuration: 1000
-		Level: 5
+		BuildDuration: 375
+		Level: 4
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 10c0
 	Voiced:
 		VoiceSet: evolved_vehicle_missilecrab
 	OffsetsArmament:

@@ -1,6 +1,6 @@
 survivors_infantry_rpglauncher:
 	Inherits: ^weapon_explosion
-	Range: 6c0
+	Range: 5c0
 	Burst: 1
 	BurstDelays: 0
 	ReloadDelay: 63
@@ -9,7 +9,7 @@ survivors_infantry_rpglauncher:
 		Image: survivors_infantry_rpglauncher
 		Palette: openkrush
 		Sequences: projectile
-		Speed: 200
+		Speed: 150
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
@@ -17,5 +17,5 @@ survivors_infantry_rpglauncher:
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 80
-			vehicle: 150
-			building: 80
+			vehicle: 130
+			building: 90

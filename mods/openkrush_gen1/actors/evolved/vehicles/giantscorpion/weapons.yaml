@@ -17,9 +17,9 @@ evolved_vehicle_giantscorpion:
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 120
-			vehicle: 150
-			building: 90
+			infantry: 50
+			vehicle: 100
+			building: 70
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush

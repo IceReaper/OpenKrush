@@ -8,12 +8,12 @@ evolved_building_beastenclosure:
 	TooltipDescription:
 		Description: actor-evolved-building-beastenclosure.description
 	Valued:
-		Cost: 1250
+		Cost: 550
 	Health:
-		HP: 3500
+		HP: 3200
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 1000
+		BuildDuration: 500
 	SaboteurConquerable:
 		Population: 2
 	ProvidesPrerequisite@base:

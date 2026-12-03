@@ -1,5 +1,5 @@
 evolved_infantry_pyromaniac:
-	Range: 3c0
+	Range: 2c512
 	ReloadDelay: 41
 	Report: mute.slv|86.wav
 	Burst: 5
@@ -16,6 +16,6 @@ evolved_infantry_pyromaniac:
 		Spread: 512
 		Falloff: 100, 100
 		Versus:
-			infantry: 34
-			vehicle: 10
+			infantry: 35
+			vehicle: 30
 			building: 40

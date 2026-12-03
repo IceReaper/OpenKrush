@@ -4,17 +4,17 @@ evolved_infantry_bazooka:
 	Tooltip:
 		Name: actor-evolved-infantry-bazooka.name
 	Valued:
-		Cost: 165
+		Cost: 150
 	Health:
 		HP: 400
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
-		Range: 5c0
+		Range: 7c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
 		BuildDuration: 200
-		Level: 4
+		Level: 3
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_bazooka

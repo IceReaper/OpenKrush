@@ -1,6 +1,6 @@
 evolved_infantry_bazooka:
 	Inherits: ^weapon_explosion
-	Range: 6c0
+	Range: 5c0
 	Burst: 1
 	BurstDelays: 0
 	ReloadDelay: 63
@@ -9,7 +9,7 @@ evolved_infantry_bazooka:
 		Image: evolved_infantry_bazooka
 		Palette: openkrush
 		Sequences: projectile
-		Speed: 200
+		Speed: 150
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
@@ -18,4 +18,4 @@ evolved_infantry_bazooka:
 		Versus:
 			infantry: 80
 			vehicle: 150
-			building: 80
+			building: 90

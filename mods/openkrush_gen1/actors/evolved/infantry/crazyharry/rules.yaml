@@ -5,17 +5,17 @@ evolved_infantry_crazyharry:
 	Tooltip:
 		Name: actor-evolved-infantry-crazyharry.name
 	Valued:
-		Cost: 250
+		Cost: 200
 	Health:
-		HP: 650
+		HP: 600
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
-		BuildDuration: 300
-		Level: 5
+		BuildDuration: 250
+		Level: 4
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_crazyharry

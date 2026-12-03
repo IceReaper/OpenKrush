@@ -9,7 +9,7 @@ evolved_infantry_kingzog:
 	Health:
 		HP: 600
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
 		Range: 5c0
 	-Sacrificable:

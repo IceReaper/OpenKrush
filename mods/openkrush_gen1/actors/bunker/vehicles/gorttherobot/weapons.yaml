@@ -13,9 +13,9 @@ bunker_vehicles_gorttherobot:
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 7
-			vehicle: 14
-			building: 8
+			infantry: 10
+			vehicle: 20
+			building: 5
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: bunker_vehicles_gorttherobot_large
 		ExplosionPalette: openkrush

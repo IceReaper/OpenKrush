@@ -18,9 +18,9 @@
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 2500
-			vehicle: 2500
-			building: 2500
+			infantry: 2000
+			vehicle: 2900
+			building: 1500
 	Warhead@1: ShrapnelCreateEffect
 		Image: weapon_explosions
 		ExplosionPalette: openkrush

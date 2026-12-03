@@ -6,16 +6,16 @@ survivors_infantry_saboteur:
 	Tooltip:
 		Name: actor-survivors-infantry-saboteur.name
 	Valued:
-		Cost: 150
+		Cost: 100
 	Health:
-		HP: 500
+		HP: 600
 	Mobile:
-		Speed: 60
+		Speed: 50
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
-		BuildDuration: 150
+		BuildDuration: 200
 		Level: 1
 	OffsetsArmament:
 		MuzzlePalette:

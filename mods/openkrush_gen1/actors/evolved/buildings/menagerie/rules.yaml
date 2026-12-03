@@ -5,7 +5,7 @@ evolved_building_menagerie:
 	Tooltip:
 		Name: actor-evolved-building-menagerie.name
 	Valued:
-		Cost: 500
+		Cost: 1000
 	Health:
 		HP: 3000
 	TechLevelBuildable:

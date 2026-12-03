@@ -4,16 +4,16 @@ survivors_infantry_technician:
 	Tooltip:
 		Name: actor-survivors-infantry-technician.name
 	Valued:
-		Cost: 100
+		Cost: 150
 	Health:
 		HP: 500
 	Mobile:
-		Speed: 60
+		Speed: 50
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
-		BuildDuration: 150
+		BuildDuration: 225
 		Level: 0
 	Voiced:
 		VoiceSet: SurvivorsVoice

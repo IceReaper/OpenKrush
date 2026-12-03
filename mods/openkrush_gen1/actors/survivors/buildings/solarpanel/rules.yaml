@@ -10,7 +10,7 @@ survivors_building_solarpanel:
 		HP: 2000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 750
+		BuildDuration: 625
 		Level: 3
 	SaboteurConquerable:
 		Population: 1

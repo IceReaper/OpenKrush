@@ -9,7 +9,7 @@ survivors_building_airfield:
 		HP: 5000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 1500
+		BuildDuration: 1000
 		BuildLimit: 1
 		Level: 5
 	SaboteurConquerable:

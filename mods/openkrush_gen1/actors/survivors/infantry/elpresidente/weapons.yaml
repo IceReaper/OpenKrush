@@ -8,5 +8,5 @@ survivors_infantry_elpresidente:
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 40
-			vehicle: 25
+			vehicle: 30
 			building: 15

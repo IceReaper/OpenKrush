@@ -1,10 +1,10 @@
 survivors_infantry_scout:
 	Inherits: ^weapon_bullet
-	Range: 4c0
+	Range: 3c0
 	ReloadDelay: 25
 	Report: surv.slv|4.wav
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 40
-			vehicle: 25
+			vehicle: 15
 			building: 15

@@ -6,7 +6,7 @@ evolved_building_alchemyhall:
 	Tooltip:
 		Name: actor-evolved-building-alchemyhall.name
 	Valued:
-		Cost: 500
+		Cost: 700
 	Health:
 		HP: 3000
 	SaboteurConquerable:
@@ -16,7 +16,7 @@ evolved_building_alchemyhall:
 		RequiresCondition: !selfconstructing && !deconstructing
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 500
+		BuildDuration: 625
 		BuildLimit: 1
 	Building:
 		Dimensions: 3,2

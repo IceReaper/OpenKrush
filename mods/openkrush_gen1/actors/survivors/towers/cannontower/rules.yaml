@@ -8,7 +8,7 @@ survivors_tower_cannontower:
 		HP: 2500
 	TechLevelBuildable:
 		Prerequisites: survivors_towers
-		BuildDuration: 1200
+		BuildDuration: 1125
 		Level: 4
 	TerrainRevealsShroud:
 		Range: 10c0

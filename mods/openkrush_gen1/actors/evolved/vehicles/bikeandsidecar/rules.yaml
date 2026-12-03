@@ -8,7 +8,7 @@ evolved_vehicle_bikeandsidecar:
 	Valued:
 		Cost: 300
 	Health:
-		HP: 800
+		HP: 700
 	Mobile:
 		Speed: 90
 		TurnSpeed: 32

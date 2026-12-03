@@ -1,6 +1,6 @@
 evolved_vehicle_missilecrab:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 8c0
 	Burst: 2
 	BurstDelays: 13
 	ReloadDelay: 38
@@ -10,13 +10,13 @@ evolved_vehicle_missilecrab:
 		Palette: player
 		IsPlayerPalette: true
 		Sequences: projectile
-		Speed: 250
+		Speed: 150
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
 		Inaccuracy: 200
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
+			infantry: 100
 			vehicle: 180
-			building: 112
+			building: 120

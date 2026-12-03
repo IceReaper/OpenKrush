@@ -4,17 +4,17 @@ evolved_infantry_pyromaniac:
 	Tooltip:
 		Name: actor-evolved-infantry-pyromaniac.name
 	Valued:
-		Cost: 100
+		Cost: 75
 	Health:
 		HP: 400
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
-		Range: 5c0
+		Range: 4c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
 		BuildDuration: 125
-		Level: 2
+		Level: 1
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_pyromaniac

@@ -5,18 +5,18 @@ evolved_vehicle_chopper:
 	Tooltip:
 		Name: actor-evolved-vehicle-chopper.name
 	Valued:
-		Cost: 150
+		Cost: 250
 	Health:
-		HP: 400
+		HP: 600
 	Mobile:
-		Speed: 115
-		TurnSpeed: 164
+		Speed: 102
+		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 125
+		BuildDuration: 100
 		Level: -1
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_vehicle_chopper

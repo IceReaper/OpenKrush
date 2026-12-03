@@ -17,9 +17,9 @@ bunker_vehicles_mech_primary:
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 150
-			vehicle: 300
-			building: 180
+			infantry: 200
+			vehicle: 200
+			building: 130
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush
@@ -40,13 +40,13 @@ bunker_vehicles_mech_secondary:
 		Image: bunker_vehicles_mech
 		Palette: openkrush
 		Sequences: projectile2
-		Speed: 300
+		Speed: 150
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
 		Inaccuracy: 300
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
-			vehicle: 300
-			building: 180
+			infantry: 200
+			vehicle: 200
+			building: 130

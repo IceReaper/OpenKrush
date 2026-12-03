@@ -1,6 +1,6 @@
 evolved_infantry_shotgunner:
 	Inherits: ^weapon_bullet
-	Range: 4c512
+	Range: 4c0
 	Burst: 1
 	BurstDelays: 0
 	ReloadDelay: 38
@@ -9,6 +9,6 @@ evolved_infantry_shotgunner:
 	AfterFireSoundDelay: 8
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 73
-			vehicle: 18
+			infantry: 70
+			vehicle: 55
 			building: 30

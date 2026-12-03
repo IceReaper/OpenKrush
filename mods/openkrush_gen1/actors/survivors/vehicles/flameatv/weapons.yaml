@@ -16,6 +16,6 @@ survivors_vehicle_flameatv:
 		Spread: 512
 		Falloff: 100, 100
 		Versus:
-			infantry: 34
-			vehicle: 50
+			infantry: 35
+			vehicle: 30
 			building: 40

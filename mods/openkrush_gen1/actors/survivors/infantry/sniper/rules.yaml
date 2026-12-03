@@ -5,17 +5,17 @@ survivors_infantry_sniper:
 	Tooltip:
 		Name: actor-survivors-infantry-sniper.name
 	Valued:
-		Cost: 250
+		Cost: 200
 	Health:
-		HP: 550
+		HP: 600
 	Mobile:
 		Speed: 50
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 9c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
-		BuildDuration: 300
-		Level: 5
+		BuildDuration: 250
+		Level: 4
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_infantry_sniper

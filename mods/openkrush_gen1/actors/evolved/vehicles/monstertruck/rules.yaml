@@ -5,7 +5,7 @@ evolved_vehicle_monstertruck:
 	Tooltip:
 		Name: actor-evolved-vehicle-monstertruck.name
 	Valued:
-		Cost: 500
+		Cost: 450
 	Health:
 		HP: 1000
 	Mobile:
@@ -13,10 +13,10 @@ evolved_vehicle_monstertruck:
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 300
+		BuildDuration: 175
 		Level: 1
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_vehicle_monstertruck

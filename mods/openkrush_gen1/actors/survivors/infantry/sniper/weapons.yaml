@@ -8,5 +8,5 @@ survivors_infantry_sniper:
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 250
-			vehicle: 50
-			building: 35
+			vehicle: 90
+			building: 50

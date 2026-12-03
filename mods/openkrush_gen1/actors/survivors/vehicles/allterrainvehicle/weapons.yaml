@@ -7,6 +7,6 @@ survivors_vehicle_allterrainvehicle:
 	Report: surv.slv|8.wav
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 45
-			vehicle: 25
+			infantry: 40
+			vehicle: 30
 			building: 15

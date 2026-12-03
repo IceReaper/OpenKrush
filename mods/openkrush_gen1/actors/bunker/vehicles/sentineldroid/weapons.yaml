@@ -17,9 +17,9 @@ bunker_vehicles_sentineldroid:
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 215
-			vehicle: 430
-			building: 260
+			infantry: 300
+			vehicle: 300
+			building: 100
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush

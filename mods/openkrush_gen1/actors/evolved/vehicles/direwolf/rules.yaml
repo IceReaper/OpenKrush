@@ -6,18 +6,18 @@ evolved_vehicle_direwolf:
 	Tooltip:
 		Name: actor-evolved-vehicle-direwolf.name
 	Valued:
-		Cost: 200
+		Cost: 250
 	Health:
-		HP: 400
+		HP: 600
 	Mobile:
-		Speed: 115
+		Speed: 96
 		TurnSpeed: 164
 	TechLevelBuildable:
 		Prerequisites: evolved_beasts
-		BuildDuration: 150
+		BuildDuration: 100
 		Level: 0
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 7c0
 	Voiced:
 		VoiceSet: evolved_vehicle_direwolf
 	OffsetsArmament:

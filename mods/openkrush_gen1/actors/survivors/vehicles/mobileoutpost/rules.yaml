@@ -11,8 +11,8 @@ survivors_vehicle_mobileoutpost:
 		TurnSpeed: 20
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 1000
-		Level: 3
+		BuildDuration: 750
+		Level: 5
 	TerrainRevealsShroud:
 		Range: 11c0
 	Transforms:

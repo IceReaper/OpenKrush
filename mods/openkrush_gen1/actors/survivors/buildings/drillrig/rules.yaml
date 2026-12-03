@@ -10,7 +10,7 @@ survivors_building_drillrig:
 		HP: 4000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 625
+		BuildDuration: 500
 		Level: -1
 	SaboteurConquerable:
 		Population: 2

@@ -19,11 +19,11 @@ bunker_vehicles_sentineldroid:
 	AttackNotification:
 		Notifications: BunkerUnderAttack
 	Health:
-		HP: 6000
+		HP: 3600
 	Mobile:
-		Speed: 50
+		Speed: 52
 		TurnSpeed: 32
 	TerrainRevealsShroud:
-		Range: 8c0
+		Range: 9c0
 	AdvancedSelectionDecorations:
 		Offset: 0,-7

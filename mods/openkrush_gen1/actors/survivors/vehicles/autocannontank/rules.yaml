@@ -5,18 +5,18 @@ survivors_vehicle_autocannontank:
 	Tooltip:
 		Name: actor-survivors-vehicle-autocannontank.name
 	Valued:
-		Cost: 1500
+		Cost: 1200
 	Health:
-		HP: 2500
+		HP: 1700
 	Mobile:
-		Speed: 45
+		Speed: 40
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 1000
-		Level: 5
+		BuildDuration: 375
+		Level: 4
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 9c0
 	WithTurretAttackAnimation:
 		Sequence: shoot
 	OffsetsArmament:

@@ -11,7 +11,7 @@ survivors_vehicle_derrick:
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 500
+		BuildDuration: 375
 		Level: 0
 	TerrainRevealsShroud:
 		Range: 7c0

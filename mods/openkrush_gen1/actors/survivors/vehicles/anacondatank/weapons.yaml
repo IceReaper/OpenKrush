@@ -13,6 +13,6 @@ survivors_vehicle_anacondatank:
 		Speed: 450
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
-			vehicle: 300
+			infantry: 100
+			vehicle: 200
 			building: 100

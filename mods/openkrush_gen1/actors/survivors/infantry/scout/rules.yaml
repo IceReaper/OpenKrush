@@ -10,7 +10,7 @@ survivors_infantry_scout:
 	Mobile:
 		Speed: 50
 	TerrainRevealsShroud:
-		Range: 6c0
+		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
 		BuildDuration: 100

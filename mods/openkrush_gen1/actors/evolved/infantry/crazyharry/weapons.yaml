@@ -7,6 +7,6 @@ evolved_infantry_crazyharry:
 	Report: mute.slv|8.wav
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
-			vehicle: 17
-			building: 18
+			infantry: 250
+			vehicle: 90
+			building: 50

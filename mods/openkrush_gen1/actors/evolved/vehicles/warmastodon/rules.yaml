@@ -4,18 +4,18 @@ evolved_vehicle_warmastodon:
 	Tooltip:
 		Name: actor-evolved-vehicle-warmastodon.name
 	Valued:
-		Cost: 900
+		Cost: 800
 	Health:
-		HP: 1800
+		HP: 1600
 	Mobile:
-		Speed: 55
+		Speed: 45
 		TurnSpeed: 32
 	TechLevelBuildable:
 		Prerequisites: evolved_beasts
-		BuildDuration: 650
-		Level: 3
+		BuildDuration: 250
+		Level: 2
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	Voiced:
 		VoiceSet: evolved_vehicle_warmastodon
 	OffsetsArmament:

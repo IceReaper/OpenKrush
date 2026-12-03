@@ -4,16 +4,16 @@ evolved_infantry_berserker:
 	Tooltip:
 		Name: actor-evolved-infantry-berserker.name
 	Valued:
-		Cost: 50
+		Cost: 40
 	Health:
 		HP: 400
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
-		BuildDuration: 75
+		BuildDuration: 50
 		Level: 0
 	OffsetsArmament:
 		MuzzlePalette:

@@ -4,17 +4,17 @@ survivors_infantry_swat:
 	Tooltip:
 		Name: actor-survivors-infantry-swat.name
 	Valued:
-		Cost: 80
+		Cost: 75
 	Health:
 		HP: 500
 	Mobile:
-		Speed: 50
+		Speed: 40
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
-		BuildDuration: 100
-		Level: 1
+		BuildDuration: 125
+		Level: 0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_infantry_swat
