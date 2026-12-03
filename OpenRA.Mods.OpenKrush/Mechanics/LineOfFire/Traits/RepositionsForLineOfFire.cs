@@ -14,6 +14,7 @@
 namespace OpenRA.Mods.OpenKrush.Mechanics.LineOfFire.Traits;
 
 using Common.Traits;
+using OpenRA.Activities;
 using DataFromAssets.Traits;
 using JetBrains.Annotations;
 using OpenRA.Traits;
@@ -82,9 +83,11 @@ public class RepositionsForLineOfFire : ITick, INotifyCreated
 
 		var move = this.mobile.MoveTo(cell.Value, 0);
 
-		// Moving as part of the attack keeps the attack going once the spot is reached.
+		// Moving as part of the attack keeps the attack going once the spot is reached. The attack may run inside
+		// another activity, like an attack move: queued there, the move would wait for the attack to end. The
+		// innermost running activity is the attack itself, its children run first.
 		if (self.CurrentActivity != null)
-			self.CurrentActivity.QueueChild(move);
+			self.CurrentActivity.ActivitiesImplementing<Activity>().First().QueueChild(move);
 		else
 			self.QueueActivity(move);
 	}
