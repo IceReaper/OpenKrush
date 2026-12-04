@@ -26,9 +26,6 @@
 	DeathSounds@CRUSH:
 		Voice: Crush
 		DeathTypes: Crush
-	DeathSounds@ELECTRICITY:
-		Voice: Zapped
-		DeathTypes: Electricity
 	FireProjectilesOnDeath:
 		Weapons: weapon_blood1, weapon_blood2, weapon_blood3, weapon_blood4, weapon_blood5
 		Pieces: 1, 1
