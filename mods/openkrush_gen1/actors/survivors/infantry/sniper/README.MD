@@ -9,6 +9,6 @@ Source: Self-made based on demo idle frame.
 Description: Bored animation.
 
 **sound.wav**
-Author: battlestar10
-Source: http://soundbible.com/1770-Ray-Gun.html
+Author: SuperPhat
+Source: https://freesound.org/people/SuperPhat/sounds/404562/
 Description: Sniper shot sound.
