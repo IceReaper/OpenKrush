@@ -21,7 +21,8 @@ survivors_tower_guardtower:
 		Start: 20
 		Offset: 1,-17
 	damaged-idle:
-		Filename: actors/survivors/towers/guardtower/frames.png
+		Filename: sprites.lvl|SGuardTower.mobd
+		Start: 16
 		Offset: 1,-17
 	icon:
 		Filename: actors/survivors/towers/guardtower/icon.png
