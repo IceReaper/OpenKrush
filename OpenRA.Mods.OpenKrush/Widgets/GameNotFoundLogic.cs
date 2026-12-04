@@ -55,7 +55,7 @@ public class GameNotFoundLogic : ChromeLogic
 						return;
 
 					if (notFound.Loader.Pick(path))
-						Game.InitializeMod(notFound.Mod, new());
+						Game.InitializeMod(Game.Mods[notFound.Mod], new());
 					else
 						invalid = true;
 				}

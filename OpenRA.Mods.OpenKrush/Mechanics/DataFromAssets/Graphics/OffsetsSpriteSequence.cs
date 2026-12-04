@@ -51,11 +51,6 @@ public class OffsetsSpriteSequenceLoader : DefaultSpriteSequenceLoader
 	// Cached per file because many sequences share one sprite file.
 	private readonly Dictionary<string, TypeDictionary?> metadataCache = new();
 
-	public OffsetsSpriteSequenceLoader(ModData modData)
-		: base(modData)
-	{
-	}
-
 	public override ISpriteSequence CreateSequence(
 		ModData modData,
 		string tileset,
@@ -153,14 +148,14 @@ public sealed class OffsetsSpriteSequence : DefaultSpriteSequence
 	{
 		// A reversing sequence has its length doubled minus the two turning frames at this point.
 		var length = this.reverses ? (this.length!.Value + 2) / 2 : this.length!.Value;
-		var index = DefaultSpriteSequence.CalculateFrameIndices(this.start, length, this.stride ?? length, this.facings, null, this.transpose, this.reverseFacings, -1);
+		var index = DefaultSpriteSequence.CalculateFrameIndices(this.start, length, this.stride ?? length, this.facings, default, this.transpose, this.reverseFacings, -1);
 
 		if (this.reverses)
-			index.AddRange(index.Skip(1).Take(length - 2).Reverse());
+			index = index.AddRange(index.Skip(1).Take(length - 2).Reverse());
 
 		// Explicitly listed frames are loaded in that order, so indices point into that list.
-		var frames = this.spritesToLoad.Count == 1 ? this.spritesToLoad[0].Frames : null;
+		var frames = this.spritesToLoad.Count == 1 ? this.spritesToLoad[0].Frames : default;
 
-		return frames == null ? index : index.Select(frame => frames[frame]).ToList();
+		return frames.IsDefault ? index.ToList() : index.Select(frame => frames[frame]).ToList();
 	}
 }

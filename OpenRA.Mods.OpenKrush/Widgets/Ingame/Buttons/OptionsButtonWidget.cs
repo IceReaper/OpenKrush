@@ -79,6 +79,6 @@ public class OptionsButtonWidget : SidebarButtonWidget
 	protected override void DrawContents()
 	{
 		this.Sidebar.Buttons.PlayFetchIndex("options", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center + new int2(0, this.Active ? 1 : 0));
+		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 	}
 }

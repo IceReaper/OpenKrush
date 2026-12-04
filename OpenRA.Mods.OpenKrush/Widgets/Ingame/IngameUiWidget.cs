@@ -106,7 +106,7 @@ public sealed class IngameUiWidget : Widget
 		if (e.Key != Game.ModData.Hotkeys["PlaceBeacon"].GetValue().Key)
 			return false;
 
-		this.World.OrderGenerator = new BeaconOrderGenerator();
+		this.World.OrderGenerator = new BeaconOrderGenerator(this.World);
 
 		return true;
 	}

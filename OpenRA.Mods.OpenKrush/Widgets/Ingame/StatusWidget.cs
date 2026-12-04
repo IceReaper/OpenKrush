@@ -18,6 +18,7 @@ using Common.Widgets;
 using Graphics;
 using OpenRA.Widgets;
 using Primitives;
+using System.Numerics;
 
 public class StatusWidget : Widget
 {
@@ -64,7 +65,7 @@ public class StatusWidget : Widget
 	private void DrawTimer()
 	{
 		var text = WidgetUtils.FormatTime(this.ingameUi.World.WorldTick, false, this.ingameUi.World.Timestep);
-		this.font?.DrawText(text, new int2(this.RenderBounds.X + 10, this.RenderBounds.Y + 5), Color.White);
+		this.font?.DrawText(text, new Vector2(this.RenderBounds.X + 10, this.RenderBounds.Y + 5), Color.White);
 	}
 
 	private void DrawResources()
@@ -73,7 +74,7 @@ public class StatusWidget : Widget
 
 		this.font?.DrawText(
 			text,
-			new int2(this.RenderBounds.X + this.RenderBounds.Width - 10 - this.font.Measure(text).X, this.RenderBounds.Y + 5),
+			new Vector2(this.RenderBounds.X + this.RenderBounds.Width - 10 - this.font.Measure(text).X, this.RenderBounds.Y + 5),
 			Color.White
 		);
 	}
@@ -92,7 +93,7 @@ public class StatusWidget : Widget
 
 				this.font?.DrawTextWithContrast(
 					text,
-					new int2(
+					new Vector2(
 						this.RenderBounds.X + 10 + index % 4 * ((this.RenderBounds.Width - 20) / 4),
 						this.RenderBounds.Y + 25 + index / 4 * this.powerHeight
 					),

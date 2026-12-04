@@ -115,7 +115,7 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 				WidgetUtils.DrawSpriteCentered(
 					this.Sidebar.Font.Image,
 					this.Sidebar.IngameUi.Palette,
-					new int2(this.RenderBounds.X + 14 + 4, this.RenderBounds.Y + 40)
+					(new int2(this.RenderBounds.X + 14 + 4, this.RenderBounds.Y + 40)).ToVector2()
 				);
 
 				break;
@@ -132,7 +132,7 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 					WidgetUtils.DrawSpriteCentered(
 						this.Sidebar.Font.Image,
 						this.Sidebar.IngameUi.Palette,
-						new int2(this.RenderBounds.X + 14 + i * 8, this.RenderBounds.Y + 40)
+						(new int2(this.RenderBounds.X + 14 + i * 8, this.RenderBounds.Y + 40)).ToVector2()
 					);
 				}
 
@@ -184,7 +184,7 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 				if (factorX <= 1 && factorY <= 1)
 				{
 					var factor = Math.Max(factorX, factorY);
-					this.actorPreviewWidget.GetScale = () => factor;
+					this.actorPreviewWidget.Scale = factor;
 				}
 			}
 		}
@@ -198,7 +198,7 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 			WidgetUtils.FillRectWithColor(this.RenderBounds, Color.FromArgb(25, 255, 255, 255));
 
 		if (this.image != null)
-			WidgetUtils.DrawSpriteCentered(this.image, this.Sidebar.IngameUi.Palette, this.Center + new int2(0, this.Active ? 1 : 0));
+			WidgetUtils.DrawSpriteCentered(this.image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 		else
 		{
 			var previewWidget = this.actorPreviewWidget;

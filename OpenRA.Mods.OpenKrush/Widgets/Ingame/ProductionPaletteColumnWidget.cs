@@ -256,9 +256,9 @@ public class ProductionPaletteColumnWidget : Widget
 		);
 
 		this.sidebar.Buttons.PlayFetchIndex("button-small", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, position);
+		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, position.ToVector2());
 		this.sidebar.Buttons.PlayFetchIndex("button-small-down", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, position);
+		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, position.ToVector2());
 
 		if (this.scrollOffset == 0)
 		{
@@ -274,9 +274,9 @@ public class ProductionPaletteColumnWidget : Widget
 		}
 
 		this.sidebar.Buttons.PlayFetchIndex("button-small", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, position + new int2(SidebarButtonWidget.Size / 2, 0));
+		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, (position + new int2(SidebarButtonWidget.Size / 2, 0)).ToVector2());
 		this.sidebar.Buttons.PlayFetchIndex("button-small-up", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, position + new int2(SidebarButtonWidget.Size / 2, 0));
+		WidgetUtils.DrawSpriteCentered(this.sidebar.Buttons.Image, this.sidebar.IngameUi.Palette, (position + new int2(SidebarButtonWidget.Size / 2, 0)).ToVector2());
 
 		if (this.scrollOffset + this.visibleIcons == this.buildableItems.Length)
 		{

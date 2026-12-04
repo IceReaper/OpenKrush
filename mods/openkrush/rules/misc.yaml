@@ -1,7 +1,5 @@
 # Shared player setup.
 ^CorePlayer:
-	# This actor is not affected by shroud or fog.
-	AlwaysVisible:
 	# Enable shroud and fog.
 	Shroud:
 
@@ -56,8 +54,6 @@ EditorPlayer:
 	TerrainAttributes:
 	# Chat command /terrain-attributes shows them, the map editor always does.
 	TerrainAttributesOverlay:
-	# Always render the world.
-	AlwaysVisible:
 	# Required for interaction between game window and input with the map.
 	ScreenMap:
 	# Required to cache and query actors on the map.

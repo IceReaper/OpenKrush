@@ -56,7 +56,7 @@ public class GameFileSystemLoader : IFileSystemLoader, IFileSystemExternalConten
 		return FieldLoader.Load<GameInstallation>(yaml.NodeWithKey(nameof(GameFileSystemLoader.Installation)).Value);
 	}
 
-	public void Mount(OpenRA.FileSystem.FileSystem fileSystem, ObjectCreator objectCreator)
+	public void Mount(Manifest manifest, OpenRA.FileSystem.FileSystem fileSystem, ObjectCreator objectCreator)
 	{
 		foreach (var (name, explicitName) in this.SystemPackages)
 			fileSystem.Mount(name, explicitName);
@@ -105,9 +105,18 @@ public class GameFileSystemLoader : IFileSystemLoader, IFileSystemExternalConten
 		if (!this.isGameAvailable)
 		{
 			GameFileSystemLoader.NotFound = (modData.Manifest.Id, this);
-			Game.InitializeMod(this.GameNotFoundMod, new());
+			Game.InitializeMod(Game.Mods[this.GameNotFoundMod], new());
 		}
 
 		return !this.isGameAvailable;
+	}
+
+	// Managing the content means picking another installation of the game.
+	void IFileSystemExternalContent.ManageContent(ModData modData)
+	{
+		GameFileSystemLoader.NotFound = (modData.Manifest.Id, this);
+
+		// Switching mods disposes the world, which cannot happen inside the input handler.
+		Game.RunAfterTick(() => Game.InitializeMod(Game.Mods[this.GameNotFoundMod], new()));
 	}
 }

@@ -19,6 +19,7 @@ using Graphics;
 using OpenRA.Widgets;
 using Primitives;
 using Traits;
+using System.Numerics;
 
 public class RadarWidget : Widget
 {
@@ -39,15 +40,15 @@ public class RadarWidget : Widget
 	{
 		this.ingameUi = ingameUi;
 
-		this.radarSheet = new(SheetType.BGRA, new Size(ingameUi.World.Map.MapSize.X, ingameUi.World.Map.MapSize.Y * 2).NextPowerOf2());
+		this.radarSheet = new(SheetType.BGRA, new Size(ingameUi.World.Map.MapSize.Width, ingameUi.World.Map.MapSize.Height * 2).NextPowerOf2());
 		this.radarSheet.CreateBuffer();
 		this.radarData = this.radarSheet.GetData();
 
-		this.terrainSprite = new(this.radarSheet, new(0, 0, ingameUi.World.Map.MapSize.X, ingameUi.World.Map.MapSize.Y), TextureChannel.RGBA);
+		this.terrainSprite = new(this.radarSheet, new(0, 0, ingameUi.World.Map.MapSize.Width, ingameUi.World.Map.MapSize.Height), TextureChannel.RGBA);
 
 		this.shroudSprite = new(
 			this.radarSheet,
-			new(0, ingameUi.World.Map.MapSize.Y, ingameUi.World.Map.MapSize.X, ingameUi.World.Map.MapSize.Y),
+			new(0, ingameUi.World.Map.MapSize.Height, ingameUi.World.Map.MapSize.Width, ingameUi.World.Map.MapSize.Height),
 			TextureChannel.RGBA
 		);
 
@@ -70,17 +71,17 @@ public class RadarWidget : Widget
 	{
 		this.Bounds = new(
 			0,
-			Game.Renderer.Resolution.Height - this.ingameUi.World.Map.MapSize.Y * RadarWidget.Scale,
-			this.ingameUi.World.Map.MapSize.X * RadarWidget.Scale,
-			this.ingameUi.World.Map.MapSize.Y * RadarWidget.Scale
+			Game.Renderer.Resolution.Height - this.ingameUi.World.Map.MapSize.Height * RadarWidget.Scale,
+			this.ingameUi.World.Map.MapSize.Width * RadarWidget.Scale,
+			this.ingameUi.World.Map.MapSize.Height * RadarWidget.Scale
 		);
 	}
 
 	private void DrawTerrain()
 	{
 		// TODO instead of using this colors, try a correct thumbnail variant.
-		for (var y = 0; y < this.ingameUi.World.Map.MapSize.Y; y++)
-		for (var x = 0; x < this.ingameUi.World.Map.MapSize.X; x++)
+		for (var y = 0; y < this.ingameUi.World.Map.MapSize.Height; y++)
+		for (var x = 0; x < this.ingameUi.World.Map.MapSize.Width; x++)
 		{
 			var type = this.ingameUi.World.Map.Rules.TerrainInfo.GetTerrainInfo(this.ingameUi.World.Map.Tiles[new MPos(x, y)]);
 			this.radarData[(y * this.radarSheet.Size.Width + x) * 4] = type.MinColor.B;
@@ -94,8 +95,8 @@ public class RadarWidget : Widget
 	{
 		var rp = this.ingameUi.World.RenderPlayer;
 
-		for (var y = 0; y < this.ingameUi.World.Map.MapSize.Y; y++)
-		for (var x = 0; x < this.ingameUi.World.Map.MapSize.X; x++)
+		for (var y = 0; y < this.ingameUi.World.Map.MapSize.Height; y++)
+		for (var x = 0; x < this.ingameUi.World.Map.MapSize.Width; x++)
 		{
 			var color = Color.FromArgb(0, Color.Black);
 
@@ -109,10 +110,10 @@ public class RadarWidget : Widget
 					color = Color.FromArgb(128, Color.Black);
 			}
 
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4] = color.B;
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 1] = color.G;
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 2] = color.R;
-			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Y * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 3] = color.A;
+			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Height * 4 + (y * this.radarSheet.Size.Width + x) * 4] = color.B;
+			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Height * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 1] = color.G;
+			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Height * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 2] = color.R;
+			this.radarData[this.radarSheet.Size.Width * this.ingameUi.World.Map.MapSize.Height * 4 + (y * this.radarSheet.Size.Width + x) * 4 + 3] = color.A;
 		}
 	}
 
@@ -123,7 +124,7 @@ public class RadarWidget : Widget
 
 		var worldPixel = this.ingameUi.WorldRenderer.ScreenPxPosition(this.ingameUi.World.Map.CenterOfCell(cell));
 		var location = this.ingameUi.WorldRenderer.Viewport.WorldToViewPx(worldPixel);
-		var mi = new MouseInput { Location = location, Button = Game.Settings.Game.MouseButtonPreference.Action, Modifiers = Game.GetModifierKeys() };
+		var mi = new MouseInput { Location = location, Button = this.ingameUi.World.OrderGenerator.ActionButton, Modifiers = Game.GetModifierKeys() };
 		var cursor = this.ingameUi.World.OrderGenerator.GetCursor(this.ingameUi.World, cell, worldPixel, mi);
 
 		return cursor ?? "default";
@@ -138,17 +139,17 @@ public class RadarWidget : Widget
 
 		var pos = this.ingameUi.World.Map.CenterOfCell(cell);
 
-		if (mi.Event is MouseInputEvent.Down or MouseInputEvent.Move && mi.Button == Game.Settings.Game.MouseButtonPreference.Cancel)
+		if (mi.Event is MouseInputEvent.Down or MouseInputEvent.Move && mi.Button != this.ingameUi.World.OrderGenerator.ActionButton)
 			this.ingameUi.WorldRenderer.Viewport.Center(pos);
 
-		if (mi.Event != MouseInputEvent.Down || mi.Button != Game.Settings.Game.MouseButtonPreference.Action)
+		if (mi.Event != MouseInputEvent.Down || mi.Button != this.ingameUi.World.OrderGenerator.ActionButton)
 			return true;
 
 		var location = this.ingameUi.WorldRenderer.Viewport.WorldToViewPx(this.ingameUi.WorldRenderer.ScreenPxPosition(pos));
 
 		var fakemi = new MouseInput
 		{
-			Event = MouseInputEvent.Down, Button = Game.Settings.Game.MouseButtonPreference.Action, Modifiers = mi.Modifiers, Location = location
+			Event = MouseInputEvent.Down, Button = this.ingameUi.World.OrderGenerator.ActionButton, Modifiers = mi.Modifiers, Location = location
 		};
 
 		var controller = Ui.Root.Get<WorldInteractionControllerWidget>("INTERACTION_CONTROLLER");
@@ -175,8 +176,8 @@ public class RadarWidget : Widget
 
 		this.radarSheet.CommitBufferedData();
 
-		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.terrainSprite, new int2(this.RenderBounds.X, this.RenderBounds.Y), RadarWidget.Scale);
-		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.shroudSprite, new int2(this.RenderBounds.X, this.RenderBounds.Y), RadarWidget.Scale);
+		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.terrainSprite, new Vector3(this.RenderBounds.X, this.RenderBounds.Y, 0), RadarWidget.Scale);
+		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.shroudSprite, new Vector3(this.RenderBounds.X, this.RenderBounds.Y, 0), RadarWidget.Scale);
 
 		var cells = new List<(CPos, Color)>();
 
@@ -218,8 +219,8 @@ public class RadarWidget : Widget
 		Game.Renderer.EnableScissor(this.RenderBounds);
 
 		Game.Renderer.RgbaColorRenderer.DrawRect(
-			new int2(this.RenderBounds.X, this.RenderBounds.Y) + this.ingameUi.WorldRenderer.Viewport.TopLeft / 32 * RadarWidget.Scale,
-			new int2(this.RenderBounds.X, this.RenderBounds.Y) + this.ingameUi.WorldRenderer.Viewport.BottomRight / 32 * RadarWidget.Scale,
+			(new int2(this.RenderBounds.X, this.RenderBounds.Y) + this.ingameUi.WorldRenderer.Viewport.TopLeft / 32 * RadarWidget.Scale).ToVector3(),
+			(new int2(this.RenderBounds.X, this.RenderBounds.Y) + this.ingameUi.WorldRenderer.Viewport.BottomRight / 32 * RadarWidget.Scale).ToVector3(),
 			RadarWidget.Scale,
 			Color.White
 		);

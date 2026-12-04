@@ -17,6 +17,7 @@ using FileFormats;
 using Graphics;
 using JetBrains.Annotations;
 using Primitives;
+using System.Numerics;
 
 [UsedImplicitly]
 public class MapdLoader : ISpriteLoader
@@ -29,7 +30,7 @@ public class MapdLoader : ISpriteLoader
 
 		public Size FrameSize { get; }
 
-		public float2 Offset => float2.Zero;
+		public Vector2 Offset => Vector2.Zero;
 
 		public byte[] Data { get; }
 

@@ -94,7 +94,7 @@ public abstract class SidebarButtonWidget : Widget
 		);
 
 		this.Sidebar.Buttons.PlayFetchIndex(this.Active && this.IsUsable() ? $"{this.Type}-down" : this.Type, () => 0);
-		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center);
+		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center.ToVector2());
 
 		if (this.IsUsable())
 			this.DrawContents();

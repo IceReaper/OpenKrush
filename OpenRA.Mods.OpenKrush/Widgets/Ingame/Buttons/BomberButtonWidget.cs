@@ -127,6 +127,6 @@ public sealed class BomberButtonWidget : SidebarButtonWidget
 	protected override void DrawContents()
 	{
 		this.Sidebar.Buttons.PlayFetchIndex("aircraft", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center + new int2(0, this.Active ? 1 : 0));
+		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 	}
 }

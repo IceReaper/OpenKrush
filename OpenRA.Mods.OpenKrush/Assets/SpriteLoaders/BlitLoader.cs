@@ -17,6 +17,7 @@ using FileFormats;
 using Graphics;
 using JetBrains.Annotations;
 using Primitives;
+using System.Numerics;
 
 [UsedImplicitly]
 public class BlitLoader : ISpriteLoader
@@ -26,7 +27,7 @@ public class BlitLoader : ISpriteLoader
 		public SpriteFrameType Type => SpriteFrameType.Bgra32;
 		public Size Size { get; }
 		public Size FrameSize { get; }
-		public float2 Offset { get; }
+		public Vector2 Offset { get; }
 		public byte[] Data { get; }
 
 		public bool DisableExportPadding => true;
@@ -34,7 +35,7 @@ public class BlitLoader : ISpriteLoader
 		public BlitSpriteFrame(BlitFrame blitFrame)
 		{
 			this.FrameSize = this.Size = new(blitFrame.Width, blitFrame.Height);
-			this.Offset = new int2(blitFrame.Width / 2, blitFrame.Height / 2) - blitFrame.Offset;
+			this.Offset = (new int2(blitFrame.Width / 2, blitFrame.Height / 2) - blitFrame.Offset).ToVector2();
 			this.Data = blitFrame.Pixels;
 		}
 	}

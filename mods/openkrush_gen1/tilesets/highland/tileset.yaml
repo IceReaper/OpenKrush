@@ -1,5 +1,5 @@
 General:
-	Name: Highland
+	Name: tileset-highland
 	Id: highland
 	EditorTemplateOrder: Terrain, Decoration, Decoration Dirt, Dirt Cliff, Dirt Cliff Extra, Dirt Cliff Ramp, Grass Cliff, Grass Cliff Extra, Grass Cliff Ramp, Narrow Path, Narrow Path Extra, River, River Crossing, River Extra, Street, Transition, Wide Path, Wide Path Extra
 	SheetSize: 2048

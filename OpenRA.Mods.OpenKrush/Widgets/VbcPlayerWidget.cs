@@ -145,6 +145,6 @@ public class VbcPlayerWidget : ColorBlockWidget
 		var videoSize = new int2(this.video.Width * scale, this.video.Height * scale);
 		var position = new int2((this.Bounds.Width - videoSize.X) / 2, (this.Bounds.Height - videoSize.Y) / 2) + new int2(this.Bounds.X, this.Bounds.Y);
 
-		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.videoSprite, position, scale);
+		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.videoSprite, position.ToVector3(), scale);
 	}
 }

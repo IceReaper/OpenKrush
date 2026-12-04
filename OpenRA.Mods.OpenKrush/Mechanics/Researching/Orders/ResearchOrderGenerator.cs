@@ -22,22 +22,24 @@ public class ResearchOrderGenerator : OrderGenerator
 {
 	private IEnumerable<Actor> researchActors = new List<Actor>();
 
+	public ResearchOrderGenerator(World world)
+		: base(world)
+	{
+	}
+
+	protected override MouseActionType ActionType => MouseActionType.GlobalCommand;
+
 	protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
 	{
-		if (mi.Button != Game.Settings.Game.MouseButtonPreference.Action)
-			world.CancelInputMode();
-		else
+		foreach (var actor in world.ActorMap.GetActorsAt(cell))
+		foreach (var researchActor in this.researchActors)
 		{
-			foreach (var actor in world.ActorMap.GetActorsAt(cell))
-			foreach (var researchActor in this.researchActors)
-			{
-				var action = ResearchUtils.GetAction(researchActor, actor);
+			var action = ResearchUtils.GetAction(researchActor, actor);
 
-				if (action == ResearchAction.None)
-					continue;
+			if (action == ResearchAction.None)
+				continue;
 
-				yield return new(ResearchOrderTargeter.Id, researchActor, Target.FromActor(actor), true);
-			}
+			yield return new(ResearchOrderTargeter.Id, researchActor, Target.FromActor(actor), true);
 		}
 	}
 

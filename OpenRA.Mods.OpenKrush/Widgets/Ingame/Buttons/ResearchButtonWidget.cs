@@ -46,7 +46,7 @@ public class ResearchButtonWidget : SidebarButtonWidget
 		this.Active = !this.Active;
 
 		if (this.Active)
-			this.Sidebar.IngameUi.World.OrderGenerator = new ResearchOrderGenerator();
+			this.Sidebar.IngameUi.World.OrderGenerator = new ResearchOrderGenerator(this.Sidebar.IngameUi.World);
 		else if (this.Sidebar.IngameUi.World.OrderGenerator is ResearchOrderGenerator)
 			this.Sidebar.IngameUi.World.CancelInputMode();
 
@@ -61,7 +61,7 @@ public class ResearchButtonWidget : SidebarButtonWidget
 		if (this.autoResearchEnabled)
 			this.autoResearchEnabled = false;
 		else if (this.Active)
-			this.Sidebar.IngameUi.World.OrderGenerator = new ResearchOrderGenerator();
+			this.Sidebar.IngameUi.World.OrderGenerator = new ResearchOrderGenerator(this.Sidebar.IngameUi.World);
 		else if (this.Sidebar.IngameUi.World.OrderGenerator is ResearchOrderGenerator)
 			this.Sidebar.IngameUi.World.CancelInputMode();
 
@@ -125,6 +125,6 @@ public class ResearchButtonWidget : SidebarButtonWidget
 			WidgetUtils.FillRectWithColor(this.RenderBounds, Color.FromArgb(25, 255, 255, 255));
 
 		this.Sidebar.Buttons.PlayFetchIndex("research", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center + new int2(0, this.Active ? 1 : 0));
+		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 	}
 }

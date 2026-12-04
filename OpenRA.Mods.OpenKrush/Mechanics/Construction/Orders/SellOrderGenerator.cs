@@ -23,17 +23,19 @@ public class SellOrderGenerator : OrderGenerator
 
 	private IEnumerable<TraitPair<DeconstructSellable>>? sellableActors;
 
+	public SellOrderGenerator(World world)
+		: base(world)
+	{
+	}
+
+	protected override MouseActionType ActionType => MouseActionType.GlobalCommand;
+
 	protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
 	{
-		if (mi.Button != Game.Settings.Game.MouseButtonPreference.Action)
-			world.CancelInputMode();
-		else
-		{
-			var actor = world.ActorMap.GetActorsAt(cell).FirstOrDefault(a => this.sellableActors?.Any(e => e.Actor.Equals(a)) ?? false);
+		var actor = world.ActorMap.GetActorsAt(cell).FirstOrDefault(a => this.sellableActors?.Any(e => e.Actor.Equals(a)) ?? false);
 
-			if (actor != null)
-				yield return new(SellOrderGenerator.Id, actor, false);
-		}
+		if (actor != null)
+			yield return new(SellOrderGenerator.Id, actor, false);
 	}
 
 	protected override void Tick(World world)

@@ -19,6 +19,7 @@ using Graphics;
 using JetBrains.Annotations;
 using Mechanics.DataFromAssets.Graphics;
 using Primitives;
+using System.Numerics;
 
 [UsedImplicitly]
 public class MobdLoader : ISpriteLoader
@@ -43,7 +44,7 @@ public class MobdLoader : ISpriteLoader
 		public SpriteFrameType Type => SpriteFrameType.Indexed8;
 		public Size Size { get; }
 		public Size FrameSize { get; }
-		public float2 Offset { get; }
+		public Vector2 Offset { get; }
 		public byte[] Data { get; }
 
 		public bool DisableExportPadding => true;
@@ -57,7 +58,7 @@ public class MobdLoader : ISpriteLoader
 
 			this.Size = new(width, height);
 			this.FrameSize = new(width, height);
-			this.Offset = new int2((int)(width / 2 - x), (int)(height / 2 - y));
+			this.Offset = new int2((int)(width / 2 - x), (int)(height / 2 - y)).ToVector2();
 			this.Data = mobdFrame.RenderFlags.Image.Pixels;
 		}
 	}

@@ -17,6 +17,7 @@ using Common.Widgets;
 using Graphics;
 using OpenRA.Widgets;
 using Primitives;
+using System.Numerics;
 
 public class TooltipWidget : Widget
 {
@@ -62,7 +63,7 @@ public class TooltipWidget : Widget
 		{
 			this.tooltipTitleFont.DrawText(
 				this.TooltipTitle,
-				new int2(
+				new Vector2(
 					this.RenderBounds.X - Math.Max(tooltipTitleMeasure.X, tooltipTextMeasure.X) - 6,
 					this.RenderBounds.Y - (tooltipTitleMeasure.Y + tooltipTextMeasure.Y) / 2 - 5
 				),
@@ -74,7 +75,7 @@ public class TooltipWidget : Widget
 		{
 			this.tooltipTextFont.DrawText(
 				this.TooltipText,
-				new int2(
+				new Vector2(
 					this.RenderBounds.X - Math.Max(tooltipTitleMeasure.X, tooltipTextMeasure.X) - 6,
 					this.RenderBounds.Y - (tooltipTitleMeasure.Y + tooltipTextMeasure.Y) / 2 + tooltipTitleMeasure.Y
 				),

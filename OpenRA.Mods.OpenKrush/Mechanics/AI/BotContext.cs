@@ -19,6 +19,7 @@ using Common.Traits;
 using Oil.Traits;
 using OpenRA.Traits;
 using Traits;
+using System.Collections.Immutable;
 
 // Everything the managers know about the world, rebuilt every think cycle. Enemy information is limited to what
 // a human player in the same seat could know: actors currently in sight, buildings remembered under fog and
@@ -34,7 +35,7 @@ public sealed class BotContext
 	public readonly KrushBotInfo Info;
 	public readonly BotRoles Roles;
 	public readonly PlayerResources Resources;
-	public readonly CPos[] SpawnPoints;
+	public readonly ImmutableArray<CPos> SpawnPoints;
 
 	public Actor[] Own = Array.Empty<Actor>();
 	public Actor[] VisibleEnemies = Array.Empty<Actor>();

@@ -130,9 +130,11 @@ ChromeLayout:
 FluentMessages:
 	common|fluent/common.ftl
 	common|fluent/chrome.ftl
+	common|fluent/ingame-debug.ftl
 	common|fluent/hotkeys.ftl
 	common|fluent/rules.ftl
 	openkrush|fluent/mod.ftl
+	openkrush_gen1|fluent/mod.ftl
 	openkrush|fluent/chrome.ftl
 	openkrush|fluent/hotkeys.ftl
 	openkrush|fluent/rules.ftl
@@ -156,7 +158,6 @@ ServerTraits:
 	SkirmishLogic
 	PlayerPinger
 	MasterServerPinger
-	LobbySettingsNotification
 
 ChromeMetrics:
 	common|metrics.yaml
@@ -212,6 +213,10 @@ SupportsMapsFrom: gen1
 SoundFormats: Wav, Soun, Son
 
 SpriteFormats: PngSheet, Mobd, Mapd, Blit
+
+# MAPD map layers are single large BGRA sprites.
+RendererConstants:
+	SequenceBgraSheetSize: 8192
 
 VideoFormats: Vbc
 

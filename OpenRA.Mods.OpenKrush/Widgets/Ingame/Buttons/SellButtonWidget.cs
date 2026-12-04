@@ -42,7 +42,7 @@ public class SellButtonWidget : SidebarButtonWidget
 		this.Active = !this.Active;
 
 		if (this.Active)
-			this.Sidebar.IngameUi.World.OrderGenerator = new SellOrderGenerator();
+			this.Sidebar.IngameUi.World.OrderGenerator = new SellOrderGenerator(this.Sidebar.IngameUi.World);
 		else if (this.Sidebar.IngameUi.World.OrderGenerator is SellOrderGenerator)
 			this.Sidebar.IngameUi.World.CancelInputMode();
 
@@ -55,7 +55,7 @@ public class SellButtonWidget : SidebarButtonWidget
 			return false;
 
 		if (this.Active)
-			this.Sidebar.IngameUi.World.OrderGenerator = new SellOrderGenerator();
+			this.Sidebar.IngameUi.World.OrderGenerator = new SellOrderGenerator(this.Sidebar.IngameUi.World);
 		else if (this.Sidebar.IngameUi.World.OrderGenerator is SellOrderGenerator)
 			this.Sidebar.IngameUi.World.CancelInputMode();
 
@@ -78,6 +78,6 @@ public class SellButtonWidget : SidebarButtonWidget
 	protected override void DrawContents()
 	{
 		this.Sidebar.Buttons.PlayFetchIndex("sell", () => 0);
-		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, this.Center + new int2(0, this.Active ? 1 : 0));
+		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 	}
 }

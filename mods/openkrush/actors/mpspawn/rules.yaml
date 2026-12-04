@@ -1,7 +1,5 @@
 # The spawnpoint for player actors.
 mpspawn:
-	# This actor is not affected by shroud or fog.
-	AlwaysVisible:
 	# Required for the mpspawn to have an location in the world, but not occupy it for anything.
 	Immobile:
 		OccupiesSpace: false

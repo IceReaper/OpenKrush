@@ -22,24 +22,26 @@ public class TechnicianEnterOrderGenerator : OrderGenerator
 {
 	private IEnumerable<Actor> technicians = new List<Actor>();
 
+	public TechnicianEnterOrderGenerator(World world)
+		: base(world)
+	{
+	}
+
+	protected override MouseActionType ActionType => MouseActionType.GlobalCommand;
+
 	protected override IEnumerable<Order> OrderInner(World world, CPos cell, int2 worldPixel, MouseInput mi)
 	{
-		if (mi.Button != Game.Settings.Game.MouseButtonPreference.Action)
-			world.CancelInputMode();
-		else
-		{
-			var technician = Enumerable.MinBy(this.technicians, e => (e.CenterPosition - world.Map.CenterOfCell(cell)).Length);
+		var technician = Enumerable.MinBy(this.technicians, e => (e.CenterPosition - world.Map.CenterOfCell(cell)).Length);
 
-			if (technician == null)
-				yield break;
+		if (technician == null)
+			yield break;
 
-			var actor = world.ActorMap.GetActorsAt(cell).FirstOrDefault(a => TechnicianUtils.CanEnter(technician, a, out _));
+		var actor = world.ActorMap.GetActorsAt(cell).FirstOrDefault(a => TechnicianUtils.CanEnter(technician, a, out _));
 
-			if (actor == null)
-				yield break;
+		if (actor == null)
+			yield break;
 
-			yield return new(TechnicianEnterOrderTargeter.Id, technician, Target.FromActor(actor), true);
-		}
+		yield return new(TechnicianEnterOrderTargeter.Id, technician, Target.FromActor(actor), true);
 	}
 
 	protected override void Tick(World world)
