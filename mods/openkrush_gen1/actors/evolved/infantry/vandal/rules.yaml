@@ -20,7 +20,6 @@ evolved_infantry_vandal:
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_vandal
-		LocalOffset: 350,50,450
 	Veterancy:
 		HealRates: 1,2
 		Experience: 250, 500
