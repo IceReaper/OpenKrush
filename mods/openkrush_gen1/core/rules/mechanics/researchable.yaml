@@ -1,3 +1,7 @@
 ^researchable:
 	Researchable:
 		RequiresCondition: !selfconstructing && !deconstructing
+		ResearchTimeBase: 750
+		ResearchTimeTechLevel: 0
+		ResearchCostBase: 300
+		ResearchCostTechLevel: 0
