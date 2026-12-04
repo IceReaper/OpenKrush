@@ -109,15 +109,9 @@
 	# Constructions should explode when owner lost the game.
 	OwnerLostAction:
 		Action: Kill
-	# No projectiles can pass through a construction, except over its passable footprint cells.
-	BlocksProjectiles:
-		OccupiedFootprintOnly: true
-	# Damage hits the same cells which block projectiles, so whatever stops a shot also takes its damage. Shots
-	# aim at those cells too, wherever the building's center lies.
+	# Construction hitshape.
 	HitShape:
 		Type: Footprint
-		UseTargetableCellsOffsets: true
-		TargetableOffsets:
 	# Show preview on placement.
 	ActorPreviewPlaceBuildingPreview:
 		PreviewAlpha: 0.5
@@ -212,6 +206,10 @@
 	Building:
 		Dimensions: 2,2
 		Footprint: xx==
+	# Tower hitshape
+	HitShape:
+		Type: Circle
+			Radius: 756
 	# Correct selection box for all towers.
 	Selectable:
 		Bounds: 2048, 2048, 0, -512
@@ -256,6 +254,10 @@
 	Building:
 		Dimensions: 1,1
 		Footprint: x
+	# Wall hitshape
+	HitShape:
+		Type: Circle
+			Radius: 512
 	Selectable:
 		Bounds: 1024, 1024, 0, 0
 	# Walls do visualy connect with adjecent walls.

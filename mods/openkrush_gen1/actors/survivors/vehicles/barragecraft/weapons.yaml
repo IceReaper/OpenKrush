@@ -17,7 +17,7 @@ survivors_vehicle_barragecraft:
 		Inaccuracy: 2000
 		LaunchAngle: 50
 		# Fires in an arc over buildings and walls.
-		Blockable: false
+		Blockable: true
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 150

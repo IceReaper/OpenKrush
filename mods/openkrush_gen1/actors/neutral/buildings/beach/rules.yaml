@@ -13,7 +13,7 @@ beach_a:
 		Offset: -2,2
 	HitShape:
 		Type: Circle
-			Radius: 1000
+			Radius: 512
 	Selectable:
 		Bounds: 2048, 2048, 0, 0
 	FireWarheadsOnDeath:

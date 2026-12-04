@@ -6,8 +6,6 @@ survivors_tower_guardtower:
 	ReloadDelay: 38
 	Report: surv.slv|4.wav
 	Projectile: InstantHit
-		# Direct fire: buildings and walls in the way stop the shot.
-		Blockable: true
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 45

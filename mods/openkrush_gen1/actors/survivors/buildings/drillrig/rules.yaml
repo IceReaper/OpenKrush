@@ -18,6 +18,11 @@ survivors_building_drillrig:
 		LocalCenterOffset: 0,512,0
 		Dimensions: 5,5
 		Footprint: ===== ==x== =xxx= ==x== =====
+	HitShape:
+		Type: Rectangle
+			TopLeft: -512, -1536
+			BottomRight: 512, -312
+		TargetableOffsets: 820,0,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 2048, 2048, 0, -1024
 	Dock:
