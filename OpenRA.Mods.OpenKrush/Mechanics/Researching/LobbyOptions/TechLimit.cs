@@ -20,7 +20,7 @@ using Traits;
 
 [UsedImplicitly]
 [Desc("Selectable max tech level in lobby.")]
-public class TechLimitInfo : TraitInfo, ILobbyOptions
+public class TechLimitInfo : TraitInfo, ILobbyOptions, IRulesetLoaded
 {
 	public const string Id = "TechLimit";
 
@@ -32,24 +32,25 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions
 	[Desc("Tooltip description for this option in the lobby.")]
 	public readonly string DropdownDescription = "dropdown-tech-limit.description";
 
-	public int MaxTechLevel;
+	public int MaxTechLevel { get; private set; }
+
+	// The lobby queries its options on every settings change, so they must not load a ruleset themselves.
+	void IRulesetLoaded<ActorInfo>.RulesetLoaded(Ruleset rules, ActorInfo info)
+	{
+		this.MaxTechLevel = rules.Actors.Values.Select(actorInfo => actorInfo.TraitInfoOrDefault<TechLevelBuildableInfo>()?.Level ?? 0).Max();
+	}
 
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
+		// Maps with custom rules get a player actor from a minimal loader that never runs RulesetLoaded.
+		var maxTechLevel = this.MaxTechLevel > 0
+			? this.MaxTechLevel
+			: Game.ModData.DefaultRules.Actors[SystemActors.Player].TraitInfo<TechLimitInfo>().MaxTechLevel;
+
 		var values = new Dictionary<string, string>();
 
-		foreach (var actorInfo in mapPreview.LoadRuleset().Actors.Values)
-		{
-			var techLevelBuildableInfo = actorInfo.TraitInfoOrDefault<TechLevelBuildableInfo>();
-
-			if (techLevelBuildableInfo == null)
-				continue;
-
-			this.MaxTechLevel = Math.Max(this.MaxTechLevel, techLevelBuildableInfo.Level);
-		}
-
 		// We start at 1, otherwise building a research building makes no sense!
-		for (var i = 1; i <= this.MaxTechLevel; i++)
+		for (var i = 1; i <= maxTechLevel; i++)
 			values.Add(i.ToString(), i.ToString());
 
 		yield return new(
@@ -60,7 +61,7 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions
 			true,
 			0,
 			new ReadOnlyDictionary<string, string>(values),
-			this.MaxTechLevel.ToString(),
+			maxTechLevel.ToString(),
 			false,
 			ResearchUtils.LobbyOptionsCategory
 		);
