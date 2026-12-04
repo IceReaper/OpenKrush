@@ -5,6 +5,8 @@ survivors_infantry_rifleman:
 	BurstDelays: 0
 	ReloadDelay: 25
 	Report: surv.slv|4.wav
+	AfterFireSound: surv.slv|190.wav
+	AfterFireSoundDelay: 8
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 40
