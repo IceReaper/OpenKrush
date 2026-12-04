@@ -79,3 +79,4 @@ label-production-tooltip-time = Time: { $time }
 ## TerrainAttributesOverlay
 description-terrain-attributes-overlay = toggles visibility of the tile attributes: cliffs and blocking tiles.
 checkbox-debug-panel-show-terrain-attributes = Show Tile Attributes
+checkbox-editor-overlay-terrain-attributes = Tile Attributes

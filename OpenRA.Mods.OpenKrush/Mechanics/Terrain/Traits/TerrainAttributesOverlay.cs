@@ -15,6 +15,7 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.Terrain.Traits;
 
 using Common.Commands;
 using Common.Graphics;
+using Common.Traits;
 using Graphics;
 using JetBrains.Annotations;
 using OpenRA.Traits;
@@ -23,7 +24,7 @@ using Primitives;
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 [TraitLocation(SystemActors.World | SystemActors.EditorWorld)]
 [Desc("Debug overlay showing the tile attributes of a " + nameof(KrushTerrain) + " tileset. Toggled with a chat command, ",
-	"always shown in the map editor.")]
+	"and in the map editor with its overlay dropdown, shown there by default.")]
 public class TerrainAttributesOverlayInfo : TraitInfo<TerrainAttributesOverlay>
 {
 	public readonly Color CliffColor = Color.Yellow;
@@ -31,14 +32,19 @@ public class TerrainAttributesOverlayInfo : TraitInfo<TerrainAttributesOverlay>
 	public readonly Color FullColor = Color.Red;
 }
 
-public class TerrainAttributesOverlay : IRenderAnnotations, IWorldLoaded, IChatCommand
+public class TerrainAttributesOverlay : IRenderAnnotations, IWorldLoaded, IChatCommand, IMapEditorOverlay
 {
 	private const string CommandName = "terrain-attributes";
 
 	[FluentReference]
 	private const string CommandDescription = "description-terrain-attributes-overlay";
 
-	public bool Enabled;
+	[FluentReference]
+	private const string EditorLabel = "checkbox-editor-overlay-terrain-attributes";
+
+	public bool Enabled { get; set; }
+
+	string IMapEditorOverlay.Label => TerrainAttributesOverlay.EditorLabel;
 
 	void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr)
 	{
