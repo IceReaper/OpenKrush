@@ -21,6 +21,11 @@ evolved_building_powerstation:
 	Building:
 		Dimensions: 4,3
 		Footprint: xxxx xxx= ====
+	HitShape:
+		Type: Rectangle
+			TopLeft: -1024, -1536
+			BottomRight: 1024, 512
+		TargetableOffsets: 800,-512,0, 800,512,0, 1900,-300,0, 1900,800,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 5120, 1024, 0, -1024
 	FreeActor:

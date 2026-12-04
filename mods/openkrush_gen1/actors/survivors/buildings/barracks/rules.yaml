@@ -23,6 +23,11 @@ survivors_building_barracks:
 		Dimensions: 4,4
 		Footprint: =xx= xxxx =xx= ====
 		LocalCenterOffset: 0,-500,0
+	HitShape:
+		Type: Rectangle
+			TopLeft: -1024, -1136
+			BottomRight: 1024, 856
+		TargetableOffsets: -500,-512,0, -500,512,0, 938,-512,0, 938,512,0 # Y,X,Z - Y uses dark space magic. do NOT touch or kittens will die!
 	Selectable:
 		Bounds: 3072, 2048, 0, -512
 	AdvancedSelectionDecorations:

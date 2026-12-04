@@ -4,6 +4,9 @@ bunker_techbunker:
 		TerrainTypes: Clear
 		Dimensions: 3,2
 		Footprint: xxx ===
+	HitShape:
+		Type: Circle
+			Radius: 512
 	TechBunker:
 		Produces: summoning
 		ContainableActors: bunker_vehicles_gorttherobot, bunker_vehicles_mech, bunker_vehicles_plasmatank, bunker_vehicles_sentineldroid

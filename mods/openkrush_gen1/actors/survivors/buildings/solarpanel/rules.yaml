@@ -20,6 +20,9 @@ survivors_building_solarpanel:
 	Building:
 		Dimensions: 2,2
 		Footprint: == xx
+	HitShape:
+		Type: Circle
+			Radius: 756
 	Selectable:
 		Bounds: 1600, 1600, 0, 0
 	AdvancedSelectionDecorations:

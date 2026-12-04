@@ -33,8 +33,6 @@ oilpatch:
 	-SelfConstructing:
 	# Not sellable.
 	-DeconstructSellable:
-	# Not blocking projectiles.
-	-BlocksProjectiles:
 	# Not repairable.
 	-TechnicianRepairable:
 	# This actor will be enforced to be owned by Neutral.
