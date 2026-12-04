@@ -25,7 +25,6 @@ Rules:
 	openkrush_gen1|actors/evolved/buildings/warriorhall/rules.yaml
 	openkrush_gen1|actors/evolved/buildings/beastenclosure/rules.yaml
 	openkrush_gen1|actors/evolved/buildings/blacksmith/rules.yaml
-	openkrush_gen1|actors/evolved/buildings/beastforge/rules.yaml
 	openkrush_gen1|actors/evolved/buildings/menagerie/rules.yaml
 	openkrush_gen1|actors/evolved/buildings/alchemyhall/rules.yaml
 	openkrush_gen1|actors/evolved/buildings/powerstation/rules.yaml
@@ -67,7 +66,6 @@ Sequences:
 	openkrush_gen1|actors/evolved/buildings/warriorhall/sequences.yaml
 	openkrush_gen1|actors/evolved/buildings/beastenclosure/sequences.yaml
 	openkrush_gen1|actors/evolved/buildings/blacksmith/sequences.yaml
-	openkrush_gen1|actors/evolved/buildings/beastforge/sequences.yaml
 	openkrush_gen1|actors/evolved/buildings/menagerie/sequences.yaml
 	openkrush_gen1|actors/evolved/buildings/alchemyhall/sequences.yaml
 	openkrush_gen1|actors/evolved/buildings/powerstation/sequences.yaml
