@@ -1,6 +1,7 @@
 survivors_infantry_swat:
 	Inherits@1: ^CoreInfantry
 	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^has_muzzle
 	Tooltip:
 		Name: actor-survivors-infantry-swat.name
 	Valued:

@@ -5,5 +5,5 @@ Description: Sidebar thumbnail.
 
 **frames.png**
 Author: Dzierzan
-Source: Self-made based on demo swat frames and original concept art.
-Description: Custom infantry unit.
+Source: Self-made based on demo idle frame.
+Description: Bored animation.
