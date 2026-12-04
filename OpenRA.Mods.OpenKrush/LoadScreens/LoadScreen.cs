@@ -16,12 +16,17 @@ namespace OpenRA.Mods.OpenKrush.LoadScreens;
 using Common.LoadScreens;
 using Graphics;
 using JetBrains.Annotations;
+using System.Diagnostics;
 
 [UsedImplicitly]
 public class LoadScreen : BlankLoadScreen
 {
 	private Sheet? sheet;
 	private Sprite? logo;
+
+	// The engine calls Display once per loaded sprite frame. Drawing every call makes loading wait for one VSync per
+	// frame, so redraw at most 5 times per second, as the engine's SheetLoadScreen does.
+	private Stopwatch? lastUpdate;
 
 	public override void Init(ModData modData, Dictionary<string, string> info)
 	{
@@ -46,11 +51,18 @@ public class LoadScreen : BlankLoadScreen
 
 	public override void Display()
 	{
+		if (this.lastUpdate is { Elapsed.TotalSeconds: < 0.2 })
+			return;
+
+		this.lastUpdate ??= Stopwatch.StartNew();
+
 		var logoPos = new float2(Game.Renderer.Resolution.Width / 2 - 320, Game.Renderer.Resolution.Height / 2 - 240);
 
 		Game.Renderer.BeginUI();
 		Game.Renderer.RgbaSpriteRenderer.DrawSprite(this.logo, logoPos);
 		Game.Renderer.EndFrame(new NullInputHandler());
+
+		this.lastUpdate.Restart();
 	}
 
 	protected override void Dispose(bool disposing)
