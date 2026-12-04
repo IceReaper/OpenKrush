@@ -17,7 +17,7 @@ public class MobdAnimation
 {
 	public readonly MobdFrame[] Frames;
 
-	public MobdAnimation(Stream stream)
+	public MobdAnimation(Stream stream, bool readPixels)
 	{
 		// TODO this is likely the animation speed.
 		//      Pattern is 0x00aabbcc
@@ -43,7 +43,7 @@ public class MobdAnimation
 
 			var returnPosition = stream.Position;
 			stream.Position = value;
-			var frame = new MobdFrame(stream);
+			var frame = new MobdFrame(stream, readPixels);
 			frames.Add(frame);
 
 			stream.Position = returnPosition;

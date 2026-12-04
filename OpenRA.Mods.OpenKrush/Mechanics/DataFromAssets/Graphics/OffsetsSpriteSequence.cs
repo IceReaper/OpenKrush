@@ -13,6 +13,7 @@
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.DataFromAssets.Graphics;
 
+using Assets.SpriteLoaders;
 using Common.Graphics;
 using Common.SpriteLoaders;
 using JetBrains.Annotations;
@@ -72,7 +73,15 @@ public class OffsetsSpriteSequenceLoader : DefaultSpriteSequenceLoader
 	{
 		if (!this.metadataCache.TryGetValue(filename, out var metadata))
 		{
-			FrameLoader.GetFrames(modData.DefaultFileSystem, filename, modData.SpriteLoaders, out metadata);
+			// The SpriteCache already decodes the images, so for MOBDs only the headers are read here.
+			if (filename.EndsWith(".mobd") && modData.DefaultFileSystem.Open(filename) is SegmentStream segmentStream)
+			{
+				using (segmentStream)
+					metadata = MobdLoader.ReadMetadata(segmentStream, filename);
+			}
+			else
+				FrameLoader.GetFrames(modData.DefaultFileSystem, filename, modData.SpriteLoaders, out metadata);
+
 			this.metadataCache.Add(filename, metadata);
 		}
 

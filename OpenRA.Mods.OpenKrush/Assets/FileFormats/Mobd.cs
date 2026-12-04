@@ -18,7 +18,8 @@ public class Mobd
 	public readonly MobdAnimation[] RotationalAnimations;
 	public readonly MobdAnimation[] SimpleAnimations;
 
-	public Mobd(Stream stream)
+	// Without pixels, only the frame layout, points and palettes are read: decoding the images is most of the cost.
+	public Mobd(Stream stream, bool readPixels = true)
 	{
 		var fileStart = (uint)stream.Position;
 		var firstFrameStart = stream.Length;
@@ -61,14 +62,14 @@ public class Mobd
 			animationOffsets.Remove(value);
 			var returnPosition = stream.Position;
 			stream.Position = value;
-			rotationalAnimations.Add(new(stream));
+			rotationalAnimations.Add(new(stream, readPixels));
 			stream.Position = returnPosition;
 		}
 
 		foreach (var animationOffset in animationOffsets)
 		{
 			stream.Position = animationOffset;
-			simpleAnimations.Add(new(stream));
+			simpleAnimations.Add(new(stream, readPixels));
 		}
 
 		this.RotationalAnimations = rotationalAnimations.ToArray();

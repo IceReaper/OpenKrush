@@ -45,8 +45,6 @@ public class MobdLoader : ISpriteLoader
 		public Size FrameSize { get; }
 		public float2 Offset { get; }
 		public byte[] Data { get; }
-		public readonly uint[]? Palette;
-		public readonly MobdPoint[]? Points;
 
 		public bool DisableExportPadding => true;
 
@@ -61,8 +59,6 @@ public class MobdLoader : ISpriteLoader
 			this.FrameSize = new(width, height);
 			this.Offset = new int2((int)(width / 2 - x), (int)(height / 2 - y));
 			this.Data = mobdFrame.RenderFlags.Image.Pixels;
-			this.Palette = mobdFrame.RenderFlags.Palette;
-			this.Points = mobdFrame.Points;
 		}
 	}
 
@@ -76,49 +72,63 @@ public class MobdLoader : ISpriteLoader
 			return false;
 		}
 
-		// This is damn ugly, but MOBD uses offsets from LVL start.
+		var mobdFrames = MobdLoader.ReadFrames(segmentStream, filename, true);
+		frames = mobdFrames.Select(mobdFrame => (ISpriteFrame)new MobdSpriteFrame(mobdFrame)).ToArray();
+		metadata = MobdLoader.Metadata(mobdFrames);
+
+		return true;
+	}
+
+	// The metadata of TryParseSprite, without decoding the images.
+	public static TypeDictionary ReadMetadata(SegmentStream stream, string filename)
+	{
+		return MobdLoader.Metadata(MobdLoader.ReadFrames(stream, filename, false));
+	}
+
+	// The frames in sprite order: rotational animations padded to equal length, then the simple animations.
+	private static List<MobdFrame> ReadFrames(SegmentStream segmentStream, string filename, bool readPixels)
+	{
+		// MOBD offsets count from the start of the containing archive.
 		segmentStream.BaseStream.Position = segmentStream.BaseOffset;
-		var mobd = new Mobd(segmentStream.BaseStream);
-		var tmp = new List<MobdSpriteFrame>();
+		var mobd = new Mobd(segmentStream.BaseStream, readPixels);
+		var frames = new List<MobdFrame>();
 
 		MobdLoader.MissingFrames.TryGetValue(filename[(filename.LastIndexOf('|') + 1)..], out var missingFrames);
 
 		for (var i = 0; i < mobd.RotationalAnimations.Length; i++)
 		{
-			var animationFrames = mobd.RotationalAnimations[i].Frames.Select(mobdFrame => new MobdSpriteFrame(mobdFrame)).ToList();
+			var animationFrames = mobd.RotationalAnimations[i].Frames.ToList();
 
 			if (missingFrames != null && missingFrames.TryGetValue(i, out var missing))
 				animationFrames.InsertRange(1, Enumerable.Repeat(animationFrames[0], missing));
 
-			tmp.AddRange(animationFrames);
+			frames.AddRange(animationFrames);
 		}
 
-		tmp.AddRange(mobd.SimpleAnimations.SelectMany(mobdAnimation => mobdAnimation.Frames, (_, mobdFrame) => new MobdSpriteFrame(mobdFrame)));
+		frames.AddRange(mobd.SimpleAnimations.SelectMany(mobdAnimation => mobdAnimation.Frames));
 
+		return frames;
+	}
+
+	private static TypeDictionary Metadata(List<MobdFrame> frames)
+	{
 		uint[]? palette = null;
 		var points = new Dictionary<int, Offset[]>();
 
-		for (var i = 0; i < tmp.Count; i++)
+		for (var i = 0; i < frames.Count; i++)
 		{
-			if (tmp[i].Points != null)
-			{
-				var mobdPoints = tmp[i].Points;
+			if (frames[i].Points is { } mobdPoints)
+				points.Add(i, mobdPoints.Select(point => new Offset(point.Id, point.X, point.Y)).ToArray());
 
-				if (mobdPoints != null)
-					points.Add(i, mobdPoints.Select(point => new Offset(point.Id, point.X, point.Y)).ToArray());
-			}
-
-			if (tmp[i].Palette != null)
-				palette = tmp[i].Palette;
+			if (frames[i].RenderFlags.Palette != null)
+				palette = frames[i].RenderFlags.Palette;
 		}
 
-		frames = tmp.Select(e => e as ISpriteFrame).ToArray();
-
-		metadata = new() { new EmbeddedSpriteOffsets(points) };
+		var metadata = new TypeDictionary { new EmbeddedSpriteOffsets(points) };
 
 		if (palette != null)
 			metadata.Add(new EmbeddedSpritePalette(palette));
 
-		return true;
+		return metadata;
 	}
 }

@@ -19,11 +19,20 @@ public class MobdImage
 	public readonly int Height;
 	public readonly byte[] Pixels;
 
-	public MobdImage(Stream stream, uint flags, GameFormat gameFormat)
+	// Without readPixels, Pixels stays empty.
+	public MobdImage(Stream stream, uint flags, GameFormat gameFormat, bool readPixels)
 	{
 		bool flipped;
 		this.Width = stream.ReadInt32();
 		this.Height = stream.ReadInt32();
+
+		if (!readPixels)
+		{
+			this.Pixels = Array.Empty<byte>();
+
+			return;
+		}
+
 		this.Pixels = new byte[this.Width * this.Height];
 
 		if (gameFormat == GameFormat.Gen1)

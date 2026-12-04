@@ -20,7 +20,7 @@ public class MobdFrame
 	public readonly MobdRenderFlags RenderFlags;
 	public readonly MobdPoint[]? Points;
 
-	public MobdFrame(Stream stream)
+	public MobdFrame(Stream stream, bool readPixels)
 	{
 		this.OffsetX = stream.ReadUInt32();
 		this.OffsetY = stream.ReadUInt32();
@@ -53,6 +53,6 @@ public class MobdFrame
 		}
 
 		stream.Position = renderFlagsOffset;
-		this.RenderFlags = new(stream);
+		this.RenderFlags = new(stream, readPixels);
 	}
 }

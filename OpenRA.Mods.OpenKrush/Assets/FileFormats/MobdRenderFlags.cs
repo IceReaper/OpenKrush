@@ -18,7 +18,7 @@ public class MobdRenderFlags
 	public readonly MobdImage Image;
 	public readonly uint[]? Palette;
 
-	public MobdRenderFlags(Stream stream)
+	public MobdRenderFlags(Stream stream, bool readPixels)
 	{
 		var type = new string(stream.ReadASCII(4).Reverse().ToArray());
 		var flags = stream.ReadUInt32();
@@ -58,6 +58,6 @@ public class MobdRenderFlags
 		var imageOffset = stream.ReadUInt32();
 
 		stream.Position = imageOffset;
-		this.Image = new(stream, flags, generation);
+		this.Image = new(stream, flags, generation, readPixels);
 	}
 }

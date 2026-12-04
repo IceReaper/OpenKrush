@@ -51,7 +51,7 @@ public class PaletteFromMobdInfo : TraitInfo, IProvidesCursorPaletteInfo
 		if (fileSystem.Open(this.Filename) is not SegmentStream segmentStream)
 			return new(colors);
 
-		var mobd = new Mobd(segmentStream);
+		var mobd = new Mobd(segmentStream, false);
 		var frame = mobd.RotationalAnimations.FirstOrDefault(a => a.Frames.Length > 0) ?? mobd.SimpleAnimations.FirstOrDefault(a => a.Frames.Length > 0);
 
 		if (frame == null)
