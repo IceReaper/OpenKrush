@@ -203,7 +203,6 @@ Fonts:
 Missions:
 
 MapGrid:
-	TileSize: 32,32
 	Type: Rectangular
 
 DefaultOrderGenerator: UnitOrderGenerator
