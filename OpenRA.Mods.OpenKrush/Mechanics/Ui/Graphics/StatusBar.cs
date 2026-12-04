@@ -216,20 +216,14 @@ public class StatusBar : IRenderable, IFinalizedRenderable
 
 	private void DrawRect(WorldRenderer wr, Rectangle bounds, int x, int y, int w, int h, Color c)
 	{
-		var renderPosition = wr.Viewport.WorldToViewPx(bounds.Location);
-
 		var width = this.info.Width == 0 ? bounds.Width : this.info.Width;
-		var center = (bounds.Width - width) / 2;
+		var origin = bounds.Location + this.info.Offset + new int2((bounds.Width - width) / 2, 0);
 
-		Game.Renderer.RgbaColorRenderer.FillRect(
-			new(renderPosition.X + (x + this.info.Offset.X + center) * wr.Viewport.Zoom, renderPosition.Y + (y + this.info.Offset.Y) * wr.Viewport.Zoom, 0),
-			new(
-				renderPosition.X + (x + this.info.Offset.X + center + w) * wr.Viewport.Zoom,
-				renderPosition.Y + (y + this.info.Offset.Y + h) * wr.Viewport.Zoom,
-				0
-			),
-			c
-		);
+		// Both corners go through WorldToViewPx: the viewport scale is the zoom divided by the UI scale.
+		var topLeft = wr.Viewport.WorldToViewPx(origin + new int2(x, y));
+		var bottomRight = wr.Viewport.WorldToViewPx(origin + new int2(x + w, y + h));
+
+		Game.Renderer.RgbaColorRenderer.FillRect(new(topLeft.X, topLeft.Y, 0), new(bottomRight.X, bottomRight.Y, 0), c);
 	}
 
 	public void RenderDebugGeometry(WorldRenderer wr)
