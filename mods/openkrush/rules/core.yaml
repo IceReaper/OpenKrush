@@ -109,6 +109,8 @@
 	# Constructions should explode when owner lost the game.
 	OwnerLostAction:
 		Action: Kill
+	# Units do not fire through a construction, except over its passable footprint cells. Shots pass through anyway.
+	BlocksLineOfFire:
 	# Construction hitshape.
 	HitShape:
 		Type: Footprint
@@ -297,13 +299,15 @@
 	# Should not be auto attacked.
 	Targetable@NoAutoAttack:
 		TargetTypes: NoAutoAttack
-	# Does only block projectiles when fully build up.
+	# Unlike other constructions, walls stop projectiles, but only when fully built up.
+	-BlocksLineOfFire:
 	BlocksProjectiles:
+		OccupiedFootprintOnly: true
 		RequiresCondition: !selfconstructing && !deconstructing
 
 # Base for all infantry.
 ^CoreInfantry:
-	# Buildings and walls stop shots, so units move to a clear line of fire instead of shooting into them.
+	# Units do not shoot into buildings and walls, they move to a clear line of fire instead.
 	RepositionsForLineOfFire:
 	Inherits: ^CoreUnit
 	# Applying "infantry"-damage to all actors based on this.
@@ -361,7 +365,7 @@
 
 # Base for all vehicles
 ^CoreVehicle:
-	# Buildings and walls stop shots, so units move to a clear line of fire instead of shooting into them.
+	# Units do not shoot into buildings and walls, they move to a clear line of fire instead.
 	RepositionsForLineOfFire:
 	Inherits: ^CoreUnit
 	Armor:

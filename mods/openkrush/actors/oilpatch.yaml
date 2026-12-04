@@ -33,6 +33,8 @@ oilpatch:
 	-SelfConstructing:
 	# Not sellable.
 	-DeconstructSellable:
+	# Not blocking the line of fire.
+	-BlocksLineOfFire:
 	# Not repairable.
 	-TechnicianRepairable:
 	# This actor will be enforced to be owned by Neutral.

@@ -19,11 +19,13 @@ using Common.Traits;
 using GameRules;
 using Laser.Projectiles;
 using Terrain.Traits;
+using Traits;
 using OpenRA.Traits;
 
-// In KKnD, buildings and walls stop direct fire, and units never shoot into them on purpose: they move until the
-// way is clear. Enemy walls are the exception, they exist to be shot at. Weapons with non-blockable projectiles
-// fire over buildings and walls, but not up cliffs, see TerrainAttributes.
+// In KKnD, units never shoot into buildings or walls on purpose: they move until the way is clear. Walls also stop
+// shots fired anyway, buildings let them pass, see BlocksLineOfFire. Enemy walls are the exception, they exist to be
+// shot at. Weapons with non-blockable projectiles fire over buildings and walls, but not up cliffs, see
+// TerrainAttributes.
 public static class LineOfFire
 {
 	public static bool FiresOver(WeaponInfo weapon)
@@ -69,6 +71,15 @@ public static class LineOfFire
 				continue;
 
 			if (BlocksProjectiles.BlocksLine(blocker, self.Owner, from, to, out _))
+				return true;
+		}
+
+		foreach (var actor in self.World.FindActorsOnLine(from, to, width.Value))
+		{
+			if (actor == self || actor == targetActor)
+				continue;
+
+			if (actor.TraitsImplementing<BlocksLineOfFire>().Any(blocker => !blocker.IsTraitDisabled && blocker.BlocksLine(actor, from, to)))
 				return true;
 		}
 
