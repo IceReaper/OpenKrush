@@ -19,7 +19,7 @@ survivors_infantry_sapper:
 		MuzzlePalette:
 		Weapon: survivors_infantry_sapper
 		FireDelay: 8
-		LocalOffset: 250,0,0
+		LocalOffset: 250,0,450
 	Veterancy:
 		HealRates: 1,2
 		Experience: 1500, 2500
