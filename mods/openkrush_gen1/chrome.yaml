@@ -422,3 +422,16 @@ logos:
 	Inherits: ^Logo
 	Regions:
 		logo: 0, 0, 512, 128
+
+# Icons of the map editor tabs and tools, taken from the RA glyphs shipped with the engine. Chrome images need
+# power-of-two sizes.
+editor:
+	Image: openkrush|uibits/editor.png
+	Regions:
+		select: 0, 0, 16, 16
+		tiles: 16, 0, 16, 16
+		overlays: 32, 0, 16, 16
+		actors: 48, 0, 16, 16
+		tools: 64, 0, 16, 16
+		history: 80, 0, 16, 16
+		erase: 96, 0, 16, 16
