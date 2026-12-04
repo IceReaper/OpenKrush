@@ -1,23 +1,25 @@
 bunker_vehicles_plasmatank:
 	Range: 7c0
 	Burst: 3
-	BurstDelays: 4
-	ReloadDelay: 25
+	BurstDelays: 5
+	ReloadDelay: 35
 	Report: surv.slv|87.wav
 	Projectile: Bullet
 		Image: bunker_vehicles_plasmatank
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 600
+		Speed: 640
+		Inaccuracy: 24
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Laser
-		Spread: 512
+		Spread: 1c0
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 75
+			infantry: 150
 			vehicle: 150
 			building: 90
 	Warhead@Effect: ShrapnelCreateEffect

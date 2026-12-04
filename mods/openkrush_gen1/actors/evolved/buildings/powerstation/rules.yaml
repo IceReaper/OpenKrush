@@ -6,12 +6,12 @@ evolved_building_powerstation:
 	Tooltip:
 		Name: actor-evolved-building-powerstation.name
 	Valued:
-		Cost: 1500
+		Cost: 1300
 	Health:
 		HP: 4000
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 850
+		BuildDuration: 450
 		BuildLimit: 8
 	SaboteurConquerable:
 		Population: 2

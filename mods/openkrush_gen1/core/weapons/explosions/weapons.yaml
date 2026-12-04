@@ -78,7 +78,7 @@ dieBuilding:
 		Explosions: s
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 8
+		Delay: 10
 		Radius: 750,750
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@3: ShrapnelCreateEffect
@@ -86,7 +86,7 @@ dieBuilding:
 		Explosions: s
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 16
+		Delay: 19
 		Radius: 750,750
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@4: ShrapnelCreateEffect
@@ -94,7 +94,7 @@ dieBuilding:
 		Explosions: s
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 24
+		Delay: 29
 		Radius: 750,750
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@5: ShrapnelCreateEffect
@@ -102,7 +102,7 @@ dieBuilding:
 		Explosions: l
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 32
+		Delay: 38
 		Radius: 750,750
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@6: ShrapnelCreateEffect
@@ -110,7 +110,7 @@ dieBuilding:
 		Explosions: l
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 40
+		Delay: 48
 		Radius: 750,750
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@7: ShrapnelCreateEffect
@@ -118,7 +118,7 @@ dieBuilding:
 		Explosions: xl_fast
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 48
+		Delay: 58
 		ShrapnelWeapon: weapon_shrapnels
 
 dieSmallBuilding:
@@ -135,7 +135,7 @@ dieSmallBuilding:
 		Explosions: s
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 8
+		Delay: 10
 		Radius: 500,500
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@3: ShrapnelCreateEffect
@@ -143,7 +143,7 @@ dieSmallBuilding:
 		Explosions: s
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 16
+		Delay: 19
 		Radius: 500,500
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@4: ShrapnelCreateEffect
@@ -151,7 +151,7 @@ dieSmallBuilding:
 		Explosions: s
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 24
+		Delay: 29
 		Radius: 500,500
 		ShrapnelWeapon: weapon_shrapnels
 	Warhead@5: ShrapnelCreateEffect
@@ -159,7 +159,7 @@ dieSmallBuilding:
 		Explosions: l
 		ExplosionPalette: openkrush
 		ImpactSounds: surv.slv|3.wav
-		Delay: 32
+		Delay: 38
 		Radius: 100,100
 		ShrapnelWeapon: weapon_shrapnels
 

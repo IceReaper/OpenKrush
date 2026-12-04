@@ -6,21 +6,22 @@
 		Image: survivors_aircraft_bomber
 		Palette: openkrush
 		Sequences: projectile
-		Velocity: 0, 0, -82
+		Velocity: 0, 0, -68
 		Acceleration: 0, 0, 0
 	Warhead@Smudge: LeaveSmudge
 		Chance: 100
 		SmudgeType: Crater
+	# KKnD: full damage to every unit within 4 cells.
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Explosion
-		Spread: 5c0
+		Spread: 4c0
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 2500
-			vehicle: 2500
-			building: 2500
+			infantry: 2000
+			vehicle: 2900
+			building: 1500
 	Warhead@1: ShrapnelCreateEffect
 		Image: weapon_explosions
 		ExplosionPalette: openkrush
@@ -30,130 +31,130 @@
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 20
+		Delay: 24
 		Radius: 4000,4000
 	Warhead@3: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 21
+		Delay: 25
 		Radius: 4000,4000
 	Warhead@4: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 22
+		Delay: 26
 		Radius: 4000,4000
 	Warhead@5: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 23
+		Delay: 28
 		Radius: 4000,4000
 	Warhead@6: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 24
+		Delay: 29
 		Radius: 4000,4000
 	Warhead@7: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 25
+		Delay: 30
 		Radius: 4000,4000
 	Warhead@8: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 26
-	Warhead@9: ShrapnelCreateEffect
-		Image: weapon_explosions
-		Explosions: xs
-		ExplosionPalette: openkrush
-		Delay: 27
-		Radius: 4000,4000
-	Warhead@10: ShrapnelCreateEffect
-		Image: weapon_explosions
-		Explosions: s
-		ExplosionPalette: openkrush
-		Delay: 28
-		Radius: 4000,4000
-	Warhead@11: ShrapnelCreateEffect
-		Image: weapon_explosions
-		Explosions: s
-		ExplosionPalette: openkrush
-		Delay: 29
-		Radius: 4000,4000
-	Warhead@12: ShrapnelCreateEffect
-		Image: weapon_explosions
-		Explosions: xs
-		ExplosionPalette: openkrush
-		Delay: 30
-		Radius: 4000,4000
-	Warhead@13: ShrapnelCreateEffect
-		Image: weapon_explosions
-		Explosions: s
-		ExplosionPalette: openkrush
 		Delay: 31
-		Radius: 4000,4000
-	Warhead@14: ShrapnelCreateEffect
+	Warhead@9: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: xs
 		ExplosionPalette: openkrush
 		Delay: 32
 		Radius: 4000,4000
-	Warhead@15: ShrapnelCreateEffect
+	Warhead@10: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: s
 		ExplosionPalette: openkrush
-		Delay: 33
-		Radius: 4000,4000
-	Warhead@16: ShrapnelCreateEffect
-		Image: weapon_explosions
-		Explosions: xs
-		ExplosionPalette: openkrush
 		Delay: 34
 		Radius: 4000,4000
-	Warhead@17: ShrapnelCreateEffect
+	Warhead@11: ShrapnelCreateEffect
 		Image: weapon_explosions
-		Explosions: xs
+		Explosions: s
 		ExplosionPalette: openkrush
 		Delay: 35
 		Radius: 4000,4000
-	Warhead@18: ShrapnelCreateEffect
+	Warhead@12: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: xs
 		ExplosionPalette: openkrush
 		Delay: 36
 		Radius: 4000,4000
-	Warhead@19: ShrapnelCreateEffect
+	Warhead@13: ShrapnelCreateEffect
 		Image: weapon_explosions
-		Explosions: xs
+		Explosions: s
 		ExplosionPalette: openkrush
 		Delay: 37
 		Radius: 4000,4000
-	Warhead@20: ShrapnelCreateEffect
+	Warhead@14: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: xs
 		ExplosionPalette: openkrush
 		Delay: 38
 		Radius: 4000,4000
+	Warhead@15: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: s
+		ExplosionPalette: openkrush
+		Delay: 40
+		Radius: 4000,4000
+	Warhead@16: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xs
+		ExplosionPalette: openkrush
+		Delay: 41
+		Radius: 4000,4000
+	Warhead@17: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xs
+		ExplosionPalette: openkrush
+		Delay: 42
+		Radius: 4000,4000
+	Warhead@18: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xs
+		ExplosionPalette: openkrush
+		Delay: 43
+		Radius: 4000,4000
+	Warhead@19: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xs
+		ExplosionPalette: openkrush
+		Delay: 44
+		Radius: 4000,4000
+	Warhead@20: ShrapnelCreateEffect
+		Image: weapon_explosions
+		Explosions: xs
+		ExplosionPalette: openkrush
+		Delay: 46
+		Radius: 4000,4000
 	Warhead@21: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: xs
 		ExplosionPalette: openkrush
-		Delay: 39
+		Delay: 47
 		Radius: 4000,4000
 	Warhead@22: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: xs
 		ExplosionPalette: openkrush
-		Delay: 40
+		Delay: 48
 		Radius: 4000,4000
 	Warhead@23: ShrapnelCreateEffect
 		Image: weapon_explosions
 		Explosions: xs
 		ExplosionPalette: openkrush
-		Delay: 41
+		Delay: 49
 		Radius: 4000,4000

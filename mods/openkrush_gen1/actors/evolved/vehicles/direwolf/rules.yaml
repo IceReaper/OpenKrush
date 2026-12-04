@@ -6,18 +6,18 @@ evolved_vehicle_direwolf:
 	Tooltip:
 		Name: actor-evolved-vehicle-direwolf.name
 	Valued:
-		Cost: 200
+		Cost: 250
 	Health:
-		HP: 400
+		HP: 600
 	Mobile:
-		Speed: 115
-		TurnSpeed: 164
+		Speed: 75
+		TurnSpeed: 128
 	TechLevelBuildable:
 		Prerequisites: evolved_beasts
-		BuildDuration: 150
+		BuildDuration: 120
 		Level: 0
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 7c0
 	Voiced:
 		VoiceSet: evolved_vehicle_direwolf
 	OffsetsArmament:
@@ -26,6 +26,11 @@ evolved_vehicle_direwolf:
 	AdvancedSelectionDecorations:
 		Offset: 0,-2
 	Veterancy:
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 600, 600
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	# Dire Wolf actualy has death animations and does not explode.
 	FireProjectilesOnDeath:
 		Weapons: weapon_blood1, weapon_blood2, weapon_blood3, weapon_blood4, weapon_blood5
@@ -40,3 +45,5 @@ evolved_vehicle_direwolf:
 			Explosion: -explode
 	DeathSounds:
 		Voice: Die
+	HitChance:
+		Chance: 70

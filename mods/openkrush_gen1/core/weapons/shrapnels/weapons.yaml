@@ -2,7 +2,7 @@
 	ReloadDelay: 60
 	Range: 1c0
 	Projectile: Bullet
-		Speed: 50,80
+		Speed: 42, 67
 		LaunchAngle: 70, 150
 		Inaccuracy: 2c0
 		Image: weapon_shrapnels
@@ -43,7 +43,7 @@
 	ReloadDelay: 60
 	Range: 1c0
 	Projectile: Bullet
-		Speed: 50,80
+		Speed: 42, 67
 		LaunchAngle: 70, 150
 		Inaccuracy: 2c0
 		Image: weapon_shrapnels

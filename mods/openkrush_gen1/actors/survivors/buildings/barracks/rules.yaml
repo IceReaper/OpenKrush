@@ -10,7 +10,7 @@ survivors_building_barracks:
 	Health:
 		HP: 3000
 	TechLevelBuildable:
-		BuildDuration: 500
+		BuildDuration: 600
 		Prerequisites: survivors_buildings
 	SaboteurConquerable:
 		Population: 2

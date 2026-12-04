@@ -3,15 +3,15 @@ survivors_vehicle_oiltanker:
 	Tooltip:
 		Name: actor-survivors-vehicle-oiltanker.name
 	Valued:
-		Cost: 750
+		Cost: 600
 	Health:
-		HP: 3500
+		HP: 3000
 	Mobile:
-		Speed: 45
-		TurnSpeed: 32
+		Speed: 35
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 600
+		BuildDuration: 300
 		Level: 2
 	TerrainRevealsShroud:
 		Range: 7c0

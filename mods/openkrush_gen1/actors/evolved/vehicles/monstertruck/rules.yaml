@@ -5,25 +5,32 @@ evolved_vehicle_monstertruck:
 	Tooltip:
 		Name: actor-evolved-vehicle-monstertruck.name
 	Valued:
-		Cost: 500
+		Cost: 450
 	Health:
 		HP: 1000
 	Mobile:
-		Speed: 70
-		TurnSpeed: 32
+		Speed: 55
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 300
+		BuildDuration: 210
 		Level: 1
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_vehicle_monstertruck
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 64
 	AdvancedSelectionDecorations:
 		Offset: 0,-7
 	Veterancy:
+		# KKnD: a level per own health in damage dealt, +20% damage per level.
+		Experience: 1000, 1000
+		DamageRates: 120, 140
+		ReloadRates: 100, 100
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	VeterancyVoiced:
 		VoiceSets: EvolvedVoice, EvolvedVeteranVoice
+	HitChance:
+		Chance: 70

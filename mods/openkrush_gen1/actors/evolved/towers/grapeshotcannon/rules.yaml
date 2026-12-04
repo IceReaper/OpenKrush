@@ -5,10 +5,10 @@ evolved_tower_grapeshotcannon:
 	Valued:
 		Cost: 1500
 	Health:
-		HP: 2000
+		HP: 1800
 	TechLevelBuildable:
 		Prerequisites: evolved_towers
-		BuildDuration: 850
+		BuildDuration: 900
 		Level: 3
 	TerrainRevealsShroud:
 		Range: 10c0
@@ -21,7 +21,7 @@ evolved_tower_grapeshotcannon:
 		Weapon: evolved_tower_grapeshotcannon
 		LocalOffset: 0,-128,500
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 64
 	AdvancedSelectionDecorations:
 		Offset: -2,-11
 	TechnicianRepairable:

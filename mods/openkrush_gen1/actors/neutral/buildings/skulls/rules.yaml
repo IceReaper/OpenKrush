@@ -19,7 +19,7 @@ neutral_building_skulls:
 		Weapon: breakWall
 		EmptyWeapon: breakWall
 	FrozenOnDeath:
-		Duration: 10
+		Duration: 12
 	WithIdleOverlay@shadow:
 		Sequence: shadow
 	WithIdleOverlay@dirt:

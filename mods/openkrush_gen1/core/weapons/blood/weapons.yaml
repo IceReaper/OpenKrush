@@ -2,7 +2,7 @@ weapon_blood1:
 	ReloadDelay: 60
 	Range: 1c0
 	Projectile: Bullet
-		Speed: 40, 70
+		Speed: 33, 58
 		LaunchAngle: 70, 110
 		Inaccuracy: 1c0
 		Image: weapon_blood

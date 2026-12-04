@@ -4,26 +4,31 @@ evolved_vehicle_warmastodon:
 	Tooltip:
 		Name: actor-evolved-vehicle-warmastodon.name
 	Valued:
-		Cost: 900
+		Cost: 800
 	Health:
-		HP: 1800
+		HP: 1600
 	Mobile:
-		Speed: 55
-		TurnSpeed: 32
+		Speed: 35
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: evolved_beasts
-		BuildDuration: 650
+		BuildDuration: 360
 		Level: 3
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	Voiced:
 		VoiceSet: evolved_vehicle_warmastodon
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_vehicle_warmastodon
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 64
 	AdvancedSelectionDecorations:
 		Offset: 0,-20
 	Veterancy:
-		Experience: 1500, 2500
+		# KKnD: a level per own health in damage dealt, +20% damage per level.
+		Experience: 1600, 1600
+		DamageRates: 120, 140
+		ReloadRates: 100, 100
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		InaccuracyRates: 50, 5

@@ -6,23 +6,30 @@ survivors_vehicle_dirtbike:
 	Tooltip:
 		Name: actor-survivors-vehicle-dirtbike.name
 	Valued:
-		Cost: 200
+		Cost: 250
 	Health:
-		HP: 400
+		HP: 500
 	Mobile:
-		Speed: 115
-		TurnSpeed: 164
+		Speed: 80
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 150
+		BuildDuration: 120
 		Level: 0
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_vehicle_dirtbike
 	AdvancedSelectionDecorations:
 		Offset: 0,4
 	Veterancy:
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 500, 500
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	VeterancyVoiced:
 		VoiceSets: SurvivorsVoice, SurvivorsVeteranVoice, SurvivorsVeteranVoice
+	HitChance:
+		Chance: 70

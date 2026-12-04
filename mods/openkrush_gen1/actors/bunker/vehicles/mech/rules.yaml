@@ -9,10 +9,10 @@ bunker_vehicles_mech:
 	OffsetsArmament@secondary:
 		MuzzlePalette:
 		Weapon: bunker_vehicles_mech_secondary
-		FireDelay: 16
+		FireDelay: 20
 		LocalOffset: 0,-960,0
 	Turreted:
-		TurnSpeed: 32
+		TurnSpeed: 24
 	Voiced:
 		VoiceSet: BunkerVoice
 	TechLevelBuildable:
@@ -20,14 +20,18 @@ bunker_vehicles_mech:
 	MapEditorData:
 		Categories: Bunker
 	Veterancy:
-		Experience: 7500, 15000
+		# KKnD: a level per own health in damage dealt, +20% damage per level.
+		Experience: 3600, 3600
+		DamageRates: 120, 140
+		ReloadRates: 100, 100
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	AttackNotification:
 		Notifications: BunkerUnderAttack
 	Health:
-		HP: 6000
+		HP: 3600
 	Mobile:
-		Speed: 50
-		TurnSpeed: 32
+		Speed: 40
+		TurnSpeed: 24
 	TerrainRevealsShroud:
 		Range: 8c0
 	AdvancedSelectionDecorations:

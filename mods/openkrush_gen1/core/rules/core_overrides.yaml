@@ -1,4 +1,8 @@
 ^CoreConstruction:
+	# KKnD: 5 HP on each of 600 of its 60 ticks per second.
+	TechnicianRepairable:
+		Duration: 300
+		Amount: 3000
 	ActorPreviewPlaceBuildingPreview:
 		Palette: openkrush
 	Building:
@@ -42,3 +46,40 @@
 World:
 	SmudgeLayer@CRATER:
 		Palette: openkrush
+
+# The shared defaults below are tuned for 25 ticks per second, gen1 runs 30 (see GameSpeeds in mod.yaml).
+^CoreBuilding:
+	FrozenOnDeath:
+		Duration: 72
+
+^CoreVehicle:
+	FrozenOnDeath:
+		Duration: 18
+	RepositionsForLineOfFire:
+		Delay: 18
+		RetryDelay: 90
+
+^CoreInfantry:
+	RepositionsForLineOfFire:
+		Delay: 18
+		RetryDelay: 90
+	Living:
+		RotationChance: 1200
+		SubcellMoveChance: 1200
+		BoredChance: 6000
+
+Player:
+	AdvancedAttackNotifier:
+		RadarPingDuration: 300
+	PlaceBeacon:
+		Duration: 300
+
+# KKnD2: a burning patch loses 10 oil every 7 ticks until it is empty.
+oilpatch:
+	OilPatch:
+		BurnAmount: 10
+		BurnInterval: 7
+
+World:
+	OilBurn:
+		Default: 100

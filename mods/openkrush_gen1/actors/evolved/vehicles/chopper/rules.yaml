@@ -13,7 +13,7 @@ evolved_vehicle_chopper:
 		TurnSpeed: 164
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 125
+		BuildDuration: 150
 		Level: -1
 	TerrainRevealsShroud:
 		Range: 11c0
@@ -23,5 +23,10 @@ evolved_vehicle_chopper:
 	AdvancedSelectionDecorations:
 		Offset: 0,-2
 	Veterancy:
+		# KKnD: a level per own health in damage dealt, +20% damage per level.
+		Experience: 400, 400
+		DamageRates: 120, 140
+		ReloadRates: 100, 100
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	VeterancyVoiced:
 		VoiceSets: EvolvedVoice, EvolvedVeteranVoice

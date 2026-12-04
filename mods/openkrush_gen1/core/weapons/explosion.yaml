@@ -2,10 +2,11 @@
 	Warhead@Smudge: LeaveSmudge
 		Chance: 35
 		SmudgeType: Crater
+	# KKnD: full damage to every unit within a cell of the impact, own ones and the shooter included.
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Explosion
-		Spread: 512
+		Spread: 1c0
 		Falloff: 100, 100
 		AffectsParent: true
 	Warhead@Effect: ShrapnelCreateEffect

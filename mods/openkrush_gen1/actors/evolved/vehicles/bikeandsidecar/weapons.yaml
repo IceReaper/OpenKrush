@@ -2,11 +2,11 @@ evolved_vehicle_bikeandsidecar:
 	Inherits: ^weapon_bullet
 	Range: 4c0
 	Burst: 10
-	BurstDelays: 19
-	ReloadDelay: 25
+	BurstDelays: 22, 23, 22, 23, 22, 23, 22, 23, 22
+	ReloadDelay: 53
 	Report: mute.slv|7.wav
-	Warhead@Damage: SpreadDamage
+	Warhead@Damage: HitChanceDamage
 		Versus:
 			infantry: 40
-			vehicle: 25
+			vehicle: 30
 			building: 15

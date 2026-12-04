@@ -229,31 +229,33 @@ AssetBrowser:
 	VideoExtensions: .vbc
 
 GameSpeeds:
+	# KKnD runs 60 ticks per second. Normal runs at half that, so original tick values are halved and all speeds
+	# keep their ratio to the original.
 	DefaultSpeed: default
 	Speeds:
 		slowest:
 			Name: options-game-speed.slowest
-			Timestep: 80
+			Timestep: 66
 			OrderLatency: 2
 		slower:
 			Name: options-game-speed.slower
-			Timestep: 50
+			Timestep: 41
 			OrderLatency: 3
 		default:
 			Name: options-game-speed.normal
-			Timestep: 40
+			Timestep: 33
 			OrderLatency: 3
 		fast:
 			Name: options-game-speed.fast
-			Timestep: 35
+			Timestep: 29
 			OrderLatency: 4
 		faster:
 			Name: options-game-speed.faster
-			Timestep: 30
+			Timestep: 25
 			OrderLatency: 4
 		fastest:
 			Name: options-game-speed.fastest
-			Timestep: 20
+			Timestep: 16
 			OrderLatency: 6
 
 DiscordService:

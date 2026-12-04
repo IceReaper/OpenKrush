@@ -86,7 +86,13 @@ public class OilManager : IBotManager
 			patch = freePatches.MinByOrDefault(candidate => (candidate.Location - derrick.Location).LengthSquared);
 
 			if (patch == null)
+			{
+				// A base sees only a few cells, so the oil next to it may still be unexplored: go and look.
+				if (OilManager.NearestUnexploredPatch(context, derrick) is { } unexplored)
+					context.Move(derrick, unexplored.CenterPosition);
+
 				continue;
+			}
 
 			freePatches.Remove(patch);
 			this.assignments[derrick] = patch;
@@ -192,6 +198,17 @@ public class OilManager : IBotManager
 	{
 		this.assignments.Remove(derrick);
 		this.assignedAt.Remove(derrick);
+	}
+
+	private static Actor? NearestUnexploredPatch(BotContext context, Actor derrick)
+	{
+		var range = context.Info.OilClaimRange * context.Info.OilClaimRange;
+		var origins = context.OwnWith(Role.BaseCenter | Role.Building).Select(actor => actor.Location).DefaultIfEmpty(derrick.Location).ToArray();
+
+		return context.World.ActorsHavingTrait<OilPatch>()
+			.Where(patch => !patch.IsDead && !context.Player.Shroud.IsExplored(patch.CenterPosition))
+			.Where(patch => origins.Any(origin => (origin - patch.Location).LengthSquared <= range))
+			.MinByOrDefault(patch => (patch.Location - derrick.Location).LengthSquared);
 	}
 
 	private IEnumerable<Actor> FreePatches(BotContext context)

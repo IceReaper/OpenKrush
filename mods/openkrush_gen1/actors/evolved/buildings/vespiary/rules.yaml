@@ -9,7 +9,7 @@ evolved_building_vespiary:
 		HP: 5000
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 1500
+		BuildDuration: 1800
 		BuildLimit: 1
 		Level: 5
 	SaboteurConquerable:
@@ -35,7 +35,7 @@ evolved_building_vespiary:
 		UnitType: evolved_aircraft_wasp
 		Description: actor-evolved-building-vespiary.airstrikepower-description
 		IconImage: evolved_aircraft_wasp
-		ChargeInterval: 7500
+		ChargeInterval: 9000
 		EndChargeSound: surv.slv|136.wav
 		IncomingSound: openkrush_gen1|actors/evolved/buildings/vespiary/sound.wav
 		LaunchSound: openkrush_gen1|actors/evolved/buildings/vespiary/sound.wav

@@ -2,5 +2,6 @@
 	Sacrificer:
 		RequiresCondition: !selfconstructing && !deconstructing
 		Produces: summoning
+		Duration: 60
 	GrantExternalConditionToProduced:
 		Condition: produced

@@ -13,7 +13,7 @@ evolved_building_beastforge:
 		HP: 4000
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 1000
+		BuildDuration: 1200
 		Level: -1
 	SaboteurConquerable:
 		Population: 2

@@ -5,12 +5,12 @@ evolved_building_menagerie:
 	Tooltip:
 		Name: actor-evolved-building-menagerie.name
 	Valued:
-		Cost: 500
+		Cost: 1000
 	Health:
 		HP: 3000
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 750
+		BuildDuration: 900
 		Level: 1
 	SaboteurConquerable:
 		Population: 1

@@ -9,7 +9,7 @@ survivors_infantry_elpresidente:
 	Health:
 		HP: 600
 	Mobile:
-		Speed: 50
+		Speed: 30
 	TerrainRevealsShroud:
 		Range: 5c0
 	-Sacrificable:
@@ -17,7 +17,14 @@ survivors_infantry_elpresidente:
 		MuzzlePalette:
 		Weapon: survivors_infantry_elpresidente
 	Veterancy:
-		HealRates: 1,2
-		Experience: 500, 1000
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 600, 600
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		# KKnD: a full heal takes 120 seconds, or 60 at the second level.
+		HealDurations: 3600, 1800
 	VeterancyVoiced:
 		VoiceSets: SurvivorsVoice, SurvivorsVeteranVoice
+	HitChance:
+		Chance: 75

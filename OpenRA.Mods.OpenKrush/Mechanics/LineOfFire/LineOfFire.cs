@@ -16,6 +16,7 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.LineOfFire;
 using Common;
 using Common.Projectiles;
 using Common.Traits;
+using Flames.Projectiles;
 using GameRules;
 using Laser.Projectiles;
 using Terrain.Traits;
@@ -41,6 +42,7 @@ public static class LineOfFire
 			MissileInfo { Blockable: true } missile => missile.Width,
 			InstantHitInfo { Blockable: true } instantHit => instantHit.Width,
 			LaserInfo { Blockable: true } => new WDist(1),
+			FlameInfo { Blockable: true } => new WDist(1),
 			_ => null
 		};
 	}

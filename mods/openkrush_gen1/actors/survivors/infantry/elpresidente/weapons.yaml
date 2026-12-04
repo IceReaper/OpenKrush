@@ -3,10 +3,10 @@ survivors_infantry_elpresidente:
 	Range: 3c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 38
+	ReloadDelay: 45
 	Report: surv.slv|16.wav
-	Warhead@Damage: SpreadDamage
+	Warhead@Damage: HitChanceDamage
 		Versus:
 			infantry: 40
-			vehicle: 25
+			vehicle: 30
 			building: 15

@@ -13,6 +13,7 @@
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.Oil.Traits;
 
+using Common.Traits;
 using Docking.Traits;
 using JetBrains.Annotations;
 using OpenRA.Traits;
@@ -40,7 +41,7 @@ public class DrillrigInfo : DockActionInfo
 	}
 }
 
-public class Drillrig : DockAction, ITick, IHaveOil, INotifyRemovedFromWorld
+public class Drillrig : DockAction, ITick, IHaveOil, INotifyKilled, INotifyRemovedFromWorld
 {
 	private readonly DrillrigInfo info;
 
@@ -112,6 +113,16 @@ public class Drillrig : DockAction, ITick, IHaveOil, INotifyRemovedFromWorld
 
 		if (this.token != Actor.InvalidConditionToken)
 			this.token = self.RevokeCondition(this.token);
+	}
+
+	// As in KKnD2, a destroyed drill rig sets its oil patch on fire. A sold one does not.
+	void INotifyKilled.Killed(Actor self, AttackInfo e)
+	{
+		if (this.oilPatch == null || this.oilPatchActor == null)
+			return;
+
+		this.oilPatch.Drillrig = null;
+		this.oilPatch.Ignite(this.oilPatchActor);
 	}
 
 	void INotifyRemovedFromWorld.RemovedFromWorld(Actor self)

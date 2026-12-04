@@ -5,10 +5,10 @@ survivors_tower_cannontower:
 	Valued:
 		Cost: 2500
 	Health:
-		HP: 2500
+		HP: 2400
 	TechLevelBuildable:
 		Prerequisites: survivors_towers
-		BuildDuration: 1200
+		BuildDuration: 1350
 		Level: 4
 	TerrainRevealsShroud:
 		Range: 10c0
@@ -24,7 +24,7 @@ survivors_tower_cannontower:
 	WithTurretAttackAnimation:
 		Sequence: shoot
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 64
 	AdvancedSelectionDecorations:
 		Offset: 0,1
 	TechnicianRepairable:

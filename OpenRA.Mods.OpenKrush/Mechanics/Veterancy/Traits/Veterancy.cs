@@ -25,10 +25,13 @@ public class VeterancyInfo : TraitInfo
 	[Desc("Amount of experience (damage made on enemies) required for levelup.")]
 	public readonly int[] Experience = { 1000, 2000 };
 
+	[Desc("Damage to actors with any of these target types gives no experience.")]
+	public readonly BitSet<TargetableType> InvalidExperienceTargetTypes;
+
 	[Desc("Veterancy level unit frame border color.")]
 	public readonly Color[] Levels = { Color.FromArgb(255, 0, 165, 255), Color.FromArgb(255, 123, 0, 0) };
 
-	[Desc("Percentual damage per veterancy level.")]
+	[Desc("Percentual damage dealt per veterancy level.")]
 	public readonly int[] DamageRates = { 105, 110 };
 
 	[Desc("Percentual inaccuracy per veterancy level.")]
@@ -49,6 +52,9 @@ public class VeterancyInfo : TraitInfo
 	[Desc("Delay in ticks between healing.")]
 	public readonly int HealDelay = 1;
 
+	[Desc("Ticks an idle unit takes to heal its full health per veterancy level. Replaces HealRates and HealDelay.")]
+	public readonly int[] HealDurations = Array.Empty<int>();
+
 	[Desc("Apply the selfhealing using these damagetypes.")]
 	public readonly BitSet<DamageType> DamageTypes;
 
@@ -58,12 +64,13 @@ public class VeterancyInfo : TraitInfo
 	}
 }
 
-public class Veterancy : INotifyAppliedDamage, IDamageModifier, IInaccuracyModifier, IRangeModifier, IReloadModifier, ISpeedModifier, ITick
+public class Veterancy : INotifyAppliedDamage, IFirepowerModifier, IInaccuracyModifier, IRangeModifier, IReloadModifier, ISpeedModifier, ITick
 {
 	private readonly VeterancyInfo info;
 	private readonly Health health;
 
 	private int experience;
+	private int healProgress;
 	public int Level { get; private set; }
 
 	public Veterancy(ActorInitializer init, VeterancyInfo info)
@@ -80,16 +87,19 @@ public class Veterancy : INotifyAppliedDamage, IDamageModifier, IInaccuracyModif
 		if (self.Owner.RelationshipWith(damaged.Owner) != PlayerRelationship.Enemy)
 			return;
 
-		this.experience += e.Damage.Value;
-
-		if (this.experience < this.info.Experience[this.Level])
+		if (damaged.GetEnabledTargetTypes().Overlaps(this.info.InvalidExperienceTargetTypes))
 			return;
 
-		this.experience -= this.info.Experience[this.Level];
-		this.Level++;
+		this.experience += e.Damage.Value;
+
+		while (this.Level < this.info.Levels.Length && this.experience >= this.info.Experience[this.Level])
+		{
+			this.experience -= this.info.Experience[this.Level];
+			this.Level++;
+		}
 	}
 
-	int IDamageModifier.GetDamageModifier(Actor attacker, Damage damage)
+	int IFirepowerModifier.GetFirepowerModifier()
 	{
 		return this.Level == 0 ? 100 : this.info.DamageRates[this.Level - 1];
 	}
@@ -116,10 +126,37 @@ public class Veterancy : INotifyAppliedDamage, IDamageModifier, IInaccuracyModif
 
 	void ITick.Tick(Actor self)
 	{
+		if (this.info.HealDurations.Length > 0)
+		{
+			this.TickHealDuration(self);
+
+			return;
+		}
+
 		if (this.info.HealRates.Length == 0 || this.Level == 0)
 			return;
 
 		if (self.CurrentActivity == null && self.World.WorldTick % this.info.HealDelay == 0)
 			this.health.InflictDamage(self, self, new(-this.info.HealRates[this.Level - 1], this.info.DamageTypes), true);
+	}
+
+	// KKnD heals by a fraction of the maximum health, so every unit takes equally long for a full heal.
+	private void TickHealDuration(Actor self)
+	{
+		if (this.Level == 0 || self.CurrentActivity != null || this.health.HP == this.health.MaxHP)
+		{
+			this.healProgress = 0;
+
+			return;
+		}
+
+		var duration = this.info.HealDurations[this.Level - 1];
+		this.healProgress += this.health.MaxHP;
+
+		if (this.healProgress < duration)
+			return;
+
+		this.health.InflictDamage(self, self, new(-(this.healProgress / duration), this.info.DamageTypes), true);
+		this.healProgress %= duration;
 	}
 }

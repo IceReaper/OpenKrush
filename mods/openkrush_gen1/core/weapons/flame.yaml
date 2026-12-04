@@ -1,0 +1,15 @@
+# Flamethrowers as in KKnD: one attack releases a stream of flames, each burning the first enemy or building it
+# touches, see the Flame projectile.
+^weapon_flame:
+	# 8 flames, one every 5 of KKnD's ticks.
+	Burst: 8
+	BurstDelays: 2, 3, 2, 3, 2, 3, 2
+	Projectile: Flame
+		Image: projectiles
+		Palette: openkrush
+		Sequence: flamethrower
+		# 1 pixel per KKnD tick.
+		Speed: 64
+	Warhead@Damage: TargetDamage
+		Damage: 100
+		DamageTypes: Fire

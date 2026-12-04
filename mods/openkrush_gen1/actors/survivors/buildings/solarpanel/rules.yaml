@@ -10,7 +10,7 @@ survivors_building_solarpanel:
 		HP: 2000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 750
+		BuildDuration: 900
 		Level: 3
 	SaboteurConquerable:
 		Population: 1
@@ -28,7 +28,7 @@ survivors_building_solarpanel:
 	AdvancedSelectionDecorations:
 		Offset: 0,-25
 	CashTrickler:
-		Interval: 50
+		Interval: 60
 		Amount: 20
 	# Building too small for regular explosions.
 	FireWarheadsOnDeath:
@@ -41,4 +41,4 @@ survivors_building_solarpanel:
 		Weapon: breakSmallBuilding
 		DamageState: Critical
 	FrozenOnDeath:
-		Duration: 40
+		Duration: 48

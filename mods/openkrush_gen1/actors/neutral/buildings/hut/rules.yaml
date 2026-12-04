@@ -5,7 +5,7 @@ neutral_building_hut_a:
 	Targetable:
 		TargetTypes: Ground
 	Health:
-		HP: 700
+		HP: 300
 	Building:
 		Dimensions: 2,2
 		Footprint: xx xx

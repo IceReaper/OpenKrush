@@ -1,18 +1,20 @@
 survivors_tower_missilebattery:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 8c0
 	Burst: 3
-	BurstDelays: 13
-	ReloadDelay: 50
+	BurstDelays: 15
+	ReloadDelay: 75
 	Report: surv.slv|14.wav
 	Projectile: Bullet
 		Image: evolved_infantry_bazooka
 		Palette: openkrush
 		Sequences: projectile
-		Speed: 250
+		Speed: 128
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
+		Inaccuracy: 80
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 150

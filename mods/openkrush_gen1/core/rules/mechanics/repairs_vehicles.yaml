@@ -3,6 +3,9 @@
 		RequiresCondition: !selfconstructing && !deconstructing
 	RepairsVehicles:
 		Cursor: repair
+		# 2.5 times the default per-tick amounts every ninth tick instead of every third, scaled from 25 to 30 ticks per second.
+		Rates: 25, 50, 75, 100
+		Delay: 9
 	RallyPoint:
 		Cursor: move
 		Image:

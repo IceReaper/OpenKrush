@@ -23,7 +23,7 @@ using OpenRA.Traits;
 [Desc("Bot which plays OpenKrush by the same rules as a human player. Actor roles are derived from their traits.")]
 public class KrushBotInfo : ConditionalTraitInfo
 {
-	[Desc("Ticks between two decisions. OpenKrush runs with 25 ticks per second at normal speed.")]
+	[Desc("Ticks between two decisions. Defaults are tuned for 25 ticks per second.")]
 	public readonly int ThinkInterval = 25;
 
 	[Desc("Cash kept back from unit production, so construction and research do not stall.")]

@@ -4,9 +4,9 @@ evolved_building_holding_pen:
 	Tooltip:
 		Name: actor-evolved-building-holding-pen.name
 	Valued:
-		Cost: 500
+		Cost: 250
 	Health:
-		HP: 3000
+		HP: 2000
 	SaboteurConquerable:
 		Population: 2
 	Building:

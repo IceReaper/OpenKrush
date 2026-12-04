@@ -1,7 +1,9 @@
 ^extracts_oil:
 	WithIdleOverlay@Animation:
 		PauseOnCondition: !HasOil
+	# KKnD: 1 oil per tick at 60 ticks per second.
 	Drillrig:
+		Rate: 2
 	Dock:
 		RequiresCondition: !selfconstructing && !deconstructing
 	AttackNotification:

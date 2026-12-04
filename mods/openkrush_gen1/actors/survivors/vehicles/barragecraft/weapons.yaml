@@ -1,25 +1,25 @@
 survivors_vehicle_barragecraft:
 	Inherits: ^weapon_explosion
-	Range: 8c512
+	Range: 7c512
 	Burst: 6
-	BurstDelays: 8
-	ReloadDelay: 200
+	BurstDelays: 10
+	ReloadDelay: 220
 	Report: surv.slv|14.wav
 	Projectile: Bullet
 		Image: survivors_vehicle_barragecraft
 		Palette: player
 		IsPlayerPalette: true
 		Sequences: projectile
-		Speed: 200
+		Speed: 96
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
-		Inaccuracy: 2000
-		LaunchAngle: 50
+		Inaccuracy: 213
 		# Fires in an arc over buildings and walls.
 		Blockable: true
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 150
-			vehicle: 200
+			vehicle: 170
 			building: 120

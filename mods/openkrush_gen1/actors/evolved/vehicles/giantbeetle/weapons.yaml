@@ -1,27 +1,28 @@
 evolved_vehicle_giantbeetle:
-	Range: 8c512
+	Range: 6c0
 	Burst: 6
-	BurstDelays: 0
-	ReloadDelay: 63
+	BurstDelays: 1
+	ReloadDelay: 70
 	StartBurstReport: mute.slv|161.wav
 	Projectile: Bullet
 		Image: evolved_vehicle_giantbeetle
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 250
-		Inaccuracy: 2c0
-		LaunchAngle: 50
+		Speed: 128
+		Inaccuracy: 188
+		LaunchAngle: 128
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Acid
-		Spread: 512
+		Spread: 1c0
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
 			infantry: 50
 			vehicle: 60
-			building: 30
+			building: 40
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush

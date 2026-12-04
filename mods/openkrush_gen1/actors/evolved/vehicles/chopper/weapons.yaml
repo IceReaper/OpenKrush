@@ -6,7 +6,7 @@ evolved_vehicle_chopper:
 	ReloadDelay: 25
 	Report: mute.slv|17.wav
 	AfterFireSound: mute.slv|190.wav
-	AfterFireSoundDelay: 8
+	AfterFireSoundDelay: 10
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 30

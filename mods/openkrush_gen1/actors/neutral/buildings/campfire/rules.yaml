@@ -23,4 +23,4 @@ neutral_building_campfire:
 		EmptyWeapon: breakWall
 		Offset: 500,500,0
 	FrozenOnDeath:
-		Duration: 10
+		Duration: 12

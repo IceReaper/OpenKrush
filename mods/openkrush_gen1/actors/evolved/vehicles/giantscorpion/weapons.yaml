@@ -2,24 +2,26 @@ evolved_vehicle_giantscorpion:
 	Range: 5c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 50
+	ReloadDelay: 60
 	Report: mute.slv|161.wav
 	Projectile: Bullet
 		Image: evolved_vehicle_giantscorpion
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 410
+		Speed: 320
+		Inaccuracy: 96
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Acid
-		Spread: 512
+		Spread: 1c0
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 120
-			vehicle: 150
-			building: 90
+			infantry: 50
+			vehicle: 100
+			building: 70
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush

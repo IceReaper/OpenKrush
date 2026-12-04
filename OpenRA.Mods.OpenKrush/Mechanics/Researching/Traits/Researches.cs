@@ -40,8 +40,12 @@ public class ResearchesInfo : ConditionalTraitInfo, Requires<ResearchableInfo>
 	[Desc("Notification when research finishes.")]
 	public readonly string CompleteNotification = "ResearchCompleted";
 
-	[Desc("Percentual research duration and cost per tech level.")]
-	public readonly int[] ResearchRates = { 100, 90, 80, 70, 60, 50 };
+	// KKnD2: each lab level takes a second off the 25 second upgrade and 20 off its 350 credits.
+	[Desc("Percentual research duration per tech level.")]
+	public readonly int[] ResearchTimeRates = { 100, 96, 92, 88, 84, 80 };
+
+	[Desc("Percentual research cost per tech level.")]
+	public readonly int[] ResearchCostRates = { 100, 94, 89, 83, 77, 71 };
 
 	public override object Create(ActorInitializer init)
 	{
@@ -180,17 +184,18 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 
 		this.researchingActor = target;
 
-		this.remainingCost = this.totalCost = targetResearchable.Info.ResearchCostBase
-			+ targetResearchable.Info.ResearchCostTechLevel * targetResearchable.NextTechLevel() * this.info.ResearchRates[this.researchable.Level] / 100;
+		this.remainingCost = this.totalCost = (targetResearchable.Info.ResearchCostBase
+				+ targetResearchable.Info.ResearchCostTechLevel * targetResearchable.NextTechLevel())
+			* this.info.ResearchCostRates[this.researchable.Level]
+			/ 100;
 
 		if (this.developerMode.FastBuild)
 			this.remainingTime = this.totalTime = 1;
 		else
 		{
-			this.remainingTime = this.totalTime = targetResearchable.Info.ResearchTimeBase
-				+ targetResearchable.Info.ResearchTimeTechLevel
-				* targetResearchable.NextTechLevel()
-				* this.info.ResearchRates[this.researchable.Level]
+			this.remainingTime = this.totalTime = (targetResearchable.Info.ResearchTimeBase
+					+ targetResearchable.Info.ResearchTimeTechLevel * targetResearchable.NextTechLevel())
+				* this.info.ResearchTimeRates[this.researchable.Level]
 				/ 100
 				* this.timeFactor
 				/ 100;
@@ -229,7 +234,7 @@ public class Researches : ConditionalTrait<ResearchesInfo>, IIssueOrder, IResolv
 	{
 		var technologies = new Dictionary<string, int>();
 
-		for (var i = 0; i < this.info.ResearchRates.Length; i++)
+		for (var i = 0; i < this.info.ResearchTimeRates.Length; i++)
 			technologies.Add(ResearchesInfo.Prefix + i, i);
 
 		return technologies;

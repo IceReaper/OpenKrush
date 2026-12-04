@@ -1,19 +1,20 @@
 survivors_infantry_sapper:
 	Inherits: ^weapon_explosion
-	Range: 3c512
+	Range: 3c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 50
+	ReloadDelay: 60
 	Projectile: Bullet
 		Image: survivors_infantry_sapper
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Inaccuracy: 750
-		Speed: 150
-		LaunchAngle: 75
+		Inaccuracy: 320
+		Speed: 64
+		LaunchAngle: 180
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
-			vehicle: 130
-			building: 100
+			infantry: 180
+			vehicle: 150
+			building: 120

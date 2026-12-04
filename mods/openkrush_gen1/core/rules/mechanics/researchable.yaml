@@ -1,3 +1,9 @@
 ^researchable:
 	Researchable:
+		# KKnD: every upgrade costs 300 and takes 1829 of its 60 ticks per second, regardless of building and level.
+		# Upgraded labs make it faster and cheaper, see Researches.
+		ResearchTimeBase: 915
+		ResearchTimeTechLevel: 0
+		ResearchCostBase: 300
+		ResearchCostTechLevel: 0
 		RequiresCondition: !selfconstructing && !deconstructing

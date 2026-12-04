@@ -1,21 +1,20 @@
+# KKnD: the beam hits its target on every tick, 10/20/5 damage per tick at 60 ticks per second, and never misses.
 bunker_vehicles_gorttherobot:
 	Burst: 1
 	BurstDelays: 0
 	ReloadDelay: 1
-	Range: 7c0
+	Range: 4c0
+	TargetActorCenter: true
 	Projectile: InstantHit
 		# Direct fire: buildings and walls in the way stop the shot.
 		Blockable: true
-	Warhead@Damage: SpreadDamage
+	Warhead@Damage: TargetDamage
 		Damage: 100
 		DamageTypes: Electricity
-		Spread: 512
-		Falloff: 100, 100
-		AffectsParent: true
 		Versus:
-			infantry: 7
-			vehicle: 14
-			building: 8
+			infantry: 20
+			vehicle: 40
+			building: 10
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: bunker_vehicles_gorttherobot_large
 		ExplosionPalette: openkrush

@@ -26,10 +26,10 @@ neutral_building_drillrig:
 	TechnicianRepairable:
 		-RequiresCondition:
 	CashTrickler:
-		Interval: 100
+		Interval: 120
 		Amount: 100
 	FrozenOnDeath:
-		Duration: 60
+		Duration: 72
 	-GivesBuildableArea:
 	-TechLevelBuildable:
 	-ResearchableProduction:

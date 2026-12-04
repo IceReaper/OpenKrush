@@ -1,5 +1,9 @@
 ^processes_oil:
+	# KKnD: 20 oil into 20 credits every 20 of its ticks. KKnD2: 5% more credits per power station level.
 	PowerStation:
+		Amount: 20
+		Delay: 10
+		Additional: 0, 1, 2, 3, 4, 5
 	Dock:
 		RequiresCondition: !selfconstructing && !deconstructing
 	TooltipDescription:

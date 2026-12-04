@@ -39,6 +39,7 @@ Sequences:
 
 Weapons:
 	openkrush_gen1|core/weapons/explosion.yaml
+	openkrush_gen1|core/weapons/flame.yaml
 	openkrush_gen1|core/weapons/nuke.yaml
 	openkrush_gen1|core/weapons/blood/weapons.yaml
 	openkrush_gen1|core/weapons/bullet/weapons.yaml

@@ -6,12 +6,12 @@ evolved_building_blacksmith:
 	Tooltip:
 		Name: actor-evolved-building-blacksmith.name
 	Valued:
-		Cost: 1500
+		Cost: 550
 	Health:
-		HP: 3500
+		HP: 3200
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 1000
+		BuildDuration: 600
 	SaboteurConquerable:
 		Population: 2
 	ProvidesPrerequisite@base:

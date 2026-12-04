@@ -5,10 +5,10 @@ survivors_tower_missilebattery:
 	Valued:
 		Cost: 1500
 	Health:
-		HP: 2000
+		HP: 1800
 	TechLevelBuildable:
 		Prerequisites: survivors_towers
-		BuildDuration: 850
+		BuildDuration: 900
 		Level: 3
 	TerrainRevealsShroud:
 		Range: 10c0
@@ -17,7 +17,7 @@ survivors_tower_missilebattery:
 		Weapon: survivors_tower_missilebattery
 		LocalOffset: 0,0,500
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 16
 	AdvancedSelectionDecorations:
 		Offset: -1,-16
 	TechnicianRepairable:

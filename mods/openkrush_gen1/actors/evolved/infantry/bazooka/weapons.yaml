@@ -1,21 +1,22 @@
 evolved_infantry_bazooka:
 	Inherits: ^weapon_explosion
-	Range: 6c0
+	Range: 5c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 63
+	ReloadDelay: 75
 	Report: mute.slv|14.wav
 	Projectile: Bullet
 		Image: evolved_infantry_bazooka
 		Palette: openkrush
 		Sequences: projectile
-		Speed: 200
+		Speed: 96
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
-		Inaccuracy: 1500
+		Inaccuracy: 267
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 80
-			vehicle: 150
-			building: 80
+			vehicle: 130
+			building: 90

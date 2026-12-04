@@ -139,7 +139,10 @@ public class RadarWidget : Widget
 
 		var pos = this.ingameUi.World.Map.CenterOfCell(cell);
 
-		if (mi.Event is MouseInputEvent.Down or MouseInputEvent.Move && mi.Button != this.ingameUi.World.OrderGenerator.ActionButton)
+		// Moving the mouse over the radar only pans while the camera button is held.
+		if (mi.Event is MouseInputEvent.Down or MouseInputEvent.Move
+			&& mi.Button != MouseButton.None
+			&& mi.Button != this.ingameUi.World.OrderGenerator.ActionButton)
 			this.ingameUi.WorldRenderer.Viewport.Center(pos);
 
 		if (mi.Event != MouseInputEvent.Down || mi.Button != this.ingameUi.World.OrderGenerator.ActionButton)

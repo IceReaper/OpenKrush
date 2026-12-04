@@ -9,7 +9,7 @@ evolved_building_warriorhall:
 	Health:
 		HP: 3000
 	TechLevelBuildable:
-		BuildDuration: 500
+		BuildDuration: 600
 		Prerequisites: evolved_buildings
 	SaboteurConquerable:
 		Population: 2

@@ -7,7 +7,7 @@ survivors_wall_barricade:
 	Health:
 		HP: 2500
 	TechLevelBuildable:
-		BuildDuration: 150
+		BuildDuration: 180
 		Level: 2
 	WithWallSpriteBody:
 		Type: survivors_wall_barricade

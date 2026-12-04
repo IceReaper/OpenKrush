@@ -6,12 +6,12 @@ survivors_building_researchlab:
 	Tooltip:
 		Name: actor-survivors-building-researchlab.name
 	Valued:
-		Cost: 500
+		Cost: 700
 	Health:
 		HP: 3000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 500
+		BuildDuration: 750
 		BuildLimit: 1
 	SaboteurConquerable:
 		Population: 1

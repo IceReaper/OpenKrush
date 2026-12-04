@@ -5,13 +5,13 @@ survivors_infantry_sniper:
 	Tooltip:
 		Name: actor-survivors-infantry-sniper.name
 	Valued:
-		Cost: 250
+		Cost: 200
 	Health:
-		HP: 550
+		HP: 600
 	Mobile:
-		Speed: 50
+		Speed: 35
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 9c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
 		BuildDuration: 300
@@ -20,7 +20,14 @@ survivors_infantry_sniper:
 		MuzzlePalette:
 		Weapon: survivors_infantry_sniper
 	Veterancy:
-		HealRates: 1,2
-		Experience: 2000, 3000
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 600, 600
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		# KKnD: a full heal takes 120 seconds, or 60 at the second level.
+		HealDurations: 3600, 1800
 	VeterancyVoiced:
 		VoiceSets: SurvivorsVoice, SurvivorsVeteranVoice
+	HitChance:
+		Chance: 90

@@ -1,12 +1,12 @@
 survivors_infantry_swat:
 	Inherits: ^weapon_bullet
-	Range: 4c512
+	Range: 4c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 38
+	ReloadDelay: 30
 	Report: surv.slv|4.wav
-	Warhead@Damage: SpreadDamage
+	Warhead@Damage: HitChanceDamage
 		Versus:
-			infantry: 73
-			vehicle: 18
+			infantry: 70
+			vehicle: 55
 			building: 30

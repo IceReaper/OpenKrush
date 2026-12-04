@@ -4,22 +4,28 @@ survivors_infantry_rpglauncher:
 	Tooltip:
 		Name: actor-survivors-infantry-rpglauncher.name
 	Valued:
-		Cost: 165
+		Cost: 150
 	Health:
 		HP: 400
 	Mobile:
-		Speed: 50
+		Speed: 30
 	TerrainRevealsShroud:
-		Range: 5c0
+		Range: 7c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
-		BuildDuration: 200
+		BuildDuration: 240
 		Level: 4
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_infantry_rpglauncher
 	Veterancy:
-		HealRates: 1,2
-		Experience: 1700, 2700
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 400, 400
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		# KKnD: a full heal takes 120 seconds, or 60 at the second level.
+		HealDurations: 3600, 1800
+		InaccuracyRates: 60, 20
 	VeterancyVoiced:
 		VoiceSets: SurvivorsVoice, SurvivorsVeteranVoice

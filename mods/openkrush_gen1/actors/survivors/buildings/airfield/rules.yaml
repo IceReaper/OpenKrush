@@ -9,7 +9,7 @@ survivors_building_airfield:
 		HP: 5000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 1500
+		BuildDuration: 1800
 		BuildLimit: 1
 		Level: 5
 	SaboteurConquerable:
@@ -36,7 +36,7 @@ survivors_building_airfield:
 		Description: actor-survivors-building-airfield.airstrikepower-description
 		IconImage: survivors_aircraft_bomber
 		Icon: icon
-		ChargeInterval: 7500
+		ChargeInterval: 9000
 		EndChargeSound: surv.slv|66.wav
 		IncomingSound: surv.slv|42.wav
 		LaunchSound: surv.slv|42.wav

@@ -6,12 +6,12 @@ evolved_building_clanhall:
 	Tooltip:
 		Name: actor-evolved-building-clanhall.name
 	Valued:
-		Cost: 1250
+		Cost: 1000
 	Health:
 		HP: 6000
 	TechLevelBuildable:
 		Prerequisites: evolved_base
-		BuildDuration: 1000
+		BuildDuration: 750
 	SaboteurConquerable:
 		Population: 3
 	ProvidesPrerequisite@base:

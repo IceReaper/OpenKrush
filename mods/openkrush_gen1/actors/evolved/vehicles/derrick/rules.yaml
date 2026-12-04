@@ -7,11 +7,11 @@ evolved_vehicle_derrick:
 	Health:
 		HP: 4000
 	Mobile:
-		Speed: 40
-		TurnSpeed: 32
+		Speed: 30
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 500
+		BuildDuration: 450
 		Level: 0
 	TerrainRevealsShroud:
 		Range: 7c0

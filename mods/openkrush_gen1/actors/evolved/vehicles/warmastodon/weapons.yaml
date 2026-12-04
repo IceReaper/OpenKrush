@@ -2,18 +2,19 @@ evolved_vehicle_warmastodon:
 	Inherits: ^weapon_explosion
 	Range: 6c0
 	Burst: 4
-	BurstDelays: 4
-	ReloadDelay: 67
+	BurstDelays: 5
+	ReloadDelay: 85
 	Report: mute.slv|9.wav
 	Projectile: Bullet
 		Image: evolved_vehicle_warmastodon
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 450
-		Inaccuracy: 400
+		Speed: 320
+		Inaccuracy: 64
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 36
-			vehicle: 70
+			infantry: 25
+			vehicle: 50
 			building: 25

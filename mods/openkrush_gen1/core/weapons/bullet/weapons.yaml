@@ -1,11 +1,13 @@
 ^weapon_bullet:
+	# The shot hits the target unit itself, not the spot it stood on, see Warhead@Damage.
+	TargetActorCenter: true
 	Projectile: InstantHit
 		# Direct fire: walls in the way stop the shot, and units do not fire through buildings.
 		Blockable: true
-	Warhead@Damage: SpreadDamage
+	# KKnD: the shot lands 10 of its ticks after firing and hits only the target, with the shooter's HitChance.
+	Warhead@Damage: HitChanceDamage
 		Damage: 100
-		Spread: 32
-		Falloff: 100, 100
+		Delay: 5
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: weapon_bullet
 		ExplosionPalette: openkrush

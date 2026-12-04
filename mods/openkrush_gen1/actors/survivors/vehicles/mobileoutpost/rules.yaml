@@ -3,18 +3,18 @@ survivors_vehicle_mobileoutpost:
 	Tooltip:
 		Name: actor-survivors-vehicle-mobileoutpost.name
 	Valued:
-		Cost: 1500
+		Cost: 1000
 	Health:
 		HP: 6000
 	Mobile:
-		Speed: 40
-		TurnSpeed: 20
+		Speed: 20
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 1000
+		BuildDuration: 750
 		Level: 3
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 5c0
 	Transforms:
 		IntoActor: survivors_building_outpost
 		TransformSounds: surv.slv|189.wav

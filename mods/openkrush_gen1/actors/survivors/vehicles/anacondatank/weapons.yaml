@@ -3,16 +3,18 @@ survivors_vehicle_anacondatank:
 	Range: 6c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 82
+	ReloadDelay: 105
 	Report: surv.slv|9.wav
 	Projectile: Bullet
 		Image: survivors_vehicle_anacondatank
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 450
+		Speed: 320
+		Inaccuracy: 80
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
-			vehicle: 300
+			infantry: 100
+			vehicle: 200
 			building: 100

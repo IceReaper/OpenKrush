@@ -3,18 +3,18 @@ evolved_vehicle_clanhallwagon:
 	Tooltip:
 		Name: actor-evolved-vehicle-clanhallwagon.name
 	Valued:
-		Cost: 1500
+		Cost: 1000
 	Health:
 		HP: 6000
 	Mobile:
-		Speed: 40
-		TurnSpeed: 20
+		Speed: 20
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 1000
+		BuildDuration: 750
 		Level: 3
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 5c0
 	Transforms:
 		IntoActor: evolved_building_clanhall
 		TransformSounds: mute.slv|189.wav

@@ -1,25 +1,25 @@
+# KKnD: shell, shell, missile, 10 ticks apart, every 90 ticks. The secondary weapon fires the missile.
 bunker_vehicles_mech_primary:
-	Range: 7c0
+	Range: 6c0
 	Burst: 2
-	BurstDelays: 8 # 8 + 8 (secondary weapon)
-	ReloadDelay: 58 # 50 + 8 (secondary weapon)
+	BurstDelays: 10
+	ReloadDelay: 80
 	Report: surv.slv|87.wav
 	Projectile: Bullet
 		Image: bunker_vehicles_mech
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 500
+		Speed: 384
+		Inaccuracy: 13
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Laser
-		Spread: 512
-		Falloff: 100, 100
-		AffectsParent: true
 		Versus:
-			infantry: 150
-			vehicle: 300
-			building: 180
+			infantry: 200
+			vehicle: 200
+			building: 130
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush
@@ -31,22 +31,23 @@ bunker_vehicles_mech_primary:
 
 bunker_vehicles_mech_secondary:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 6c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 66 # 50 + 2 * 8 (primary weapon)
+	ReloadDelay: 90
 	Report: surv.slv|14.wav
 	Projectile: Bullet
 		Image: bunker_vehicles_mech
 		Palette: openkrush
 		Sequences: projectile2
-		Speed: 300
+		Speed: 192
 		TrailPalette: openkrush
 		TrailImage: projectiles
 		TrailSequences: smoke
-		Inaccuracy: 300
+		Inaccuracy: 27
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 150
-			vehicle: 300
-			building: 180
+			infantry: 200
+			vehicle: 200
+			building: 130

@@ -1,21 +1,10 @@
 survivors_infantry_flamer:
-	Range: 3c0
-	ReloadDelay: 41
+	Inherits: ^weapon_flame
+	Range: 2c512
+	ReloadDelay: 43
 	Report: surv.slv|86.wav
-	Burst: 5
-	BurstDelays: 2
-	Projectile: Bullet
-		Image: projectiles
-		Palette: openkrush
-		TrailPalette: openkrush
-		Sequences: flamethrower
-		Speed: 150
-	Warhead@Damage: SpreadDamage
-		Damage: 100
-		DamageTypes: Fire
-		Spread: 512
-		Falloff: 100, 100
+	Warhead@Damage: TargetDamage
 		Versus:
-			infantry: 34
-			vehicle: 10
-			building: 40
+			infantry: 15
+			vehicle: 15
+			building: 18

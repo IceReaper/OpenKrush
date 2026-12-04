@@ -25,8 +25,11 @@ public class OilPatchInfo : TraitInfo, IRulesetLoaded, IHealthInfo
 {
 	public const string LobbyOptionsCategory = "oilpatch";
 
-	[Desc("How many oil will be burned per tick.")]
+	[Desc("How many oil will be burned per BurnInterval.")]
 	public readonly int BurnAmount = 5;
+
+	[Desc("Ticks between two burns, each also firing the burn weapon.")]
+	public readonly int BurnInterval = 1;
 
 	[Desc("Amount of oil on spawn. Use -1 for infinite")]
 	public readonly int Amount;
@@ -120,7 +123,7 @@ public class OilPatch : IHealth, ITick, IHaveOil
 				this.token = self.RevokeCondition(this.token);
 				this.burnLeft = 0;
 			}
-			else
+			else if (self.World.WorldTick % this.Info.BurnInterval == 0)
 			{
 				var damage = Math.Min(this.Info.BurnAmount, this.burnLeft);
 				this.burnLeft -= damage;
@@ -141,7 +144,14 @@ public class OilPatch : IHealth, ITick, IHaveOil
 
 	void IHealth.InflictDamage(Actor self, Actor attacker, Damage damage, bool ignoreModifiers)
 	{
-		if (this.Drillrig != null || this.burnTotal == 0 || this.Info.BurnAmount == 0 || damage.Value <= 0 || self.Equals(attacker))
+		if (damage.Value > 0 && !self.Equals(attacker))
+			this.Ignite(self);
+	}
+
+	// A drill rig on the patch keeps it from catching fire.
+	public void Ignite(Actor self)
+	{
+		if (this.Drillrig != null || this.burnTotal == 0 || this.Info.BurnAmount == 0)
 			return;
 
 		this.burnLeft = this.burnTotal;

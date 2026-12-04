@@ -4,22 +4,29 @@ evolved_infantry_berserker:
 	Tooltip:
 		Name: actor-evolved-infantry-berserker.name
 	Valued:
-		Cost: 50
+		Cost: 40
 	Health:
-		HP: 400
+		HP: 320
 	Mobile:
-		Speed: 50
+		Speed: 30
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
-		BuildDuration: 75
+		BuildDuration: 90
 		Level: 0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_berserker
 	Veterancy:
-		HealRates: 1,2
-		Experience: 500, 1000
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 320, 320
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		# KKnD: a full heal takes 120 seconds, or 60 at the second level.
+		HealDurations: 3600, 1800
 	VeterancyVoiced:
 		VoiceSets: EvolvedVoice, EvolvedVeteranVoice
+	HitChance:
+		Chance: 60

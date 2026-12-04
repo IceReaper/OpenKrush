@@ -16,17 +16,24 @@ bunker_vehicles_gorttherobot:
 		Level: -1
 	MapEditorData:
 		Categories: Bunker
+	# KKnD2: Gort heals a quarter of the damage it deals.
+	HealsOnDamageDealt:
+		InvalidTargetTypes: Structure, NoAutoAttack
 	Veterancy:
-		Experience: 7500, 15000
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 3500, 3500
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	AttackNotification:
 		Notifications: BunkerUnderAttack
 	Health:
-		HP: 6000
+		HP: 3500
 	Mobile:
-		Speed: 50
-		TurnSpeed: 32
+		Speed: 40
+		TurnSpeed: 512
 	TerrainRevealsShroud:
-		Range: 8c0
+		Range: 6c0
 	AdvancedSelectionDecorations:
 		Offset: 0,-47
 	WithLoopedAttackSound:

@@ -8,8 +8,8 @@ survivors_aircraft_bomber:
 	Health:
 		HP: 1500
 	Aircraft:
-		Speed: 200
-		TurnSpeed: 12
+		Speed: 167
+		TurnSpeed: 10
 	TerrainRevealsShroud:
 		Range: 5c0
 		Type: CenterPosition

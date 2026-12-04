@@ -10,7 +10,7 @@ evolved_building_windmill:
 		HP: 2000
 	TechLevelBuildable:
 		Prerequisites: evolved_buildings
-		BuildDuration: 750
+		BuildDuration: 900
 		Level: 3
 	SaboteurConquerable:
 		Population: 1
@@ -28,7 +28,7 @@ evolved_building_windmill:
 	AdvancedSelectionDecorations:
 		Offset: 0,-25
 	CashTrickler:
-		Interval: 50
+		Interval: 60
 		Amount: 20
 	# Building too small for regular explosions.
 	FireWarheadsOnDeath:
@@ -41,4 +41,4 @@ evolved_building_windmill:
 		Weapon: breakSmallBuilding
 		DamageState: Critical
 	FrozenOnDeath:
-		Duration: 40
+		Duration: 48

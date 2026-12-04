@@ -9,10 +9,10 @@ evolved_tower_rotarycannon:
 		HP: 2500
 	TechLevelBuildable:
 		Prerequisites: evolved_towers
-		BuildDuration: 1200
+		BuildDuration: 1350
 		Level: 4
 	TerrainRevealsShroud:
-		Range: 10c0
+		Range: 10c128
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_tower_rotarycannon
@@ -20,11 +20,13 @@ evolved_tower_rotarycannon:
 	WithTurretAttackAnimation:
 		Sequence: shoot
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 64
 	AdvancedSelectionDecorations:
 		Offset: 0,-5
 	TechnicianRepairable:
 		Offset: 0,-15
 	WithLoopedAttackSound:
 		Report: openkrush_gen1|actors/evolved/towers/rotarycannon/sound.wav
-		Delay: 4
+		Delay: 5
+	HitChance:
+		Chance: 75

@@ -4,22 +4,24 @@ survivors_tower_guardtower:
 	Tooltip:
 		Name: actor-survivors-tower-guardtower.name
 	Valued:
-		Cost: 750
+		Cost: 500
 	Health:
-		HP: 1500
+		HP: 1200
 	TechLevelBuildable:
 		Prerequisites: survivors_towers
-		BuildDuration: 500
+		BuildDuration: 450
 		Level: 1
 	TerrainRevealsShroud:
-		Range: 10c0
+		Range: 6c512
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_tower_guardtower
 		LocalOffset: 0,0,500
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 64
 	AdvancedSelectionDecorations:
 		Offset: -1,-23
 	TechnicianRepairable:
 		Offset: 0,-15
+	HitChance:
+		Chance: 90

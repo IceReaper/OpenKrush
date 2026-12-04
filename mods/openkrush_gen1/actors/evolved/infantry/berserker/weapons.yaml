@@ -1,8 +1,8 @@
 evolved_infantry_berserker:
-	Range: 4c0
+	Range: 3c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 25
+	ReloadDelay: 30
 	Report: mute.slv|89.wav
 	Projectile: Bullet
 		Image: evolved_infantry_berserker
@@ -10,14 +10,13 @@ evolved_infantry_berserker:
 		TrailPalette: openkrush
 		IsPlayerPalette: true
 		Sequences: projectile
-		Speed: 450
-	Warhead@Damage: SpreadDamage
+		Speed: 320
+	Warhead@Damage: HitChanceDamage
 		Damage: 100
-		Spread: 32
-		Falloff: 100, 100
+		Spread: 128
 		Versus:
 			infantry: 40
-			vehicle: 8
+			vehicle: 30
 			building: 15
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: weapon_bullet

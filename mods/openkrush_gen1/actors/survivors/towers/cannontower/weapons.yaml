@@ -1,20 +1,22 @@
 survivors_tower_cannontower:
 	Inherits: ^weapon_explosion
-	Range: 7c0
+	Range: 8c0
 	Burst: 2
-	BurstDelays: 4
-	ReloadDelay: 60
+	BurstDelays: 5
+	ReloadDelay: 68
 	Report: surv.slv|9.wav
 	Projectile: Bullet
 		Image: survivors_vehicle_anacondatank
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 450
+		Speed: 448
 		# Cannon towers fire in an arc over buildings and walls.
 		Blockable: false
+		Inaccuracy: 23
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Versus:
-			infantry: 86
-			vehicle: 129
-			building: 55
+			infantry: 80
+			vehicle: 150
+			building: 80

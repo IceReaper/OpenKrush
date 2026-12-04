@@ -5,22 +5,29 @@ evolved_infantry_shotgunner:
 	Tooltip:
 		Name: actor-evolved-infantry-shotgunner.name
 	Valued:
-		Cost: 80
+		Cost: 75
 	Health:
 		HP: 500
 	Mobile:
-		Speed: 50
+		Speed: 30
 	TerrainRevealsShroud:
 		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: evolved_infantry
-		BuildDuration: 100
+		BuildDuration: 150
 		Level: 1
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_infantry_shotgunner
 	Veterancy:
-		HealRates: 1,2
-		Experience: 1100, 2100
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 500, 500
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		# KKnD: a full heal takes 120 seconds, or 60 at the second level.
+		HealDurations: 3600, 1800
 	VeterancyVoiced:
 		VoiceSets: EvolvedVoice, EvolvedVeteranVoice
+	HitChance:
+		Chance: 90

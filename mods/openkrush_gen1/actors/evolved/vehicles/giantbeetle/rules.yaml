@@ -4,18 +4,18 @@ evolved_vehicle_giantbeetle:
 	Tooltip:
 		Name: actor-evolved-vehicle-giantbeetle.name
 	Valued:
-		Cost: 1100
+		Cost: 900
 	Health:
-		HP: 1500
+		HP: 1200
 	Mobile:
-		Speed: 55
-		TurnSpeed: 32
+		Speed: 30
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: evolved_beasts
-		BuildDuration: 850
+		BuildDuration: 390
 		Level: 4
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	Voiced:
 		VoiceSet: evolved_vehicle_giantbeetle
 	OffsetsArmament:
@@ -24,4 +24,9 @@ evolved_vehicle_giantbeetle:
 	AdvancedSelectionDecorations:
 		Offset: 0,-3
 	Veterancy:
-		Experience: 2500, 3500
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 1200, 1200
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		InaccuracyRates: 33, 7

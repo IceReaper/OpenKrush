@@ -12,6 +12,9 @@ bunker_techbunker:
 		ContainableActors: bunker_vehicles_gorttherobot, bunker_vehicles_mech, bunker_vehicles_plasmatank, bunker_vehicles_sentineldroid
 		SoundOpen: mute.slv|189.wav
 		SequenceUnlocked: unlocked
+		UnlockAfter: 18000
+		UnlockChance: 1200
+		LockAfter: 360
 	Exit:
 		SpawnOffset: 0c-700,-0c150,0
 		ExitCell: -1,1
@@ -32,3 +35,5 @@ bunker_techbunker:
 		Name: actor-bunker-techbunker.name
 	TooltipDescription:
 		Description: actor-bunker-techbunker.description
+	Health:
+		HP: 3000

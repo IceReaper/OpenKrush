@@ -5,26 +5,31 @@ survivors_vehicle_anacondatank:
 	Tooltip:
 		Name: actor-survivors-vehicle-anacondatank.name
 	Valued:
-		Cost: 900
+		Cost: 850
 	Health:
-		HP: 1800
+		HP: 1600
 	Mobile:
-		Speed: 55
-		TurnSpeed: 32
+		Speed: 45
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: survivors_vehicles
-		BuildDuration: 650
+		BuildDuration: 300
 		Level: 3
 	TerrainRevealsShroud:
-		Range: 7c0
+		Range: 8c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_vehicle_anacondatank
 	Turreted:
-		TurnSpeed: 80
+		TurnSpeed: 24
 	AdvancedSelectionDecorations:
 		Offset: 0,-10
 	Veterancy:
-		Experience: 1500, 2500
+		# KKnD: a level per own health in damage dealt, +20% damage per level.
+		Experience: 1600, 1600
+		DamageRates: 120, 140
+		ReloadRates: 100, 100
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		InaccuracyRates: 60, 20
 	VeterancyVoiced:
 		VoiceSets: SurvivorsVoice, SurvivorsVeteranVoice, SurvivorsVeteranVoice

@@ -32,6 +32,9 @@ public class OilBurnInfo : TraitInfo, ILobbyOptions
 	[Desc("Tooltip description for this option in the lobby.")]
 	public readonly string DropdownDescription = "dropdown-oil-burn.description";
 
+	[Desc("Default percentage of a full oil patch that burns once it is set on fire.")]
+	public readonly int Default;
+
 	IEnumerable<LobbyOption> ILobbyOptions.LobbyOptions(MapPreview mapPreview)
 	{
 		var values = new Dictionary<string, string>();
@@ -47,7 +50,7 @@ public class OilBurnInfo : TraitInfo, ILobbyOptions
 			true,
 			0,
 			new ReadOnlyDictionary<string, string>(values),
-			"0",
+			this.Default.ToString(),
 			false,
 			OilPatchInfo.LobbyOptionsCategory
 		);
@@ -55,16 +58,23 @@ public class OilBurnInfo : TraitInfo, ILobbyOptions
 
 	public override object Create(ActorInitializer init)
 	{
-		return new OilBurn();
+		return new OilBurn(this);
 	}
 }
 
 public class OilBurn : INotifyCreated
 {
+	private readonly OilBurnInfo info;
+
 	public int Amount { get; private set; }
+
+	public OilBurn(OilBurnInfo info)
+	{
+		this.info = info;
+	}
 
 	void INotifyCreated.Created(Actor self)
 	{
-		this.Amount = int.Parse(self.World.LobbyInfo.GlobalSettings.OptionOrDefault(OilBurnInfo.Id, "0"));
+		this.Amount = int.Parse(self.World.LobbyInfo.GlobalSettings.OptionOrDefault(OilBurnInfo.Id, this.info.Default.ToString()));
 	}
 }

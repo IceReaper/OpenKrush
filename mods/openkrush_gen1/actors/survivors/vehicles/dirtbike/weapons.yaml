@@ -3,10 +3,10 @@ survivors_vehicle_dirtbike:
 	Range: 4c0
 	Burst: 1
 	BurstDelays: 0
-	ReloadDelay: 25
+	ReloadDelay: 30
 	Report: openkrush_gen1|actors/survivors/vehicles/dirtbike/sound.wav #surv.slv|5.wav
-	Warhead@Damage: SpreadDamage
+	Warhead@Damage: HitChanceDamage
 		Versus:
-			infantry: 30
-			vehicle: 11
-			building: 11
+			infantry: 40
+			vehicle: 30
+			building: 15

@@ -1,25 +1,27 @@
 bunker_vehicles_sentineldroid:
 	Range: 7c0
 	Burst: 2
-	BurstDelays: 13
-	ReloadDelay: 50
+	BurstDelays: 15
+	ReloadDelay: 75
 	Report: surv.slv|87.wav
 	Projectile: Bullet
 		Image: bunker_vehicles_sentineldroid
 		Palette: openkrush
 		TrailPalette: openkrush
 		Sequences: projectile
-		Speed: 600
+		Speed: 640
+		Inaccuracy: 8
+		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
 		Damage: 100
 		DamageTypes: Laser
-		Spread: 512
+		Spread: 1c0
 		Falloff: 100, 100
 		AffectsParent: true
 		Versus:
-			infantry: 215
-			vehicle: 430
-			building: 260
+			infantry: 300
+			vehicle: 300
+			building: 100
 	Warhead@Effect: ShrapnelCreateEffect
 		Image: projectiles
 		ExplosionPalette: openkrush

@@ -6,12 +6,12 @@ survivors_building_machineshop:
 	Tooltip:
 		Name: actor-survivors-building-machineshop.name
 	Valued:
-		Cost: 1500
+		Cost: 1000
 	Health:
 		HP: 4000
 	TechLevelBuildable:
 		Prerequisites: survivors_buildings
-		BuildDuration: 1000
+		BuildDuration: 750
 	SaboteurConquerable:
 		Population: 2
 	ProvidesPrerequisite:

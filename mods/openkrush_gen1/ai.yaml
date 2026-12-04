@@ -7,3 +7,9 @@ Player:
 		Bots: computer
 	KrushBot:
 		RequiresCondition: enable-ai
+		ThinkInterval: 30
+		ExpansionDelay: 600
+		FullBaseMemory: 5400
+		ApproachInterval: 1800
+		ConquerTimeout: 2700
+		Patience: 5400

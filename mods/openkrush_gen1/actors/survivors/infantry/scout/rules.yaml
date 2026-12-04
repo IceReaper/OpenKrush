@@ -4,22 +4,29 @@ survivors_infantry_scout:
 	Tooltip:
 		Name: actor-survivors-infantry-scout.name
 	Valued:
-		Cost: 50
+		Cost: 100
 	Health:
-		HP: 500
+		HP: 400
 	Mobile:
-		Speed: 50
+		Speed: 35
 	TerrainRevealsShroud:
-		Range: 6c0
+		Range: 5c0
 	TechLevelBuildable:
 		Prerequisites: survivors_infantry
-		BuildDuration: 100
+		BuildDuration: 120
 		Level: -1
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: survivors_infantry_scout
 	Veterancy:
-		HealRates: 1,2
-		Experience: 500, 1000
+		# KKnD: a level per own health in damage dealt, +20% damage, -15% reload per level.
+		Experience: 400, 400
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InvalidExperienceTargetTypes: Structure, NoAutoAttack
+		# KKnD: a full heal takes 120 seconds, or 60 at the second level.
+		HealDurations: 3600, 1800
 	VeterancyVoiced:
 		VoiceSets: survivors_infantry_scout
+	HitChance:
+		Chance: 50
