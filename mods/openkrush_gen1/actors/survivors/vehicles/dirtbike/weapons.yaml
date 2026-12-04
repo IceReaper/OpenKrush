@@ -4,7 +4,7 @@ survivors_vehicle_dirtbike:
 	Burst: 1
 	BurstDelays: 0
 	ReloadDelay: 30
-	Report: openkrush_gen1|actors/survivors/vehicles/dirtbike/sound.wav #surv.slv|5.wav
+	Report: surv.slv|5.wav
 	Warhead@Damage: HitChanceDamage
 		Versus:
 			infantry: 40
