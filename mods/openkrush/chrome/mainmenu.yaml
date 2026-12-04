@@ -67,13 +67,6 @@ Container@MAINMENU:
 							Height: 30
 							Text: button-extras-title
 							Font: Bold
-						Button@CONTENT_BUTTON:
-							X: PARENT_WIDTH / 2 - WIDTH / 2
-							Y: 220
-							Width: 140
-							Height: 30
-							Text: button-main-menu-content
-							Font: Bold
 						Button@QUIT_BUTTON:
 							X: PARENT_WIDTH / 2 - WIDTH / 2
 							Y: 260
