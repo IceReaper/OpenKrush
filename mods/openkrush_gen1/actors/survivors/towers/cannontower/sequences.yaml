@@ -27,7 +27,8 @@ survivors_tower_cannontower:
 		Start: 68
 		Offset: 0,-10
 	damaged-idle:
-		Filename: actors/survivors/towers/cannontower/frames.png
+		Filename: sprites.lvl|CannonTower.mobd
+		Start: 64
 		Offset: 0,-10
 	icon:
 		Filename: actors/survivors/towers/cannontower/icon.png

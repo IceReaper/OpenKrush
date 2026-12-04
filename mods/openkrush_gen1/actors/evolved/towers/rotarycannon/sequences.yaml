@@ -28,7 +28,8 @@ evolved_tower_rotarycannon:
 		Start: 84
 		Offset: 0,-17
 	damaged-idle:
-		Filename: actors/evolved/towers/rotarycannon/frames.png
+		Filename: sprites.lvl|RotaryCannon.mobd
+		Start: 80
 		Offset: 0,-17
 	icon:
 		Filename: actors/evolved/towers/rotarycannon/icon.png

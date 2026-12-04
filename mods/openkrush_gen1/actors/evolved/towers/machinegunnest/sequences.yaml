@@ -21,7 +21,8 @@ evolved_tower_machinegunnest:
 		Start: 20
 		Offset: 1,-14
 	damaged-idle:
-		Filename: actors/evolved/towers/machinegunnest/frames.png
+		Filename: sprites.lvl|MGuardTower.mobd
+		Start: 16
 		Offset: 1,-14
 	icon:
 		Filename: actors/evolved/towers/machinegunnest/icon.png
