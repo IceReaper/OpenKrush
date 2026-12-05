@@ -15,6 +15,7 @@ survivors_tower_missilebattery:
 		TrailSequences: smoke
 		Inaccuracy: 80
 		InaccuracyType: PerCellIncrement
+		Blockable: false
 	Warhead@Damage: SpreadDamage
 		Versus:
 			infantry: 150

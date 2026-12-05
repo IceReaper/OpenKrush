@@ -6,6 +6,7 @@ survivors_tower_guardtower:
 	ReloadDelay: 53
 	Report: surv.slv|4.wav
 	Projectile: InstantHit
+		Blockable: false
 	Warhead@Damage: HitChanceDamage
 		Versus:
 			infantry: 40
