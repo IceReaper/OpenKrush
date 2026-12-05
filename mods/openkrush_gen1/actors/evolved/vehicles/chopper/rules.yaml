@@ -5,18 +5,18 @@ evolved_vehicle_chopper:
 	Tooltip:
 		Name: actor-evolved-vehicle-chopper.name
 	Valued:
-		Cost: 150
+		Cost: 250
 	Health:
-		HP: 400
+		HP: 500
 	Mobile:
-		Speed: 115
-		TurnSpeed: 164
+		Speed: 80
+		TurnSpeed: 24
 	TechLevelBuildable:
 		Prerequisites: evolved_vehicles
-		BuildDuration: 150
+		BuildDuration: 120
 		Level: -1
 	TerrainRevealsShroud:
-		Range: 11c0
+		Range: 7c0
 	OffsetsArmament:
 		MuzzlePalette:
 		Weapon: evolved_vehicle_chopper
@@ -24,9 +24,11 @@ evolved_vehicle_chopper:
 		Offset: 0,-2
 	Veterancy:
 		# KKnD: a level per own health in damage dealt, +20% damage per level.
-		Experience: 400, 400
+		Experience: 500, 500
 		DamageRates: 120, 140
-		ReloadRates: 100, 100
+		ReloadRates: 85, 70
 		InvalidExperienceTargetTypes: Structure, NoAutoAttack
 	VeterancyVoiced:
 		VoiceSets: EvolvedVoice, EvolvedVeteranVoice
+	WithMoveAnimation:
+		ValidMovementTypes: Horizontal, Turn
