@@ -14,8 +14,10 @@
 namespace OpenRA.Mods.OpenKrush.Mechanics.AI.Managers;
 
 using Common.Traits;
+using Docking;
 using Docking.Orders;
 using Oil;
+using Oil.Activities;
 using Oil.Traits;
 using OpenRA.Traits;
 using Role = BotRoles.Role;
@@ -154,7 +156,8 @@ public class OilManager : IBotManager
 			var drillrigReady = OilUtils.IsUsable(site.Drillrig!, site.Drillrig!.Trait<Drillrig>());
 			var stationReady = OilUtils.IsUsable(site.PowerStation!, site.PowerStation!.Trait<PowerStation>());
 
-			foreach (var tanker in site.Tankers)
+			// A tanker sets its power station only after loading, so an order while it is docked would end the loading.
+			foreach (var tanker in site.Tankers.Where(tanker => !OilManager.IsTransferring(tanker)))
 			{
 				var trait = tanker.Trait<Tanker>();
 
@@ -173,6 +176,11 @@ public class OilManager : IBotManager
 			if (drillrig != null)
 				context.Order(DockOrderTargeter.Id, tanker, Target.FromActor(drillrig));
 		}
+	}
+
+	private static bool IsTransferring(Actor tanker)
+	{
+		return tanker.CurrentActivity is TankerCycle { DockingState: DockingState.PrepareDocking or DockingState.Docking or DockingState.Docked or DockingState.Undocking };
 	}
 
 	// Last resort without any oil of our own: tankers pump from enemy drillrigs. Docking does not check the owner.
