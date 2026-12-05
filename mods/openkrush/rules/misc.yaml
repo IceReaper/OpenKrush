@@ -178,6 +178,6 @@ EditorWorld:
 	EditorActionManager:
 	# Displays where buildings can be build.
 	BuildableTerrainOverlay:
-		AllowedTerrainTypes: clear
+		AllowedTerrainTypes: Clear, Street, Grass, Sand, Dirt, Path
 		Palette: openkrush
 	MarkerLayerOverlay:
