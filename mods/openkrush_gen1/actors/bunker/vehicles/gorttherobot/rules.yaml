@@ -31,7 +31,7 @@ bunker_vehicles_gorttherobot:
 		HP: 3500
 	Mobile:
 		Speed: 40
-		TurnSpeed: 512
+		TurnSpeed: 24
 	TerrainRevealsShroud:
 		Range: 6c0
 	AdvancedSelectionDecorations:
