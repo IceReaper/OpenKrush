@@ -19,6 +19,6 @@ Source: Demo asset, edited to match phrasing.
 Description: Voice file for the actor.
 
 **rallypoint.png**
-Author: Embodied dissapointment, JMSower, Dzierzan
-Source: Modeled by Embodied dissapointment, render scenery by JMSower, polished by Dzierzan.
+Author: Disembo, JMSower, Dzierzan
+Source: Modeled by Disembo, render scenery by JMSower, polished by Dzierzan.
 Description: Custom rally point flag.
