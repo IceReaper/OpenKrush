@@ -41,7 +41,7 @@ evolved_building_blacksmith:
 		ExitCell: 0,1
 		Facing: 300
 	RallyPoint:
-		Path: 0,1
+		Path: 1,2
 		LineWidth: 2
 		Image: evolved_rallypoint
 		FlagSequence: flag
