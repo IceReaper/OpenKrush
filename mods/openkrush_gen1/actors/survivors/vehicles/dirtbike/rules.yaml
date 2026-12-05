@@ -33,3 +33,5 @@ survivors_vehicle_dirtbike:
 		VoiceSets: SurvivorsVoice, SurvivorsVeteranVoice, SurvivorsVeteranVoice
 	HitChance:
 		Chance: 70
+	WithMoveAnimation:
+		ValidMovementTypes: Horizontal, Turn
