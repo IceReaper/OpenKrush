@@ -40,9 +40,14 @@ evolved_vehicle_direwolf:
 	-FrozenOnDeath:
 	WithDeathAnimation:
 		CrushedSequencePalette:
-		FallbackSequence: die
+		FallbackSequence: die-default
+		# KKnD only has an explosion death apart from the default one.
 		DeathTypes:
 			Explosion: -explode
+			Fire: -default
+			Acid: -default
+			Electricity: -default
+			Laser: -default
 	DeathSounds:
 		Voice: Die
 	HitChance:

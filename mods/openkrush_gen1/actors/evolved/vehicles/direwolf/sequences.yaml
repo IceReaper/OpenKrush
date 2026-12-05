@@ -21,7 +21,7 @@ evolved_vehicle_direwolf:
 		Length: 7
 		Tick: 60
 		Facings: -16
-	die:
+	die-default:
 		Filename: sprites.lvl|DireWolf.mobd
 		Start: 2
 		Length: 13
