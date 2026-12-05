@@ -27,9 +27,6 @@ Cursors:
 		assaultmove-blocked:
 			Start: 54
 			Length: 6
-		attackmove:
-			Start: 60
-			Length: 10
 		attackmove-blocked:
 			Start: 54
 			Length: 6
@@ -140,3 +137,8 @@ Cursors:
 
 		conquer-blocked:
 			Start: 7
+
+	core/cursors_custom.png: openkrush
+		attackmove:
+			Start: 8
+			Length: 14
