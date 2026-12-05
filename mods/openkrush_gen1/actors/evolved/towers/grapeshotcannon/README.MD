@@ -7,8 +7,3 @@ Description: Sidebar thumbnail.
 Author: Dzierzan
 Source: Self-made based on demo frames.
 Description: Heavy-Damaged animation.
-
-**sound.wav**
-Author: Dzierzan
-Source: Self-made based on demo sound.
-Description: Fire sound.
