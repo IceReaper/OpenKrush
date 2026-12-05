@@ -18,7 +18,6 @@ using Common.Traits.Render;
 using Graphics;
 using JetBrains.Annotations;
 using OpenRA.Effects;
-using OpenRA.Graphics;
 using OpenRA.Traits;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
