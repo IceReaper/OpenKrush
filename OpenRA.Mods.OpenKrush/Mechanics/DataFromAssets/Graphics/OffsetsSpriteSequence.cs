@@ -19,6 +19,7 @@ using Common.SpriteLoaders;
 using JetBrains.Annotations;
 using OpenRA.Graphics;
 using Primitives;
+using System.Runtime.CompilerServices;
 
 public class Offset
 {
@@ -47,9 +48,9 @@ public class EmbeddedSpriteOffsets
 [UsedImplicitly]
 public class OffsetsSpriteSequenceLoader : DefaultSpriteSequenceLoader
 {
-	// SpriteCache discards loader metadata, so the offsets are parsed separately.
-	// Cached per file because many sequences share one sprite file.
-	private readonly Dictionary<string, TypeDictionary?> metadataCache = new();
+	// SpriteCache discards loader metadata, so the offsets are parsed separately. Cached per file because many sequences
+	// share one sprite file, and per SpriteCache because a map's files may shadow the mod's under the same name.
+	private readonly ConditionalWeakTable<SpriteCache, Dictionary<string, TypeDictionary?>> metadataCaches = new();
 
 	public override ISpriteSequence CreateSequence(
 		ModData modData,
@@ -64,20 +65,22 @@ public class OffsetsSpriteSequenceLoader : DefaultSpriteSequenceLoader
 		return new OffsetsSpriteSequence(cache, this, image, sequence, data, defaults);
 	}
 
-	public TypeDictionary? GetMetadata(ModData modData, string filename)
+	public TypeDictionary? GetMetadata(ModData modData, SpriteCache cache, string filename)
 	{
-		if (!this.metadataCache.TryGetValue(filename, out var metadata))
+		var metadataCache = this.metadataCaches.GetOrCreateValue(cache);
+
+		if (!metadataCache.TryGetValue(filename, out var metadata))
 		{
 			// The SpriteCache already decodes the images, so for MOBDs only the headers are read here.
-			if (filename.EndsWith(".mobd") && modData.DefaultFileSystem.Open(filename) is SegmentStream segmentStream)
+			if (filename.EndsWith(".mobd") && cache.FileSystem.Open(filename) is SegmentStream segmentStream)
 			{
 				using (segmentStream)
 					metadata = MobdLoader.ReadMetadata(segmentStream, filename);
 			}
 			else
-				FrameLoader.GetFrames(modData.DefaultFileSystem, filename, modData.SpriteLoaders, out metadata);
+				FrameLoader.GetFrames(cache.FileSystem, filename, modData.SpriteLoaders, out metadata);
 
-			this.metadataCache.Add(filename, metadata);
+			metadataCache.Add(filename, metadata);
 		}
 
 		return metadata;
@@ -102,7 +105,7 @@ public sealed class OffsetsSpriteSequence : DefaultSpriteSequence
 		var filename = DefaultSpriteSequence.LoadField(DefaultSpriteSequence.Filename, data, defaults);
 
 		if (filename != null && (filename.EndsWith(".mobd") || filename.EndsWith(".png")))
-			this.metadata = ((OffsetsSpriteSequenceLoader)this.Loader).GetMetadata(modData, filename);
+			this.metadata = ((OffsetsSpriteSequenceLoader)this.Loader).GetMetadata(modData, cache, filename);
 	}
 
 	// Offsets are stored per frame of the source file. The engine keeps only the frames a sequence uses, reordered
