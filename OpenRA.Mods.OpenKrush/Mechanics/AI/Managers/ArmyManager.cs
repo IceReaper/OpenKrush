@@ -595,7 +595,7 @@ public class ArmyManager : IBotManager
 			this.phase = AttackPhase.Attacking;
 		}
 
-		if (this.AttackBuildings(context, center))
+		if (this.FocusFire(context, center))
 			return;
 
 		if (this.squadTarget != null && this.squad.Any(actor => !actor.IsIdle))
@@ -732,18 +732,22 @@ public class ArmyManager : IBotManager
 		}
 	}
 
-	// The attacking squad clears the target area: defenses first, the headquarters possibly spared for saboteurs.
-	private bool AttackBuildings(BotContext context, WPos center)
+	// The attacking squad focuses its fire: the most valuable armed enemy units first, as they hurt the most. Then it
+	// clears the target area: defenses, superweapons, the rest, the headquarters possibly spared for saboteurs.
+	private bool FocusFire(BotContext context, WPos center)
 	{
 		var range = WDist.FromCells(12).LengthSquared;
 		var spared = this.Spared(context);
+		var near = context.VisibleEnemies.Where(actor => (actor.CenterPosition - center).HorizontalLengthSquared <= range).ToArray();
 
-		var building = context.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, Role.Building))
-			.Where(actor => (actor.CenterPosition - center).HorizontalLengthSquared <= range)
-			.Where(actor => !spared(actor))
-			.OrderByDescending(actor => context.Roles.Is(actor.Info, Role.Defense))
-			.ThenBy(actor => (actor.CenterPosition - center).HorizontalLengthSquared)
-			.FirstOrDefault();
+		var building = near.Where(actor => !context.Roles.Is(actor.Info, Role.Building) && actor.Info.HasTraitInfo<AttackBaseInfo>())
+				.MaxByOrDefault(actor => context.Cost(actor.Info))
+			?? near.Where(actor => context.Roles.Is(actor.Info, Role.Building))
+				.Where(actor => !spared(actor))
+				.OrderByDescending(actor => context.Roles.Is(actor.Info, Role.Defense))
+				.ThenByDescending(actor => context.Roles.Is(actor.Info, Role.Superweapon))
+				.ThenBy(actor => (actor.CenterPosition - center).HorizontalLengthSquared)
+				.FirstOrDefault();
 
 		if (building == null)
 			return false;
