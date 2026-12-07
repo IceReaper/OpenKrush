@@ -133,6 +133,9 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Ticks an attack spares an enemy headquarters for saboteurs before shooting it down anyway.")]
 	public readonly int ConquerTimeout = 25 * 90;
 
+	[Desc("Ticks an airstrike's target stays reserved for it: allied bots strike elsewhere meanwhile.")]
+	public readonly int AirstrikeReservation = 25 * 30;
+
 	[Desc("Value of visible enemy units close together worth an airstrike flying alone, when no towers are known.")]
 	public readonly int AirstrikeArmyValue = 1500;
 
@@ -177,8 +180,11 @@ public class KrushBot : ConditionalTrait<KrushBotInfo>, IBotEnabled, IBotTick, I
 	private BotContext? context;
 	private IBotManager[] managers = Array.Empty<IBotManager>();
 	private ArmyManager? army;
+	private SuperweaponManager? superweapons;
 
 	public ArmyManager? Army => this.IsTraitDisabled || this.context == null ? null : this.army;
+
+	public SuperweaponManager? Superweapons => this.IsTraitDisabled || this.context == null ? null : this.superweapons;
 	private int ticks;
 
 	public KrushBot(World world, KrushBotInfo info)
@@ -191,9 +197,10 @@ public class KrushBot : ConditionalTrait<KrushBotInfo>, IBotEnabled, IBotTick, I
 	{
 		this.context = new(this.world, bot.Player, bot, this.Info);
 		this.army = new();
+		this.superweapons = new();
 
 		// Order matters: earlier managers spend the money first.
-		this.managers = new IBotManager[] { new EconomyManager(), new OilManager(), new BaseManager(), new ResearchManager(), new SpecialistManager(), new ProductionManager(), new SuperweaponManager(), this.army };
+		this.managers = new IBotManager[] { new EconomyManager(), new OilManager(), new BaseManager(), new ResearchManager(), new SpecialistManager(), new ProductionManager(), this.superweapons, this.army };
 	}
 
 	void IBotTick.BotTick(IBot bot)

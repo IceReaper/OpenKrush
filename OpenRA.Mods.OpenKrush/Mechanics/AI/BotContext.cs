@@ -490,6 +490,14 @@ public sealed class BotContext
 		return dx * dx + dy * dy;
 	}
 
+	public IEnumerable<SuperweaponManager> AlliedSuperweapons()
+	{
+		return this.World.Players.Where(player => player != this.Player && player.IsAlliedWith(this.Player))
+			.SelectMany(player => player.PlayerActor.TraitsImplementing<KrushBot>())
+			.Select(bot => bot.Superweapons)
+			.OfType<SuperweaponManager>();
+	}
+
 	public int HostileStrengthNear(WPos position, WDist range)
 	{
 		return this.World.FindActorsInCircle(position, range)

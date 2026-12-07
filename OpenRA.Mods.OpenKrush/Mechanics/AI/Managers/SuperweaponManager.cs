@@ -25,6 +25,31 @@ public class SuperweaponManager : IBotManager
 {
 	private readonly Dictionary<string, int> readySince = new();
 
+	// Where this bot's airstrikes went recently: allied bots never strike the same spot at the same time, a second
+	// strike on what the first one destroys would be wasted.
+	private readonly List<(WPos Target, int Tick)> strikes = new();
+
+	private static bool Reserved(BotContext context, WPos position)
+	{
+		var range = WDist.FromCells(5).LengthSquared;
+
+		return context.AlliedSuperweapons()
+			.Any(
+				ally => ally.strikes.Any(
+					strike => context.World.WorldTick - strike.Tick < context.Info.AirstrikeReservation && (strike.Target - position).HorizontalLengthSquared <= range
+				)
+			);
+	}
+
+	private void Strike(BotContext context, SupportPowerInstance power, Actor manager, WPos target)
+	{
+		this.strikes.RemoveAll(strike => context.World.WorldTick - strike.Tick >= context.Info.AirstrikeReservation);
+		this.strikes.Add((target, context.World.WorldTick));
+
+		// No direction picked: the power chooses one itself.
+		context.Bot.QueueOrder(new(power.Key, manager, Target.FromPos(target), false) { SuppressVisualFeedback = true, ExtraData = uint.MaxValue });
+	}
+
 	public void Tick(BotContext context)
 	{
 		var manager = context.Player.PlayerActor.TraitOrDefault<SupportPowerManager>();
@@ -53,7 +78,7 @@ public class SuperweaponManager : IBotManager
 						continue;
 
 					this.readySince.Remove(power.Key);
-					context.Bot.QueueOrder(new(power.Key, manager.Self, Target.FromPos(strike.Value), false) { SuppressVisualFeedback = true, ExtraData = uint.MaxValue });
+					this.Strike(context, power, manager.Self, strike.Value);
 
 					continue;
 				}
@@ -66,10 +91,7 @@ public class SuperweaponManager : IBotManager
 			if (target == null)
 				return;
 
-			// No direction picked: the power chooses one itself.
-			context.Bot.QueueOrder(
-				new(power.Key, manager.Self, Target.FromPos(target.Value), false) { SuppressVisualFeedback = true, ExtraData = uint.MaxValue }
-			);
+			this.Strike(context, power, manager.Self, target.Value);
 		}
 	}
 
@@ -84,7 +106,7 @@ public class SuperweaponManager : IBotManager
 
 		var defense = context.VisibleEnemies.Where(actor => actor.Info.HasTraitInfo<AttackBaseInfo>()).Select(actor => actor.CenterPosition)
 			.Concat(context.RememberedEnemyBuildings.Where(frozen => frozen.Info.HasTraitInfo<AttackBaseInfo>()).Select(frozen => frozen.CenterPosition))
-			.Where(position => (position - approach.Goal).HorizontalLengthSquared <= range)
+			.Where(position => (position - approach.Goal).HorizontalLengthSquared <= range && !SuperweaponManager.Reserved(context, position))
 			.Select(position => (WPos?)position)
 			.MinByOrDefault(position => (position!.Value - approach.From).HorizontalLengthSquared);
 
@@ -143,6 +165,7 @@ public class SuperweaponManager : IBotManager
 		var radius = WDist.FromCells(3).LengthSquared;
 
 		return spots.Where(spot => friends.All(friend => (friend - spot.CenterPosition).HorizontalLengthSquared > radius * 4))
+			.Where(spot => !SuperweaponManager.Reserved(context, spot.CenterPosition))
 			.Select(spot => (spot.CenterPosition, Value: spots.Where(other => (other.CenterPosition - spot.CenterPosition).HorizontalLengthSquared <= radius).Sum(other => other.Value)))
 			.Where(spot => spot.Value >= minimum)
 			.Select(spot => ((WPos, int)?)spot)
