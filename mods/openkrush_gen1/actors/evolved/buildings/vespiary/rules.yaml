@@ -33,6 +33,7 @@ evolved_building_vespiary:
 		BeaconPosterPalette:
 		DirectionArrowPalette:
 		UnitType: evolved_aircraft_wasp
+		ReturnToStart: true
 		Description: actor-evolved-building-vespiary.airstrikepower-description
 		IconImage: evolved_aircraft_wasp
 		ChargeInterval: 9000
