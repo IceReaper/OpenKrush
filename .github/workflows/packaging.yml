@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release upload ${{ github.ref_name }} build/linux/*
+          gh release upload --clobber ${{ github.ref_name }} build/linux/*
 
   macos:
     name: macOS Disk Image
@@ -70,7 +70,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release upload ${{ github.ref_name }} build/macos/*
+          gh release upload --clobber ${{ github.ref_name }} build/macos/*
 
   windows:
     name: Windows Installers
@@ -101,4 +101,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          gh release upload ${{ github.ref_name }} build/windows/*
+          gh release upload --clobber ${{ github.ref_name }} build/windows/*
