@@ -60,6 +60,7 @@ public class ArmyManager : IBotManager
 	private int lastAttack;
 	private int? requiredStrength;
 	private WPos? goal;
+	private WPos? breach;
 	private WPos? squadTarget;
 	private Actor? focus;
 	private Actor? scout;
@@ -661,6 +662,7 @@ public class ArmyManager : IBotManager
 				return;
 
 			this.phase = AttackPhase.Attacking;
+			this.breach = this.goal == null ? null : ArmyManager.Breach(context, center, this.goal.Value);
 		}
 
 		var speed = this.squad.Select(actor => actor.Info.TraitInfoOrDefault<MobileInfo>()?.Speed ?? 0).Where(value => value > 0).DefaultIfEmpty(0).Min();
@@ -668,6 +670,25 @@ public class ArmyManager : IBotManager
 
 		if (this.FocusFire(context, center))
 			return;
+
+		if (this.breach != null)
+		{
+			if ((this.breach.Value - center).HorizontalLengthSquared > WDist.FromCells(4).LengthSquared)
+			{
+				if (this.squadTarget == this.breach && this.squad.Any(actor => !actor.IsIdle))
+					return;
+
+				this.squadTarget = this.breach;
+
+				foreach (var unit in this.squad)
+					context.AttackMove(unit, this.breach.Value);
+
+				return;
+			}
+
+			this.breach = null;
+			this.squadTarget = null;
+		}
 
 		if (this.squadTarget != null && this.squad.Any(actor => !actor.IsIdle))
 			return;
@@ -734,6 +755,65 @@ public class ArmyManager : IBotManager
 			return Attacking.Strong;
 
 		return total >= required ? Attacking.Everyone : Attacking.No;
+	}
+
+	// Like a player, the squad does not run into the enemy's towers head on: it enters where the fewest known towers
+	// reach its way, around the goal if need be, as long as the way at most doubles. Ways are judged as straight lines,
+	// the pathfinder's actual route may differ a bit. Returns the point to enter from, or null to go straight.
+	private static WPos? Breach(BotContext context, WPos from, WPos goal)
+	{
+		var defenses = context.RememberedEnemyBuildings.Select(
+				frozen => (
+					frozen.CenterPosition,
+					Reach: (long)frozen.Info.TraitInfos<ArmamentInfo>().Select(armament => armament.WeaponInfo?.Range.Length ?? 0).DefaultIfEmpty(0).Max() + 1024,
+					Cost: context.Cost(frozen.Info)
+				)
+			)
+			.Where(defense => defense.Reach > 1024)
+			.ToArray();
+
+		long Exposure(WPos start, WPos end)
+		{
+			return defenses.Where(defense => ArmyManager.DistanceSquaredToSegment(defense.CenterPosition, start, end) <= defense.Reach * defense.Reach)
+				.Sum(defense => (long)defense.Cost);
+		}
+
+		var direct = (goal - from).HorizontalLength;
+		var best = (Point: (WPos?)null, Exposure: Exposure(from, goal), Length: (long)direct);
+		var radius = WDist.FromCells(context.Info.DefenseRadius + 3).Length;
+		var map = context.World.Map;
+
+		for (var i = 0; i < 16; i++)
+		{
+			var point = goal + new WVec(0, -radius, 0).Rotate(WRot.FromYaw(new(i * 64)));
+
+			if (!map.Contains(map.CellContaining(point)))
+				continue;
+
+			var length = (long)(point - from).HorizontalLength + radius;
+
+			if (length > 2L * direct)
+				continue;
+
+			var exposure = Exposure(from, point) + Exposure(point, goal);
+
+			if (exposure < best.Exposure || (exposure == best.Exposure && length < best.Length))
+				best = (point, exposure, length);
+		}
+
+		return best.Point;
+	}
+
+	private static long DistanceSquaredToSegment(WPos point, WPos start, WPos end)
+	{
+		var segment = end - start;
+		var offset = point - start;
+		var length = (long)segment.X * segment.X + (long)segment.Y * segment.Y;
+		var t = length == 0 ? 0 : Math.Clamp(((long)offset.X * segment.X + (long)offset.Y * segment.Y) * 1024 / length, 0, 1024);
+		var dx = offset.X - segment.X * t / 1024;
+		var dy = offset.Y - segment.Y * t / 1024;
+
+		return dx * dx + dy * dy;
 	}
 
 	// The share of the known hostile strength, in percent, the bot wants to bring along. Right after an attack it wants
@@ -842,6 +922,7 @@ public class ArmyManager : IBotManager
 		this.squadTarget = null;
 		this.focus = null;
 		this.goal = null;
+		this.breach = null;
 		context.Approach = null;
 
 		if (bases.Length == 0)
