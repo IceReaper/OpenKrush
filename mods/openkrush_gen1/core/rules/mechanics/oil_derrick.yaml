@@ -1,9 +1,10 @@
 ^oil_derrick:
 	Inherits@1: ^CoreVehicle
 	Inherits@2: ^CoreHeavyVehicle
+	Mobile:
+		IgnoresRallyPoint: true
 	AttackNotification:
 		Notifications: DrillRigUnderAttack
-	IgnoreRallyPoint:
 	Selectable:
 		Priority: 15
 	DeploysOnActor:

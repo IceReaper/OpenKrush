@@ -1,9 +1,10 @@
 ^oil_tanker:
 	Inherits: ^CoreVehicle
+	Mobile:
+		IgnoresRallyPoint: true
 	Tanker:
 	AttackNotification:
 		Notifications: TankerUnderAttack
-	IgnoreRallyPoint:
 	Selectable:
 		Priority: 15
 	TooltipDescription:

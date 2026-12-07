@@ -1,7 +1,8 @@
 ^saboteur:
+	Mobile:
+		IgnoresRallyPoint: true
 	Selectable:
 		Priority: 15
 	Saboteur:
-	IgnoreRallyPoint:
 	TooltipDescription:
 		Description: meta-saboteur.description
