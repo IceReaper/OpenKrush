@@ -45,7 +45,6 @@ public class DeploysOnActorInfo : TraitInfo
 public class DeploysOnActor : IIssueOrder, ITick
 {
 	private readonly DeploysOnActorInfo info;
-	private bool issued;
 
 	public DeploysOnActor(DeploysOnActorInfo info)
 	{
@@ -69,7 +68,8 @@ public class DeploysOnActor : IIssueOrder, ITick
 
 	void ITick.Tick(Actor self)
 	{
-		if (this.issued || !self.IsIdle)
+		// The queued transformation makes the actor busy. When something cancels it, it tries again once idle.
+		if (!self.IsIdle)
 			return;
 
 		var actors = self.World.FindActorsOnCircle(self.CenterPosition, new(512))
@@ -89,7 +89,6 @@ public class DeploysOnActor : IIssueOrder, ITick
 		if (!actors.Any())
 			return;
 
-		this.issued = true;
 
 		self.QueueActivity(new Transform(this.info.IntoActor) { Faction = self.Owner.Faction.InternalName, Offset = this.info.Offset });
 	}
