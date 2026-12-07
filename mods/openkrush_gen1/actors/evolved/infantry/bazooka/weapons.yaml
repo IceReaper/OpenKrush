@@ -16,6 +16,7 @@ evolved_infantry_bazooka:
 		Inaccuracy: 267
 		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
 		Versus:
 			infantry: 80
 			vehicle: 130

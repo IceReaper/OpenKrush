@@ -19,6 +19,7 @@ survivors_vehicle_barragecraft:
 		Blockable: true
 		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
 		Versus:
 			infantry: 150
 			vehicle: 170

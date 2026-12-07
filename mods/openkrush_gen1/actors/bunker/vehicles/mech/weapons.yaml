@@ -14,6 +14,7 @@ bunker_vehicles_mech_primary:
 		Inaccuracy: 13
 		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
 		Damage: 100
 		DamageTypes: Laser
 		Versus:
@@ -47,6 +48,7 @@ bunker_vehicles_mech_secondary:
 		Inaccuracy: 27
 		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
 		Versus:
 			infantry: 200
 			vehicle: 200

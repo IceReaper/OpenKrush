@@ -14,6 +14,7 @@ evolved_vehicle_warmastodon:
 		Inaccuracy: 64
 		InaccuracyType: PerCellIncrement
 	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
 		Versus:
 			infantry: 25
 			vehicle: 50

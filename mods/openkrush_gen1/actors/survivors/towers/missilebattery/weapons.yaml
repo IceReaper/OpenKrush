@@ -17,6 +17,7 @@ survivors_tower_missilebattery:
 		InaccuracyType: PerCellIncrement
 		Blockable: false
 	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
 		Versus:
 			infantry: 150
 			vehicle: 150
