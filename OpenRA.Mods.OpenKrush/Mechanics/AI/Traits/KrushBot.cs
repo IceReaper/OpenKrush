@@ -174,6 +174,8 @@ public class KrushBot : ConditionalTrait<KrushBotInfo>, IBotEnabled, IBotTick, I
 	private BotContext? context;
 	private IBotManager[] managers = Array.Empty<IBotManager>();
 	private ArmyManager? army;
+
+	public ArmyManager? Army => this.IsTraitDisabled || this.context == null ? null : this.army;
 	private int ticks;
 
 	public KrushBot(World world, KrushBotInfo info)

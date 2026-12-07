@@ -69,6 +69,11 @@ public class ArmyManager : IBotManager
 	// Scout targets which turned out unreachable, like cells at the map edge or across water.
 	private readonly HashSet<CPos> unreachable = new();
 
+	// What allied bots see of this one's attack: where it goes and what it brings.
+	public WPos? AttackGoal => this.squad.Count > 0 ? this.goal : null;
+
+	public int AttackValue => this.squad.Count > 0 ? this.squadValue : 0;
+
 	public void RespondToAttack(BotContext context, Actor self, AttackInfo e)
 	{
 		if (e.Attacker == null || e.Attacker.IsDead || e.Attacker.Owner.RelationshipWith(context.Player) != PlayerRelationship.Enemy)
@@ -325,6 +330,21 @@ public class ArmyManager : IBotManager
 
 		var intruder = intruders.Select(actor => (WPos?)actor.CenterPosition).FirstOrDefault()
 			?? this.threats.Where(threat => InBase(threat.Position)).Select(threat => (WPos?)threat.Position).FirstOrDefault();
+
+		// Without trouble at home, the garrisons help allies whose bases are attacked.
+		if (intruder == null)
+		{
+			var allied = context.World.ActorsHavingTrait<Building>()
+				.Where(actor => actor.Owner != context.Player && actor.Owner.IsAlliedWith(context.Player))
+				.Select(actor => actor.CenterPosition)
+				.ToArray();
+
+			intruders = context.VisibleEnemies.Where(actor => context.Roles.IsAny(actor.Info, Role.Combat | Role.Saboteur) && !context.Roles.Is(actor.Info, Role.Aircraft))
+				.Where(actor => allied.Any(building => (building - actor.CenterPosition).HorizontalLengthSquared <= radius))
+				.ToArray();
+
+			intruder = intruders.Select(actor => (WPos?)actor.CenterPosition).FirstOrDefault();
+		}
 
 		if (intruder == null || bases.Length == 0)
 		{
@@ -679,6 +699,22 @@ public class ArmyManager : IBotManager
 	private Attacking WantsToAttack(BotContext context, WPos home, int value, int total)
 	{
 		var confidence = ArmyManager.Confidence(context, this.lastAttack);
+
+		// An ally attacking already gets help at its goal: together they are stronger than each alone.
+		var joined = context.AlliedArmies().Where(army => army.AttackGoal != null).MaxByOrDefault(army => army.AttackValue);
+
+		if (joined != null && value > 0)
+		{
+			var goal = joined.AttackGoal!.Value;
+			var needed = (long)Math.Max(this.requiredStrength!.Value, context.EnemyStrengthAt(goal)) * confidence / 100;
+
+			if (value + joined.AttackValue >= needed)
+			{
+				this.goal = goal;
+
+				return Attacking.Strong;
+			}
+		}
 
 		var target = context.KnownEnemyTargets()
 			.OrderByDescending(known => known.Important && value * 100L >= known.Strength * confidence)

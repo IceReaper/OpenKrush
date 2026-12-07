@@ -16,6 +16,7 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AI;
 using Common;
 using Docking.Traits;
 using Common.Traits;
+using Managers;
 using Oil.Traits;
 using OpenRA.Traits;
 using Traits;
@@ -409,6 +410,15 @@ public sealed class BotContext
 
 	// Firepower which shoots at the bot's units around a position: visible enemies, and neutral towers and creeps, which
 	// stay where they are and are known once their location is explored.
+	// Allied bots attack together and help each other's bases.
+	public IEnumerable<ArmyManager> AlliedArmies()
+	{
+		return this.World.Players.Where(player => player != this.Player && player.IsAlliedWith(this.Player))
+			.SelectMany(player => player.PlayerActor.TraitsImplementing<KrushBot>())
+			.Select(bot => bot.Army)
+			.OfType<ArmyManager>();
+	}
+
 	public int HostileStrengthNear(WPos position, WDist range)
 	{
 		return this.World.FindActorsInCircle(position, range)
