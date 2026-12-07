@@ -38,8 +38,9 @@ public class ShrapnelCreateEffectWarhead : CreateEffectWarhead
 
 		var random = args.SourceActor.World.SharedRandom;
 
-		// The damage warheads of the same impact may have killed the target already: its position is gone with it.
-		var pos = args.ImpactPosition
+		// The damage warheads of the same impact may have killed the target already, its position is gone with it: then the
+		// projectile's impact position stands in. Impacts without a projectile, like death explosions, have no such position.
+		var pos = (target.Type == TargetType.Invalid ? args.ImpactPosition : target.CenterPosition)
 			+ new WVec(
 				this.Radius.X == 0 ? 0 : random.Next(-this.Radius.X, this.Radius.X),
 				this.Radius.Y == 0 ? 0 : random.Next(-this.Radius.Y, this.Radius.Y),
