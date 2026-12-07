@@ -106,16 +106,16 @@ public class SpecialistManager : IBotManager
 			.Where(actor => context.Roles.Is(actor.Info, Role.CashTrickler) && actor.TraitOrDefault<SaboteurConquerable>() is { IsTraitDisabled: false })
 			.ToArray();
 
-		// Of enemy bases, only the headquarters is worth taking: it lets the bot rebuild there. Next to a
-		// headquarters the bot already holds, another one is destroyed instead.
+		// Of enemy bases, the headquarters is worth taking: it lets the bot rebuild there. Next to a headquarters the bot
+		// already holds, another one is destroyed instead. Superweapons are always worth taking.
 		var ownHeadquarters = context.OwnWith(Role.BaseCenter | Role.Building).Select(actor => actor.CenterPosition).ToArray();
 		var nearby = WDist.FromCells(context.Info.OilClaimRange).LengthSquared;
 
 		bool Wanted(ActorInfo info, WPos position)
 		{
-			return context.Roles.Is(info, Role.BaseCenter)
-				&& info.HasTraitInfo<SaboteurConquerableInfo>()
-				&& ownHeadquarters.All(own => (own - position).HorizontalLengthSquared > nearby);
+			return info.HasTraitInfo<SaboteurConquerableInfo>()
+				&& (context.Roles.Is(info, Role.Superweapon)
+					|| (context.Roles.Is(info, Role.BaseCenter) && ownHeadquarters.All(own => (own - position).HorizontalLengthSquared > nearby)));
 		}
 
 		var targets = context.VisibleEnemies.Where(actor => actor.TraitOrDefault<SaboteurConquerable>() is { IsTraitDisabled: false } && Wanted(actor.Info, actor.CenterPosition))
