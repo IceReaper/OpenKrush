@@ -386,8 +386,8 @@ public sealed class BotContext
 		var travel = 2 * (station.CenterPosition - drillrig.CenterPosition).HorizontalLength / speed * 5 / 4;
 		var pace = Math.Max(1, Math.Max(atDrillrig, atStation));
 
-		// Rounded to the nearest: a tanker more than that only waits in line.
-		return Math.Clamp((atDrillrig + atStation + travel + pace / 2) / pace, 2, 6);
+		// Rounded down: a tanker more than the slowest dock keeps busy only waits in line.
+		return Math.Clamp((atDrillrig + atStation + travel) / pace, 1, 6);
 	}
 
 	public bool IsIrreplaceable(Actor unit)
