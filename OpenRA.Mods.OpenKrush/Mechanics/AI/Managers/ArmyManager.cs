@@ -46,8 +46,8 @@ public class ArmyManager : IBotManager
 	private readonly Dictionary<Actor, List<Actor>> bunkerGuards = new();
 	private readonly Dictionary<Actor, List<Actor>> escorts = new();
 	private readonly HashSet<Actor> finishedBunkers = new();
-	private readonly Dictionary<Actor, (int Ticks, int Limit)> bunkerImpatience = new();
-	private readonly HashSet<Actor> impatientBunkers = new();
+	private readonly Dictionary<Actor, int> bunkerWaitSince = new();
+	private readonly HashSet<Actor> attackedBunkers = new();
 	private readonly HashSet<Actor> recovering = new();
 	private readonly Dictionary<Actor, List<Actor>> repairQueues = new();
 	private readonly HashSet<Actor> defending = new();
@@ -57,8 +57,7 @@ public class ArmyManager : IBotManager
 	private AttackPhase phase;
 	private int phaseStarted;
 	private int squadValue;
-	private int impatience;
-	private int? patienceLimit;
+	private int lastAttack;
 	private int? requiredStrength;
 	private WPos? goal;
 	private WPos? squadTarget;
@@ -361,7 +360,7 @@ public class ArmyManager : IBotManager
 	// the bot (by proximity, or by a technician the guard protects) and not for the enemy. Bunkers which open only
 	// once are released after they were seen open; others re-lock and get guarded on.
 	// Like a player, the bot goes for a bunker only when confident to beat what defends it, like neutral towers next to
-	// it. Otherwise it waits, and grows impatient as it does for attacks, so a bunker is not given up forever.
+	// it, see Confidence. Once it goes for it, the guards stay until they won or are gone.
 	private void GuardBunkers(BotContext context, Actor[] available, Actor[] bases)
 	{
 		var uses = context.World.WorldActor.TraitOrDefault<TechBunkerUses>()?.Uses ?? TechBunkerUsesInfo.Default;
@@ -384,8 +383,8 @@ public class ArmyManager : IBotManager
 		foreach (var bunker in this.bunkerGuards.Keys.Where(bunker => !bunkers.Contains(bunker)).ToArray())
 		{
 			this.bunkerGuards.Remove(bunker);
-			this.bunkerImpatience.Remove(bunker);
-			this.impatientBunkers.Remove(bunker);
+			this.bunkerWaitSince.Remove(bunker);
+			this.attackedBunkers.Remove(bunker);
 		}
 
 		context.SecuredBunkers.RemoveWhere(bunker => !bunkers.Contains(bunker));
@@ -404,18 +403,17 @@ public class ArmyManager : IBotManager
 
 			guards.RemoveAll(actor => actor.IsDead || !actor.IsInWorld || this.recovering.Contains(actor) || actor.Owner != context.Player);
 
-			// An impatient try lasts until its guards are gone, then patience starts over.
 			if (guards.Count == 0)
-				this.impatientBunkers.Remove(bunker);
+				this.attackedBunkers.Remove(bunker);
 
 			var threat = context.HostileStrengthNear(bunker.CenterPosition, WDist.FromCells(context.Info.BunkerThreatRange));
-			var required = Math.Max(context.Info.BunkerGuardStrength, threat * context.Info.BunkerConfidence / 100);
+			var required = Math.Max(context.Info.BunkerGuardStrength, threat * context.Info.Confidence / 100);
 
 			if (threat == 0)
 			{
 				context.SecuredBunkers.Add(bunker);
-				this.impatientBunkers.Remove(bunker);
-				this.bunkerImpatience.Remove(bunker);
+				this.attackedBunkers.Remove(bunker);
+				this.bunkerWaitSince.Remove(bunker);
 			}
 			else
 			{
@@ -424,14 +422,14 @@ public class ArmyManager : IBotManager
 				// Against defenses, the strong units go first.
 				free = free.OrderBy(context.IsWeak).ToList();
 
-				if (guards.Concat(free).Sum(actor => context.Cost(actor.Info)) >= required)
+				if (!this.attackedBunkers.Contains(bunker))
 				{
-					this.impatientBunkers.Remove(bunker);
-					this.bunkerImpatience.Remove(bunker);
-				}
-				else if (!this.impatientBunkers.Contains(bunker))
-				{
-					if (!this.LosesPatience(context, bunker))
+					if (!this.bunkerWaitSince.TryGetValue(bunker, out var since))
+						this.bunkerWaitSince[bunker] = since = context.World.WorldTick;
+
+					var wanted = Math.Max(context.Info.BunkerGuardStrength, threat * ArmyManager.Confidence(context, since) / 100);
+
+					if (guards.Concat(free).Sum(actor => context.Cost(actor.Info)) < wanted)
 					{
 						free.AddRange(guards);
 						guards.Clear();
@@ -439,8 +437,8 @@ public class ArmyManager : IBotManager
 						continue;
 					}
 
-					this.impatientBunkers.Add(bunker);
-					this.bunkerImpatience.Remove(bunker);
+					this.attackedBunkers.Add(bunker);
+					this.bunkerWaitSince[bunker] = context.World.WorldTick;
 				}
 			}
 
@@ -573,7 +571,7 @@ public class ArmyManager : IBotManager
 	}
 
 	// The strong units of all garrisons together form the attack: they meet in front of the main base first, then
-	// strike as one. Weak units stay home. An army kept at home for long gets impatient and attacks anyway.
+	// strike as one. Weak units stay home unless they are needed, see WantsToAttack.
 	private void Attack(BotContext context, Actor[] garrisons, Actor[] bases)
 	{
 		if (this.squad.Count == 0)
@@ -593,7 +591,7 @@ public class ArmyManager : IBotManager
 			if (attack == Attacking.No)
 				return;
 
-			// Out of patience, the weak units come along too: nothing is hoarded at home forever.
+			// Not confident with the strong units alone, the weak units come along too.
 			if (attack == Attacking.Everyone)
 			{
 				idle = everyone;
@@ -603,8 +601,7 @@ public class ArmyManager : IBotManager
 			if (idle.Length == 0)
 				return;
 
-			this.impatience = 0;
-			this.patienceLimit = null;
+			this.lastAttack = context.World.WorldTick;
 			this.squad.AddRange(idle);
 			this.squadValue = value;
 			this.squadTarget = null;
@@ -675,14 +672,16 @@ public class ArmyManager : IBotManager
 			context.AttackMove(unit, target.Value);
 	}
 
-	// Like a player, the bot attacks when confident to win: its strong units must outweigh what it knows defends the
-	// target by AttackConfidence, and never be fewer than the required attack strength. It picks the target it most
-	// likely beats, a superweapon if it can, else the weakest spot. Waiting makes the bot impatient, measured by
-	// everything it has, and an impatient bot attacks with everyone.
+	// Like a player, the bot attacks when confident to win, see Confidence: its units must be worth that share of what
+	// it knows defends the target, and of the required attack strength, which stands in for what it does not know. It
+	// picks the target it most likely beats, a superweapon if it can, else the weakest spot. When the strong units
+	// alone are not enough, everyone goes.
 	private Attacking WantsToAttack(BotContext context, WPos home, int value, int total)
 	{
+		var confidence = ArmyManager.Confidence(context, this.lastAttack);
+
 		var target = context.KnownEnemyTargets()
-			.OrderByDescending(known => known.Important && value * 100 >= known.Strength * context.Info.AttackConfidence)
+			.OrderByDescending(known => known.Important && value * 100L >= known.Strength * confidence)
 			.ThenBy(known => known.Strength)
 			.ThenBy(known => (known.Target - home).LengthSquared)
 			.Select(known => ((WPos, int)?)(known.Target, known.Strength))
@@ -690,47 +689,26 @@ public class ArmyManager : IBotManager
 
 		this.goal = target?.Item1;
 
-		var confidence = (target?.Item2 ?? 0) * context.Info.AttackConfidence / 100;
-		var required = Math.Max(this.requiredStrength!.Value, confidence);
+		var strength = target?.Item2 ?? 0;
+		var required = Math.Max(this.requiredStrength!.Value, strength) * confidence / 100;
 
 		// With money to spare, losses are replaced quickly: half the strength is enough to keep up the pressure, as
 		// long as it still beats the enemy.
-		if (value >= required || (context.Rich && value * 2 >= this.requiredStrength && value >= confidence))
+		if (value >= required || (context.Rich && value * 2 >= required && value >= strength * confidence / 100))
 			return Attacking.Strong;
 
-		if (total * 3 < required)
-		{
-			this.impatience = 0;
-			this.patienceLimit = null;
-
-			return Attacking.No;
-		}
-
-		this.impatience += context.Info.ThinkInterval;
-		this.patienceLimit ??= ArmyManager.PatienceLimit(context);
-
-		return this.impatience < this.patienceLimit ? Attacking.No : Attacking.Everyone;
+		return total >= required ? Attacking.Everyone : Attacking.No;
 	}
 
-	// Waiting for a bunker makes the bot impatient as waiting to attack does.
-	private bool LosesPatience(BotContext context, Actor bunker)
+	// The share of the known hostile strength, in percent, the bot wants to bring along. Right after an attack it wants
+	// to be clearly stronger; waiting, it drops steadily, below even and on, so the bot does not dig in forever.
+	private static long Confidence(BotContext context, int since)
 	{
-		var (ticks, limit) = this.bunkerImpatience.TryGetValue(bunker, out var known) ? known : (0, ArmyManager.PatienceLimit(context));
-		this.bunkerImpatience[bunker] = (ticks + context.Info.ThinkInterval, limit);
+		var steps = (context.World.WorldTick - since) / Math.Max(context.Info.ConfidenceInterval, 1);
 
-		return ticks + context.Info.ThinkInterval >= limit;
+		return Math.Max(0, context.Info.Confidence - steps * context.Info.ConfidenceDecay);
 	}
 
-	// The patience is drawn once per wait: rolling a rising chance on every think would end nearly every wait within
-	// a fraction of Patience. Bots run on the host only and communicate through orders, so local randomness does not
-	// desync.
-	private static int PatienceLimit(BotContext context)
-	{
-		return context.Info.Patience / 2 + context.World.LocalRandom.Next(context.Info.Patience / 2 + 1);
-	}
-
-	// The enemy headquarters is left to saboteurs, so the bot can take over the base area, unless the bot already
-	// holds a headquarters nearby or the saboteurs take too long. Every other building is fair game.
 	private Func<Actor, bool> Spared(BotContext context)
 	{
 		var conquer = (context.World.WorldActor.TraitOrDefault<SaboteurUsage>()?.Usage ?? SaboteurUsageInfo.Default) == SaboteurUsageType.Conquer

@@ -37,7 +37,7 @@ public class SuperweaponManager : IBotManager
 			{
 				var since = this.readySince.TryGetValue(power.Key, out var tick) ? tick : this.readySince[power.Key] = context.World.WorldTick;
 
-				if (context.World.WorldTick - since < context.Info.Patience)
+				if (context.World.WorldTick - since < context.Info.AirstrikePatience)
 				{
 					var strike = SuperweaponManager.TimedStrike(context, airstrike, airfield);
 

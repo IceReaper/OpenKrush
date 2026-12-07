@@ -12,4 +12,5 @@ Player:
 		FullBaseMemory: 5400
 		ApproachInterval: 1800
 		ConquerTimeout: 2700
-		Patience: 5400
+		AirstrikePatience: 5400
+		ConfidenceInterval: 450

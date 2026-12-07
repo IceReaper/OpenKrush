@@ -80,11 +80,16 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Distance in cells around a tech bunker in which hostile firepower, like neutral towers, defends it.")]
 	public readonly int BunkerThreatRange = 8;
 
-	[Desc("Percentage of the hostile firepower around a tech bunker the bot's guards must be worth to go for it.")]
-	public readonly int BunkerConfidence = 150;
+	[Desc("Percentage of the known hostile strength the bot wants to bring along, right after its last attack. "
+		+ "Applies to attacks on enemies and on defended tech bunkers alike.")]
+	public readonly int Confidence = 125;
 
-	[Desc("Percentage of an enemy's known strength the attacking units must be worth to attack it without impatience.")]
-	public readonly int AttackConfidence = 150;
+	[Desc("Percentage points the wanted strength drops by every ConfidenceInterval without an attack. It keeps dropping "
+		+ "below the hostile strength, so the bot does not dig in forever.")]
+	public readonly int ConfidenceDecay = 1;
+
+	[Desc("Ticks per ConfidenceDecay step.")]
+	public readonly int ConfidenceInterval = 25 * 15;
 
 	[Desc("Ticks before the attacking army arrives at which an airstrike should hit the defenses it attacks.")]
 	public readonly int AirstrikeLead = 75;
@@ -128,10 +133,8 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Ticks an attack spares an enemy headquarters for saboteurs before shooting it down anyway.")]
 	public readonly int ConquerTimeout = 25 * 90;
 
-	[Desc("Ticks of waiting at home with at least a third of the required attack strength until an attack is certain. "
-		+ "The bot attacks anyway at a random point in the second half of this time, so it does not dig in. "
-		+ "Waiting for a defended tech bunker works the same.")]
-	public readonly int Patience = 25 * 60 * 3;
+	[Desc("Ticks a charged airstrike waits for an attack to support before it is fired like any other support power.")]
+	public readonly int AirstrikePatience = 25 * 60 * 3;
 
 	[Desc("Cells around a vehicle in which it runs over enemy infantry it can crush.")]
 	public readonly int CrushRange = 5;
