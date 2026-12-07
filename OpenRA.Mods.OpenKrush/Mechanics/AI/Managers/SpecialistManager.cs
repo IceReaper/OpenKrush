@@ -52,6 +52,8 @@ public class SpecialistManager : IBotManager
 			.Where(actor => actor.TraitOrDefault<TechnicianRepairable>() != null && BotContext.HealthPercent(actor) < context.Info.TechnicianRepairHealthPercent)
 			.ToList();
 
+		// A technician walking into towers dies for nothing: it waits until the army secured the bunker.
+		bunkers = bunkers.Where(context.SecuredBunkers.Contains).ToArray();
 		var targets = bunkers.Where(bunker => !this.technicianBunkers.ContainsValue(bunker)).ToList();
 		var technicians = context.OwnWith(Role.Technician).ToArray();
 

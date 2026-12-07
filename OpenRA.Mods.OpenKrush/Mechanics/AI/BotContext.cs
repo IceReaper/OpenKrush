@@ -43,6 +43,9 @@ public sealed class BotContext
 	public Actor[] KnownOilPatches = Array.Empty<Actor>();
 	public Actor[] KnownNeutralBuildings = Array.Empty<Actor>();
 
+	// Tech bunkers no known hostile firepower defends any more, see ArmyManager.GuardBunkers: technicians go only there.
+	public readonly HashSet<Actor> SecuredBunkers = new();
+
 	// Where any player's buildings are known to stand: visible ones, and the last seen state under the fog.
 	public WPos[] KnownBuildings = Array.Empty<WPos>();
 	public CPos? BaseCenter;
@@ -358,6 +361,21 @@ public sealed class BotContext
 	public bool IsWeak(Actor unit)
 	{
 		return this.StrongUnits.Count > 0 && !this.StrongUnits.Contains(unit.Info) && !this.IsPrecious(unit);
+	}
+
+	// Firepower which shoots at the bot's units around a position: visible enemies, and neutral towers and creeps, which
+	// stay where they are and are known once their location is explored.
+	public int HostileStrengthNear(WPos position, WDist range)
+	{
+		return this.World.FindActorsInCircle(position, range)
+			.Where(
+				actor => !actor.IsDead
+					&& actor.Owner != this.Player
+					&& !actor.Owner.IsAlliedWith(this.Player)
+					&& actor.TraitOrDefault<AttackBase>() != null
+					&& (actor.Owner.NonCombatant ? this.Player.Shroud.IsExplored(actor.CenterPosition) : actor.CanBeViewedByPlayer(this.Player))
+			)
+			.Sum(actor => this.Cost(actor.Info));
 	}
 
 	public static int HealthPercent(Actor actor)

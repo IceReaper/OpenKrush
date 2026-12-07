@@ -74,6 +74,12 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Maximum distance in cells from a base to tech bunkers the bot guards.")]
 	public readonly int BunkerGuardRange = 48;
 
+	[Desc("Distance in cells around a tech bunker in which hostile firepower, like neutral towers, defends it.")]
+	public readonly int BunkerThreatRange = 8;
+
+	[Desc("Percentage of the hostile firepower around a tech bunker the bot's guards must be worth to go for it.")]
+	public readonly int BunkerConfidence = 150;
+
 	[Desc("Total value of idle combat units required for the first attack.")]
 	public readonly int AttackStrength = 3000;
 

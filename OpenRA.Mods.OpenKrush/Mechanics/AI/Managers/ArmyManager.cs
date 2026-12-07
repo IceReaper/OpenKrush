@@ -45,6 +45,8 @@ public class ArmyManager : IBotManager
 	private readonly List<Actor> squad = new();
 	private readonly Dictionary<Actor, List<Actor>> bunkerGuards = new();
 	private readonly HashSet<Actor> finishedBunkers = new();
+	private readonly Dictionary<Actor, int> bunkerImpatience = new();
+	private readonly HashSet<Actor> impatientBunkers = new();
 	private readonly HashSet<Actor> recovering = new();
 	private readonly Dictionary<Actor, List<Actor>> repairQueues = new();
 	private readonly HashSet<Actor> defending = new();
@@ -352,6 +354,8 @@ public class ArmyManager : IBotManager
 	// Bunker units are strong: the bot keeps a guard at every known bunker near its bases, so the bunker opens for
 	// the bot (by proximity, or by a technician the guard protects) and not for the enemy. Bunkers which open only
 	// once are released after they were seen open; others re-lock and get guarded on.
+	// Like a player, the bot goes for a bunker only when confident to beat what defends it, like neutral towers next to
+	// it. Otherwise it waits, and grows impatient as it does for attacks, so a bunker is not given up forever.
 	private void GuardBunkers(BotContext context, Actor[] available, Actor[] bases)
 	{
 		var uses = context.World.WorldActor.TraitOrDefault<TechBunkerUses>()?.Uses ?? TechBunkerUsesInfo.Default;
@@ -372,7 +376,13 @@ public class ArmyManager : IBotManager
 			.ToArray();
 
 		foreach (var bunker in this.bunkerGuards.Keys.Where(bunker => !bunkers.Contains(bunker)).ToArray())
+		{
 			this.bunkerGuards.Remove(bunker);
+			this.bunkerImpatience.Remove(bunker);
+			this.impatientBunkers.Remove(bunker);
+		}
+
+		context.SecuredBunkers.RemoveWhere(bunker => !bunkers.Contains(bunker));
 
 		// Weak units are good enough to stand guard.
 		var free = available.Where(actor => !this.bunkerGuards.Values.Any(guards => guards.Contains(actor)) && !context.Roles.Is(actor.Info, Role.Aircraft))
@@ -388,7 +398,47 @@ public class ArmyManager : IBotManager
 
 			guards.RemoveAll(actor => actor.IsDead || !actor.IsInWorld || this.recovering.Contains(actor) || actor.Owner != context.Player);
 
-			while (guards.Sum(actor => context.Cost(actor.Info)) < context.Info.BunkerGuardStrength && free.Count > 0)
+			// An impatient try lasts until its guards are gone, then patience starts over.
+			if (guards.Count == 0)
+				this.impatientBunkers.Remove(bunker);
+
+			var threat = context.HostileStrengthNear(bunker.CenterPosition, WDist.FromCells(context.Info.BunkerThreatRange));
+			var required = Math.Max(context.Info.BunkerGuardStrength, threat * context.Info.BunkerConfidence / 100);
+
+			if (threat == 0)
+			{
+				context.SecuredBunkers.Add(bunker);
+				this.impatientBunkers.Remove(bunker);
+				this.bunkerImpatience.Remove(bunker);
+			}
+			else
+			{
+				context.SecuredBunkers.Remove(bunker);
+
+				// Against defenses, the strong units go first.
+				free = free.OrderBy(context.IsWeak).ToList();
+
+				if (guards.Concat(free).Sum(actor => context.Cost(actor.Info)) >= required)
+				{
+					this.impatientBunkers.Remove(bunker);
+					this.bunkerImpatience.Remove(bunker);
+				}
+				else if (!this.impatientBunkers.Contains(bunker))
+				{
+					if (!this.LosesPatience(context, bunker))
+					{
+						free.AddRange(guards);
+						guards.Clear();
+
+						continue;
+					}
+
+					this.impatientBunkers.Add(bunker);
+					this.bunkerImpatience.Remove(bunker);
+				}
+			}
+
+			while (guards.Sum(actor => context.Cost(actor.Info)) < required && free.Count > 0)
 			{
 				var guard = free[0];
 				free.RemoveAt(0);
@@ -588,6 +638,17 @@ public class ArmyManager : IBotManager
 			return Attacking.No;
 
 		return Attacking.Everyone;
+	}
+
+	// Waiting for a bunker makes the bot impatient as waiting to attack does: the chance to go for it anyway rises
+	// steadily over Patience.
+	private bool LosesPatience(BotContext context, Actor bunker)
+	{
+		var impatience = this.bunkerImpatience.GetValueOrDefault(bunker) + context.Info.ThinkInterval;
+		this.bunkerImpatience[bunker] = impatience;
+
+		// Bots run on the host only and communicate through orders, so local randomness does not desync.
+		return context.World.LocalRandom.Next(100) < impatience * 100L / Math.Max(context.Info.Patience, 1);
 	}
 
 	// The enemy headquarters is left to saboteurs, so the bot can take over the base area, unless the bot already
