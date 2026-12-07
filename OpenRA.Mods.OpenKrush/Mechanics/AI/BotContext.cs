@@ -419,6 +419,72 @@ public sealed class BotContext
 			.OfType<ArmyManager>();
 	}
 
+	// Like a player, units do not walk into what can shoot them: they enter where the least known firepower reaches
+	// their way, around the goal if need be, as long as the way at most doubles. Firepower is the towers the bot
+	// remembers and the armed enemy units it sees, each reaching as far as its weapons plus a cell, or margin if that
+	// is further. Ways are judged as straight lines, the pathfinder's actual route may differ a bit. Returns the point
+	// to enter from, null to go straight, and the value of the firepower reaching the chosen way.
+	public (WPos? Via, long Exposure) SafestWay(WPos from, WPos goal, WDist margin)
+	{
+		long Reach(ActorInfo info)
+		{
+			var range = info.TraitInfos<ArmamentInfo>().Select(armament => armament.WeaponInfo?.Range.Length ?? 0).DefaultIfEmpty(0).Max();
+
+			return range == 0 ? 0 : Math.Max(range + 1024, margin.Length);
+		}
+
+		var dangers = this.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Reach: Reach(frozen.Info), Cost: this.Cost(frozen.Info)))
+			.Concat(
+				this.VisibleEnemies.Where(actor => !this.Roles.Is(actor.Info, BotRoles.Role.Building))
+					.Select(actor => (actor.CenterPosition, Reach: Reach(actor.Info), Cost: this.Cost(actor.Info)))
+			)
+			.Where(danger => danger.Reach > 0)
+			.ToArray();
+
+		long Exposure(WPos start, WPos end)
+		{
+			return dangers.Where(danger => BotContext.DistanceSquaredToSegment(danger.CenterPosition, start, end) <= danger.Reach * danger.Reach)
+				.Sum(danger => (long)danger.Cost);
+		}
+
+		var direct = (goal - from).HorizontalLength;
+		var best = (Via: (WPos?)null, Exposure: Exposure(from, goal), Length: (long)direct);
+		var radius = WDist.FromCells(this.Info.DefenseRadius + 3).Length;
+		var map = this.World.Map;
+
+		for (var i = 0; i < 16; i++)
+		{
+			var point = goal + new WVec(0, -radius, 0).Rotate(WRot.FromYaw(new(i * 64)));
+
+			if (!map.Contains(map.CellContaining(point)))
+				continue;
+
+			var length = (long)(point - from).HorizontalLength + radius;
+
+			if (length > 2L * direct)
+				continue;
+
+			var exposure = Exposure(from, point) + Exposure(point, goal);
+
+			if (exposure < best.Exposure || (exposure == best.Exposure && length < best.Length))
+				best = (point, exposure, length);
+		}
+
+		return (best.Via, best.Exposure);
+	}
+
+	private static long DistanceSquaredToSegment(WPos point, WPos start, WPos end)
+	{
+		var segment = end - start;
+		var offset = point - start;
+		var length = (long)segment.X * segment.X + (long)segment.Y * segment.Y;
+		var t = length == 0 ? 0 : Math.Clamp(((long)offset.X * segment.X + (long)offset.Y * segment.Y) * 1024 / length, 0, 1024);
+		var dx = offset.X - segment.X * t / 1024;
+		var dy = offset.Y - segment.Y * t / 1024;
+
+		return dx * dx + dy * dy;
+	}
+
 	public int HostileStrengthNear(WPos position, WDist range)
 	{
 		return this.World.FindActorsInCircle(position, range)

@@ -130,30 +130,31 @@ public class SpecialistManager : IBotManager
 
 		this.sabotaging.RemoveAll(pair => pair.Saboteur.IsDead || !pair.Saboteur.IsInWorld || pair.Target.IsDead || !pair.Target.IsInWorld || pair.Target.Owner == context.Player);
 
-		// Saboteurs are slow and die to anything: they only go where nothing hostile is left to stop them, and
-		// otherwise wait at home until the army cleared the way.
-		var dangers = context.VisibleEnemies.Where(actor => context.Roles.IsAny(actor.Info, Role.Combat | Role.Defense)).Select(actor => actor.CenterPosition).ToArray();
-		var safety = WDist.FromCells(context.Info.SaboteurSafety).Length;
-
-		bool Safe(WPos from, WPos to)
-		{
-			return dangers.All(danger => (danger - from.MinimumPointLineProjection(to, danger)).HorizontalLength > safety);
-		}
+		// Saboteurs are slow and die to anything: they only go where a way leads that no known tower or enemy unit
+		// reaches, around the base if need be, and otherwise wait at home until the army cleared the way.
+		var safety = WDist.FromCells(context.Info.SaboteurSafety);
 
 		foreach (var saboteur in saboteurs.Where(actor => actor.IsIdle && this.sabotaging.All(pair => pair.Saboteur != actor)))
 		{
-			var target = targets.Where(actor => this.sabotaging.Count(pair => pair.Target == actor) < context.Info.SaboteursPerTarget)
+			var pick = targets.Where(actor => this.sabotaging.Count(pair => pair.Target == actor) < context.Info.SaboteursPerTarget)
 				.Where(actor => SaboteurUtils.CanEnter(saboteur, actor, out _))
-				.Where(actor => Safe(saboteur.CenterPosition, actor.CenterPosition))
 				.OrderBy(actor => SpecialistManager.SabotagePriority(context, actor.Info))
 				.ThenBy(actor => (actor.Location - saboteur.Location).LengthSquared)
-				.FirstOrDefault();
+				.Select(actor => (Target: actor, Way: context.SafestWay(saboteur.CenterPosition, actor.CenterPosition, safety)))
+				.FirstOrDefault(candidate => candidate.Way.Exposure == 0);
 
-			if (target == null)
+			if (pick.Target == null)
 				continue;
 
-			this.sabotaging.Add((saboteur, target));
-			context.Order(SaboteurEnterOrderTargeter.Id, saboteur, Target.FromActor(target));
+			this.sabotaging.Add((saboteur, pick.Target));
+
+			if (pick.Way.Via is { } via)
+			{
+				context.Move(saboteur, via);
+				context.Order(SaboteurEnterOrderTargeter.Id, saboteur, Target.FromActor(pick.Target), true);
+			}
+			else
+				context.Order(SaboteurEnterOrderTargeter.Id, saboteur, Target.FromActor(pick.Target));
 		}
 	}
 

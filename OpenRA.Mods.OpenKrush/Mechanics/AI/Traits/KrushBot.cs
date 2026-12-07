@@ -156,7 +156,7 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Saboteurs kept in stock.")]
 	public readonly int Saboteurs = 5;
 
-	[Desc("Cells around a saboteur's way and target which have to be free of enemy units and defenses.")]
+	[Desc("Cells a saboteur's way keeps away from enemy units and defenses, further where their weapons reach further.")]
 	public readonly int SaboteurSafety = 7;
 
 	[Desc("Saboteurs sent to the same building at once.")]
