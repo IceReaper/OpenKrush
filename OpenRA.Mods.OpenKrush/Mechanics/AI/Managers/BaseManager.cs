@@ -428,6 +428,10 @@ public class BaseManager : IBotManager
 			if (context.OwnWith(Role.Combat).Count() >= context.Info.MaximumUnits)
 				return null;
 
+			// A second base claims more oil and is worth more than a second factory.
+			if (this.Bases(context).Count() < 2 && this.FindExpansion(context, baseCenter.Location) != null)
+				return null;
+
 			if (!context.Rich)
 			{
 				if (superweapon != null && !context.OwnWith(Role.Superweapon).Any())
