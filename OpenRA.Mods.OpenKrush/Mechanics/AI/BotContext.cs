@@ -48,6 +48,11 @@ public sealed class BotContext
 	// Airstrikes are timed by it, see SuperweaponManager.
 	public (WPos From, WPos Goal, int Speed)? Approach;
 
+	// The value of the airstrikes ready to fly, see SuperweaponManager. With them ready, the army attacks right away
+	// if it has a chance at all; otherwise it sets AirstrikeAlone and the airstrikes fly on their own.
+	public int ReadyAirstrikes;
+	public bool AirstrikeAlone;
+
 	// Tech bunkers no known hostile firepower defends any more, see ArmyManager.GuardBunkers: technicians go only there.
 	public readonly HashSet<Actor> SecuredBunkers = new();
 

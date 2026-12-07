@@ -133,6 +133,9 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Ticks an attack spares an enemy headquarters for saboteurs before shooting it down anyway.")]
 	public readonly int ConquerTimeout = 25 * 90;
 
+	[Desc("Value of visible enemy units close together worth an airstrike flying alone, when no towers are known.")]
+	public readonly int AirstrikeArmyValue = 1500;
+
 	[Desc("Ticks a charged airstrike waits for an attack to support before it is fired like any other support power.")]
 	public readonly int AirstrikePatience = 25 * 60 * 3;
 

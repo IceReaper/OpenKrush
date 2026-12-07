@@ -720,6 +720,7 @@ public class ArmyManager : IBotManager
 	private Attacking WantsToAttack(BotContext context, WPos home, int value, int total)
 	{
 		var confidence = ArmyManager.Confidence(context, this.lastAttack);
+		context.AirstrikeAlone = false;
 
 		// An ally attacking already gets help at its goal: together they are stronger than each alone.
 		var joined = context.AlliedArmies().Where(army => army.AttackGoal != null).MaxByOrDefault(army => army.AttackValue);
@@ -727,7 +728,7 @@ public class ArmyManager : IBotManager
 		if (joined != null && value > 0)
 		{
 			var goal = joined.AttackGoal!.Value;
-			var needed = (long)Math.Max(this.requiredStrength!.Value, context.EnemyStrengthAt(goal)) * confidence / 100;
+			var needed = (long)Math.Max(this.requiredStrength!.Value, context.EnemyStrengthAt(goal) - context.ReadyAirstrikes) * confidence / 100;
 
 			if (value + joined.AttackValue >= needed)
 			{
@@ -746,7 +747,8 @@ public class ArmyManager : IBotManager
 
 		this.goal = target?.Item1;
 
-		var strength = target?.Item2 ?? 0;
+		// A ready airstrike hits the defense first: about its own value is taken off what the army has to beat.
+		var strength = Math.Max(0, (target?.Item2 ?? 0) - context.ReadyAirstrikes);
 		var required = Math.Max(this.requiredStrength!.Value, strength) * confidence / 100;
 
 		// With money to spare, losses are replaced quickly: half the strength is enough to keep up the pressure, as
@@ -754,7 +756,20 @@ public class ArmyManager : IBotManager
 		if (value >= required || (context.Rich && value * 2 >= required && value >= strength * confidence / 100))
 			return Attacking.Strong;
 
-		return total >= required ? Attacking.Everyone : Attacking.No;
+		if (total >= required)
+			return Attacking.Everyone;
+
+		// Ready airstrikes are not kept waiting for the army: with what they take off the enemy, a fair chance is
+		// enough to attack now. Without any chance, they fly alone.
+		if (context.ReadyAirstrikes > 0)
+		{
+			if (total > 0 && total >= Math.Max(this.requiredStrength!.Value * 2 / 3, strength))
+				return Attacking.Everyone;
+
+			context.AirstrikeAlone = true;
+		}
+
+		return Attacking.No;
 	}
 
 	// The share of the known hostile strength, in percent, the bot wants to bring along. Right after an attack it wants
