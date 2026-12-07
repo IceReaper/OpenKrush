@@ -33,6 +33,7 @@ survivors_building_airfield:
 		BeaconPosterPalette:
 		DirectionArrowPalette:
 		UnitType: survivors_aircraft_bomber
+		ReturnToStart: true
 		Description: actor-survivors-building-airfield.airstrikepower-description
 		IconImage: survivors_aircraft_bomber
 		Icon: icon
