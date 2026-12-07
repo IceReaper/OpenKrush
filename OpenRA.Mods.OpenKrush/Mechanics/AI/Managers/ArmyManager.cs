@@ -58,6 +58,7 @@ public class ArmyManager : IBotManager
 	private int squadValue;
 	private int impatience;
 	private int? requiredStrength;
+	private WPos? goal;
 	private WPos? squadTarget;
 	private Actor? focus;
 	private Actor? scout;
@@ -536,7 +537,8 @@ public class ArmyManager : IBotManager
 			if (bases.Length == 0 || everyone.Length == 0)
 				return;
 
-			var attack = this.WantsToAttack(context, value, everyone.Sum(actor => context.Cost(actor.Info)));
+			var home = bases.MinBy(actor => actor.ActorID)!.CenterPosition;
+			var attack = this.WantsToAttack(context, home, value, everyone.Sum(actor => context.Cost(actor.Info)));
 
 			if (attack == Attacking.No)
 				return;
@@ -599,7 +601,12 @@ public class ArmyManager : IBotManager
 		if (this.squadTarget != null && this.squad.Any(actor => !actor.IsIdle))
 			return;
 
-		var target = context.EnemyTargets(center).Select(position => (WPos?)position).FirstOrDefault();
+		// The chosen target first, then whatever enemy building is closest.
+		var target = this.goal != null && context.EnemyTargets(this.goal.Value).Any(position => (position - this.goal.Value).HorizontalLengthSquared <= WDist.FromCells(context.Info.DefenseRadius).LengthSquared)
+			? this.goal
+			: context.EnemyTargets(center).Select(position => (WPos?)position).FirstOrDefault();
+
+		this.goal = target;
 
 		if (target == null)
 		{
@@ -614,15 +621,30 @@ public class ArmyManager : IBotManager
 			context.AttackMove(unit, target.Value);
 	}
 
-	// The strong units attack once they are strong enough. Waiting for that makes the bot impatient, measured by
+	// Like a player, the bot attacks when confident to win: its strong units must outweigh what it knows defends the
+	// target by AttackConfidence, and never be fewer than the required attack strength. It picks the target it most
+	// likely beats, a superweapon if it can, else the weakest spot. Waiting makes the bot impatient, measured by
 	// everything it has, and an impatient bot attacks with everyone.
-	private Attacking WantsToAttack(BotContext context, int value, int total)
+	private Attacking WantsToAttack(BotContext context, WPos home, int value, int total)
 	{
-		// With money to spare, losses are replaced quickly: half the strength is enough to keep up the pressure.
-		if (value >= this.requiredStrength || (context.Rich && value * 2 >= this.requiredStrength))
+		var target = context.KnownEnemyTargets()
+			.OrderByDescending(known => known.Important && value * 100 >= known.Strength * context.Info.AttackConfidence)
+			.ThenBy(known => known.Strength)
+			.ThenBy(known => (known.Target - home).LengthSquared)
+			.Select(known => ((WPos, int)?)(known.Target, known.Strength))
+			.FirstOrDefault();
+
+		this.goal = target?.Item1;
+
+		var confidence = (target?.Item2 ?? 0) * context.Info.AttackConfidence / 100;
+		var required = Math.Max(this.requiredStrength!.Value, confidence);
+
+		// With money to spare, losses are replaced quickly: half the strength is enough to keep up the pressure, as
+		// long as it still beats the enemy.
+		if (value >= required || (context.Rich && value * 2 >= this.requiredStrength && value >= confidence))
 			return Attacking.Strong;
 
-		if (total * 3 < this.requiredStrength)
+		if (total * 3 < required)
 		{
 			this.impatience = 0;
 
@@ -751,6 +773,8 @@ public class ArmyManager : IBotManager
 
 		foreach (var unit in units)
 			context.Move(unit, this.Rally(context, ArmyManager.ClosestBase(bases, unit)));
+
+		this.goal = null;
 
 		if (!retreat)
 			return;

@@ -186,12 +186,52 @@ public sealed class BotContext
 		return this.KnownBuildings.Any(building => (building - position).HorizontalLengthSquared <= range);
 	}
 
+	// Enemy strength is regional, like a heat map: what defends a spot is what stands near it, so a weak outpost is a
+	// better target than a fortified main base. Every known enemy building is a candidate, rated by the known firepower
+	// around it. Superweapons are points of interest.
+	public IEnumerable<(WPos Target, int Strength, bool Important)> KnownEnemyTargets()
+	{
+		var important = this.VisibleEnemies.Where(actor => this.Roles.Is(actor.Info, BotRoles.Role.Superweapon))
+			.Select(actor => actor.CenterPosition)
+			.Concat(this.RememberedEnemyBuildings.Where(frozen => this.Roles.Is(frozen.Info, BotRoles.Role.Superweapon)).Select(frozen => frozen.CenterPosition))
+			.ToHashSet();
+
+		return this.KnownEnemyBuildings()
+			.Select(building => building.Position)
+			.Distinct()
+			.Select(position => (position, this.EnemyStrengthAt(position), important.Contains(position)));
+	}
+
+	// The visible armed enemy units and the remembered enemy defenses within DefenseRadius of a position.
+	public int EnemyStrengthAt(WPos position)
+	{
+		var range = WDist.FromCells(this.Info.DefenseRadius).LengthSquared;
+
+		var army = this.VisibleEnemies.Where(
+				actor => !this.Roles.Is(actor.Info, BotRoles.Role.Building)
+					&& actor.Info.HasTraitInfo<AttackBaseInfo>()
+					&& (actor.CenterPosition - position).HorizontalLengthSquared <= range
+			)
+			.Sum(actor => this.Cost(actor.Info));
+
+		var defenses = this.RememberedEnemyBuildings.Where(
+				frozen => frozen.Info.HasTraitInfo<AttackBaseInfo>() && (frozen.CenterPosition - position).HorizontalLengthSquared <= range
+			)
+			.Sum(frozen => this.Cost(frozen.Info));
+
+		return army + defenses;
+	}
+
+	private IEnumerable<(Player Owner, WPos Position)> KnownEnemyBuildings()
+	{
+		return this.VisibleEnemies.Where(actor => this.Roles.Is(actor.Info, BotRoles.Role.Building))
+			.Select(actor => (actor.Owner, actor.CenterPosition))
+			.Concat(this.RememberedEnemyBuildings.Select(frozen => (frozen.Owner, frozen.CenterPosition)));
+	}
+
 	public IEnumerable<WPos> EnemyTargets(WPos from)
 	{
-		var known = this.VisibleEnemies.Where(actor => this.Roles.Is(actor.Info, BotRoles.Role.Building))
-			.Select(actor => actor.CenterPosition)
-			.Concat(this.RememberedEnemyBuildings.Select(frozen => frozen.CenterPosition))
-			.ToArray();
+		var known = this.KnownEnemyBuildings().Select(building => building.Position).ToArray();
 
 		if (known.Length > 0)
 			return known.OrderBy(position => (position - from).LengthSquared);

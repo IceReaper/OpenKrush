@@ -80,6 +80,9 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Percentage of the hostile firepower around a tech bunker the bot's guards must be worth to go for it.")]
 	public readonly int BunkerConfidence = 150;
 
+	[Desc("Percentage of an enemy's known strength the attacking units must be worth to attack it without impatience.")]
+	public readonly int AttackConfidence = 150;
+
 	[Desc("Total value of idle combat units required for the first attack.")]
 	public readonly int AttackStrength = 3000;
 
