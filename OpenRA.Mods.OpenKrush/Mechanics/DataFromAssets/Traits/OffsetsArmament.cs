@@ -37,12 +37,22 @@ public class OffsetsArmament : Armament
 {
 	private readonly OffsetsArmamentInfo info;
 	private readonly WithSpriteBody wsb;
+	private WithOffsetsSpriteTurret? turretBody;
 
 	public OffsetsArmament(Actor self, OffsetsArmamentInfo info)
 		: base(self, info)
 	{
 		this.info = info;
 		this.wsb = self.TraitOrDefault<WithSpriteBody>();
+	}
+
+	protected override void Created(Actor self)
+	{
+		base.Created(self);
+
+		// Muzzles render through CalculateMuzzleOffset, also in a killed actor's frozen picture: the actor is disposed by
+		// then and its traits can no longer be queried.
+		this.turretBody = self.TraitOrDefault<WithOffsetsSpriteTurret>();
 	}
 
 	// The first tick of the current streak of shots held back by something in the way, or -1.
@@ -104,7 +114,7 @@ public class OffsetsArmament : Armament
 		if (this.wsb.DefaultAnimation.CurrentSequence is not OffsetsSpriteSequence sequence)
 			return offset;
 
-		var wst = self.TraitOrDefault<WithOffsetsSpriteTurret>();
+		var wst = this.turretBody;
 		var weaponPoint = this.info.BurstOffsets[(this.Weapon.Burst - this.Burst) % this.info.BurstOffsets.Length];
 
 		var sprite = this.wsb.DefaultAnimation.Image;
