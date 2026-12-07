@@ -83,6 +83,9 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Percentage of an enemy's known strength the attacking units must be worth to attack it without impatience.")]
 	public readonly int AttackConfidence = 150;
 
+	[Desc("Ticks before the attacking army arrives at which an airstrike should hit the defenses it attacks.")]
+	public readonly int AirstrikeLead = 75;
+
 	[Desc("Total value of idle combat units required for the first attack.")]
 	public readonly int AttackStrength = 3000;
 

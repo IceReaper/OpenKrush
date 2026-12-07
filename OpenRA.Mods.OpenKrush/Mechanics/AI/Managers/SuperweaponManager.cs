@@ -18,8 +18,12 @@ using OpenRA.Traits;
 
 // Fires every charged support power at the most valuable spot of the enemy the bot knows of: buildings it saw,
 // even under fog, and the units it sees right now. Spots near own or allied actors are spared.
+// Airstrikes are tactical: they wait for an attack and hit the defense the army runs into shortly before it arrives,
+// so it breaks through right there. Without an attack for long, they are fired like any other power.
 public class SuperweaponManager : IBotManager
 {
+	private readonly Dictionary<string, int> readySince = new();
+
 	public void Tick(BotContext context)
 	{
 		var manager = context.Player.PlayerActor.TraitOrDefault<SupportPowerManager>();
@@ -29,6 +33,26 @@ public class SuperweaponManager : IBotManager
 
 		foreach (var power in manager.Powers.Values.Where(power => power.Ready && !power.Disabled))
 		{
+			if (power.Info is AirstrikePowerInfo airstrike && power.Instances.FirstOrDefault()?.Self is { IsInWorld: true } airfield)
+			{
+				var since = this.readySince.TryGetValue(power.Key, out var tick) ? tick : this.readySince[power.Key] = context.World.WorldTick;
+
+				if (context.World.WorldTick - since < context.Info.Patience)
+				{
+					var strike = SuperweaponManager.TimedStrike(context, airstrike, airfield);
+
+					if (strike == null)
+						continue;
+
+					this.readySince.Remove(power.Key);
+					context.Bot.QueueOrder(new(power.Key, manager.Self, Target.FromPos(strike.Value), false) { SuppressVisualFeedback = true, ExtraData = uint.MaxValue });
+
+					continue;
+				}
+			}
+
+			this.readySince.Remove(power.Key);
+
 			var target = SuperweaponManager.FindTarget(context);
 
 			if (target == null)
@@ -39,6 +63,37 @@ public class SuperweaponManager : IBotManager
 				new(power.Key, manager.Self, Target.FromPos(target.Value), false) { SuppressVisualFeedback = true, ExtraData = uint.MaxValue }
 			);
 		}
+	}
+
+	// The enemy defense closest to the approaching army near its goal, once the bombers would arrive AirstrikeLead before
+	// the army does. Airstrikes fly in from beyond the map edge behind their airfield, see AdvancedAirstrikePower.
+	private static WPos? TimedStrike(BotContext context, AirstrikePowerInfo airstrike, Actor airfield)
+	{
+		if (context.Approach is not { } approach)
+			return null;
+
+		var range = WDist.FromCells(context.Info.DefenseRadius).LengthSquared;
+
+		var defense = context.VisibleEnemies.Where(actor => actor.Info.HasTraitInfo<AttackBaseInfo>()).Select(actor => actor.CenterPosition)
+			.Concat(context.RememberedEnemyBuildings.Where(frozen => frozen.Info.HasTraitInfo<AttackBaseInfo>()).Select(frozen => frozen.CenterPosition))
+			.Where(position => (position - approach.Goal).HorizontalLengthSquared <= range)
+			.Select(position => (WPos?)position)
+			.MinByOrDefault(position => (position!.Value - approach.From).HorizontalLengthSquared);
+
+		if (defense == null)
+			return null;
+
+		var target = defense.Value;
+		var bomber = context.World.Map.Rules.Actors[airstrike.UnitType].TraitInfoOrDefault<AircraftInfo>();
+
+		if (bomber == null || bomber.Speed <= 0)
+			return target;
+
+		var delta = new WVec(0, -1024, 0).Rotate(WRot.FromYaw((target - airfield.CenterPosition).Yaw));
+		var flight = (context.World.Map.DistanceToEdge(target, -delta) + airstrike.Cordon).Length / bomber.Speed;
+		var march = (target - approach.From).HorizontalLength / approach.Speed;
+
+		return march - flight <= context.Info.AirstrikeLead ? target : null;
 	}
 
 	private static WPos? FindTarget(BotContext context)

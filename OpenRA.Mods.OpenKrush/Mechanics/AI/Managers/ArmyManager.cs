@@ -530,6 +530,8 @@ public class ArmyManager : IBotManager
 	{
 		if (this.squad.Count == 0)
 		{
+			context.Approach = null;
+
 			var everyone = garrisons.Where(actor => actor.IsIdle).ToArray();
 			var idle = everyone.Where(actor => !context.IsWeak(actor)).ToArray();
 			var value = idle.Sum(actor => context.Cost(actor.Info));
@@ -594,6 +596,9 @@ public class ArmyManager : IBotManager
 
 			this.phase = AttackPhase.Attacking;
 		}
+
+		var speed = this.squad.Select(actor => actor.Info.TraitInfoOrDefault<MobileInfo>()?.Speed ?? 0).Where(value => value > 0).DefaultIfEmpty(0).Min();
+		context.Approach = this.goal != null && speed > 0 ? (center, this.goal.Value, speed) : null;
 
 		if (this.FocusFire(context, center))
 			return;
@@ -771,14 +776,14 @@ public class ArmyManager : IBotManager
 		this.squad.Clear();
 		this.squadTarget = null;
 		this.focus = null;
+		this.goal = null;
+		context.Approach = null;
 
 		if (bases.Length == 0)
 			return;
 
 		foreach (var unit in units)
 			context.Move(unit, this.Rally(context, ArmyManager.ClosestBase(bases, unit)));
-
-		this.goal = null;
 
 		if (!retreat)
 			return;

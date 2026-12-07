@@ -43,6 +43,10 @@ public sealed class BotContext
 	public Actor[] KnownOilPatches = Array.Empty<Actor>();
 	public Actor[] KnownNeutralBuildings = Array.Empty<Actor>();
 
+	// The attacking squad on its way: where it is, where it goes, and how fast its slowest unit moves per tick.
+	// Airstrikes are timed by it, see SuperweaponManager.
+	public (WPos From, WPos Goal, int Speed)? Approach;
+
 	// Tech bunkers no known hostile firepower defends any more, see ArmyManager.GuardBunkers: technicians go only there.
 	public readonly HashSet<Actor> SecuredBunkers = new();
 
