@@ -93,7 +93,9 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 
 	void ITick.Tick(Actor self)
 	{
-		if (this.PreferedDrillrig != null && !OilUtils.IsUsable(this.PreferedDrillrig, this.PreferedDrillrig.TraitOrDefault<Drillrig>()))
+		// A destroyed or sold drillrig or power station is disposed: its traits can no longer be queried.
+		if (this.PreferedDrillrig != null
+			&& (this.PreferedDrillrig.Disposed || !OilUtils.IsUsable(this.PreferedDrillrig, this.PreferedDrillrig.TraitOrDefault<Drillrig>())))
 		{
 			// When releasing the drillrig, we should also release the powerstation as another one might be the better pick.
 			this.PreferedDrillrig = null;
@@ -103,7 +105,8 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 		if (this.PreferedPowerStation != null && this.PreferedPowerStation.Owner.RelationshipWith(self.Owner) != PlayerRelationship.Ally)
 			this.PreferedPowerStation = null;
 
-		if (this.PreferedPowerStation != null && !OilUtils.IsUsable(this.PreferedPowerStation, this.PreferedPowerStation.TraitOrDefault<PowerStation>()))
+		if (this.PreferedPowerStation != null
+			&& (this.PreferedPowerStation.Disposed || !OilUtils.IsUsable(this.PreferedPowerStation, this.PreferedPowerStation.TraitOrDefault<PowerStation>())))
 			this.PreferedPowerStation = null;
 	}
 }
