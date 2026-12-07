@@ -68,6 +68,9 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Ticks the bot remembers that a factory did not fit into a base other than the main one.")]
 	public readonly int FullBaseMemory = 25 * 60 * 3;
 
+	[Desc("Total value of combat units escorting a mobile base or derrick on its way outside the bases.")]
+	public readonly int EscortStrength = 1000;
+
 	[Desc("Total value of combat units guarding a tech bunker until it stays open.")]
 	public readonly int BunkerGuardStrength = 1500;
 

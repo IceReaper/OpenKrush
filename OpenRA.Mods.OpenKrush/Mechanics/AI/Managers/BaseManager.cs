@@ -188,6 +188,7 @@ public class BaseManager : IBotManager
 		return this.Bases(context).All(actor => (actor.Location - cell).LengthSquared > fieldRange)
 			&& !this.expansions.Values.Any(target => (target - cell).LengthSquared <= fieldRange)
 			&& !context.HasEnemyNear(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
+			&& context.HostileStrengthNear(context.World.Map.CenterOfCell(cell), WDist.FromCells(context.Info.DefenseRadius)) == 0
 			&& !context.IsBuiltOn(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
 			&& !context.RememberedEnemyBuildings.Any(frozen => (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange);
 	}
