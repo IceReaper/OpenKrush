@@ -129,7 +129,8 @@ public class KrushBotInfo : ConditionalTraitInfo
 	public readonly int ConquerTimeout = 25 * 90;
 
 	[Desc("Ticks of waiting at home with at least a third of the required attack strength until an attack is certain. "
-		+ "The chance to attack anyway rises steadily over this time, so the bot does not dig in.")]
+		+ "The bot attacks anyway at a random point in the second half of this time, so it does not dig in. "
+		+ "Waiting for a defended tech bunker works the same.")]
 	public readonly int Patience = 25 * 60 * 3;
 
 	[Desc("Cells around a vehicle in which it runs over enemy infantry it can crush.")]

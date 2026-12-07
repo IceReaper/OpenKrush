@@ -46,7 +46,7 @@ public class ArmyManager : IBotManager
 	private readonly Dictionary<Actor, List<Actor>> bunkerGuards = new();
 	private readonly Dictionary<Actor, List<Actor>> escorts = new();
 	private readonly HashSet<Actor> finishedBunkers = new();
-	private readonly Dictionary<Actor, int> bunkerImpatience = new();
+	private readonly Dictionary<Actor, (int Ticks, int Limit)> bunkerImpatience = new();
 	private readonly HashSet<Actor> impatientBunkers = new();
 	private readonly HashSet<Actor> recovering = new();
 	private readonly Dictionary<Actor, List<Actor>> repairQueues = new();
@@ -58,6 +58,7 @@ public class ArmyManager : IBotManager
 	private int phaseStarted;
 	private int squadValue;
 	private int impatience;
+	private int? patienceLimit;
 	private int? requiredStrength;
 	private WPos? goal;
 	private WPos? squadTarget;
@@ -603,6 +604,7 @@ public class ArmyManager : IBotManager
 				return;
 
 			this.impatience = 0;
+			this.patienceLimit = null;
 			this.squad.AddRange(idle);
 			this.squadValue = value;
 			this.squadTarget = null;
@@ -699,30 +701,32 @@ public class ArmyManager : IBotManager
 		if (total * 3 < required)
 		{
 			this.impatience = 0;
+			this.patienceLimit = null;
 
 			return Attacking.No;
 		}
 
 		this.impatience += context.Info.ThinkInterval;
+		this.patienceLimit ??= ArmyManager.PatienceLimit(context);
 
-		// Bots run on the host only and communicate through orders, so local randomness does not desync.
-		var chance = this.impatience * 100L / Math.Max(context.Info.Patience, 1);
-
-		if (context.World.LocalRandom.Next(100) >= chance)
-			return Attacking.No;
-
-		return Attacking.Everyone;
+		return this.impatience < this.patienceLimit ? Attacking.No : Attacking.Everyone;
 	}
 
-	// Waiting for a bunker makes the bot impatient as waiting to attack does: the chance to go for it anyway rises
-	// steadily over Patience.
+	// Waiting for a bunker makes the bot impatient as waiting to attack does.
 	private bool LosesPatience(BotContext context, Actor bunker)
 	{
-		var impatience = this.bunkerImpatience.GetValueOrDefault(bunker) + context.Info.ThinkInterval;
-		this.bunkerImpatience[bunker] = impatience;
+		var (ticks, limit) = this.bunkerImpatience.TryGetValue(bunker, out var known) ? known : (0, ArmyManager.PatienceLimit(context));
+		this.bunkerImpatience[bunker] = (ticks + context.Info.ThinkInterval, limit);
 
-		// Bots run on the host only and communicate through orders, so local randomness does not desync.
-		return context.World.LocalRandom.Next(100) < impatience * 100L / Math.Max(context.Info.Patience, 1);
+		return ticks + context.Info.ThinkInterval >= limit;
+	}
+
+	// The patience is drawn once per wait: rolling a rising chance on every think would end nearly every wait within
+	// a fraction of Patience. Bots run on the host only and communicate through orders, so local randomness does not
+	// desync.
+	private static int PatienceLimit(BotContext context)
+	{
+		return context.Info.Patience / 2 + context.World.LocalRandom.Next(context.Info.Patience / 2 + 1);
 	}
 
 	// The enemy headquarters is left to saboteurs, so the bot can take over the base area, unless the bot already
