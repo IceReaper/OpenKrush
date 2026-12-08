@@ -70,8 +70,8 @@ public sealed class BotContext
 	// Tankers all working drillrigs need together, see TankersFor.
 	public int TankersWanted;
 
-	// The three most expensive combat units buildable right now per production queue. The army is built from
-	// these; anything older or cheaper counts as a weak unit.
+	// The three most expensive combat units of each kind, like infantry and vehicles, buildable right now in any factory.
+	// The army is built from these; anything older or cheaper counts as a weak unit.
 	public HashSet<ActorInfo> StrongUnits = new();
 
 	// Units a manager took over for a task of its own; the army leaves them alone.

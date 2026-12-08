@@ -15,11 +15,9 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.AI.Managers;
 
 using Role = BotRoles.Role;
 
-// Keeps the unit factories busy with combat units, preferring the strongest types the bot can afford.
+// Keeps the unit factories busy with the strong combat units, see BotContext.StrongUnits: the stronger, the likelier.
 public class ProductionManager : IBotManager
 {
-	private const int Choices = 3;
-
 	public void Tick(BotContext context)
 	{
 		if (context.EconomyFirst || context.OwnWith(Role.Combat).Count() >= context.Info.MaximumUnits)
@@ -29,30 +27,46 @@ public class ProductionManager : IBotManager
 		var perFactory = context.Info.QueuedUnitsPerFactory + Math.Max(0, context.Spendable - context.Info.SurplusCash) / Math.Max(1, context.Info.SurplusCash / 2);
 		perFactory = Math.Min(perFactory, context.Info.QueuedUnitsPerFactory * 4);
 
-		foreach (var queue in context.Production.UnitQueues())
+		var queues = context.Production.UnitQueues().ToArray();
+		var options = context.StrongUnits.ToArray();
+
+		if (options.Length == 0)
+			return;
+
+		foreach (var queue in queues)
 		{
 			if (queue.AllQueued().Count() >= perFactory)
 				continue;
 
-			// The most expensive units are usually the strongest, a random pick among them keeps the army mixed.
-			// The bot rather waits for the money than fills the army with whatever is cheap right now.
-			var options = queue.BuildableItems()
-				.Where(info => context.Roles.Is(info, Role.Combat))
-				.OrderByDescending(context.Cost)
-				.Take(ProductionManager.Choices)
-				.ToArray();
+			// The most expensive units are usually the strongest. Each factory draws from the strong units of all
+			// factories, weighted by price, and only builds a unit it can build itself: a factory without them waits.
+			var unit = ProductionManager.Draw(context, options);
 
-			if (options.Length == 0)
+			if (!queue.BuildableItems().Contains(unit))
 				continue;
 
-			// Bots run on the host only and communicate through orders, so local randomness does not desync.
-			var unit = options.Random(context.World.LocalRandom);
-
+			// The bot rather waits for the money than builds something cheaper instead.
 			if (context.Spendable < context.Cost(unit) + context.Info.CashReserve)
 				continue;
 
 			context.Bot.QueueOrder(Order.StartProduction(queue.Actor, unit.Name, 1));
 			context.Savings += context.Cost(unit);
 		}
+	}
+
+	// Bots run on the host only and communicate through orders, so local randomness does not desync.
+	private static ActorInfo Draw(BotContext context, ActorInfo[] options)
+	{
+		var roll = context.World.LocalRandom.Next(options.Sum(info => Math.Max(1, context.Cost(info))));
+
+		foreach (var info in options)
+		{
+			roll -= Math.Max(1, context.Cost(info));
+
+			if (roll < 0)
+				return info;
+		}
+
+		return options[^1];
 	}
 }
