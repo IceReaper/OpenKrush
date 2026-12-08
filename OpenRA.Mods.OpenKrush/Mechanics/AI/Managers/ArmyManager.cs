@@ -61,6 +61,7 @@ public class ArmyManager : IBotManager
 	private int? requiredStrength;
 	private WPos? goal;
 	private readonly Queue<WPos> route = new();
+	private bool clearing;
 	private WPos? squadTarget;
 	private Actor? focus;
 	private Actor? scout;
@@ -694,6 +695,27 @@ public class ArmyManager : IBotManager
 		if (this.squadTarget != null && this.squad.Any(actor => !actor.IsIdle))
 			return;
 
+		// An oil field to expand to is cleared, not more: once no enemy is left there, the squad goes home.
+		if (this.clearing && this.goal is { } field)
+		{
+			var cleared = context.HostileStrengthNear(field, WDist.FromCells(context.Info.DefenseRadius)) == 0
+				&& !context.HasEnemyNear(field, context.Info.DefenseRadius);
+
+			if (cleared)
+			{
+				this.Disband(context, false, bases);
+
+				return;
+			}
+
+			this.squadTarget = field;
+
+			foreach (var unit in this.squad)
+				context.AttackMove(unit, field);
+
+			return;
+		}
+
 		// The chosen target first, then whatever enemy building is closest.
 		var target = this.goal != null && context.EnemyTargets(this.goal.Value).Any(position => (position - this.goal.Value).HorizontalLengthSquared <= WDist.FromCells(context.Info.DefenseRadius).LengthSquared)
 			? this.goal
@@ -734,19 +756,28 @@ public class ArmyManager : IBotManager
 			if (value + joined.AttackValue >= needed)
 			{
 				this.goal = goal;
+				this.clearing = false;
 
 				return Attacking.Strong;
 			}
 		}
 
-		var target = context.KnownEnemyTargets()
+		// An oil field enemies keep the bot from expanding to is fought for before enemy buildings of the same strength.
+		var candidates = context.KnownEnemyTargets().Select(known => (known.Target, known.Strength, known.Important, Clearing: false));
+
+		if (context.ContestedExpansion is { } contested)
+			candidates = candidates.Append((contested.Position, contested.Strength, false, true));
+
+		var target = candidates
 			.OrderByDescending(known => known.Important && value * 100L >= known.Strength * confidence)
+			.ThenByDescending(known => known.Clearing && value * 100L >= known.Strength * confidence)
 			.ThenBy(known => known.Strength)
 			.ThenBy(known => (known.Target - home).LengthSquared)
-			.Select(known => ((WPos, int)?)(known.Target, known.Strength))
+			.Select(known => ((WPos, int, bool)?)(known.Target, known.Strength, known.Clearing))
 			.FirstOrDefault();
 
 		this.goal = target?.Item1;
+		this.clearing = target?.Item3 ?? false;
 
 		// A ready airstrike hits the defense first: about its own value is taken off what the army has to beat.
 		var strength = Math.Max(0, (target?.Item2 ?? 0) - context.ReadyAirstrikes);
@@ -904,6 +935,7 @@ public class ArmyManager : IBotManager
 		this.squadTarget = null;
 		this.focus = null;
 		this.goal = null;
+		this.clearing = false;
 		this.route.Clear();
 		context.Approach = null;
 

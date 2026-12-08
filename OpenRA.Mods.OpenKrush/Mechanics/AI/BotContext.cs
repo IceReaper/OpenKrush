@@ -48,6 +48,10 @@ public sealed class BotContext
 	// Airstrikes are timed by it, see SuperweaponManager.
 	public (WPos From, WPos Goal, int Speed)? Approach;
 
+	// The least guarded oil field enemies hold the bot off from, while no free one is left: the army clears it, then
+	// a mobile base claims it, see BaseManager.
+	public (WPos Position, int Strength)? ContestedExpansion;
+
 	// The value of the airstrikes ready to fly, see SuperweaponManager. With them ready, the army attacks right away
 	// if it has a chance at all; otherwise it sets AirstrikeAlone and the airstrikes fly on their own.
 	public int ReadyAirstrikes;

@@ -48,6 +48,10 @@ public class BaseManager : IBotManager
 
 	public void Tick(BotContext context)
 	{
+		context.ContestedExpansion = this.Bases(context).Any() && this.FindExpansion(context, context.BaseCenter ?? context.Player.HomeLocation) == null
+			? this.ContestedField(context)
+			: null;
+
 		this.ProduceMobileBases(context);
 		this.HandleMobileBases(context);
 		this.Construct(context);
@@ -209,6 +213,31 @@ public class BaseManager : IBotManager
 		}
 
 		return fields;
+	}
+
+	// Known oil no base of the bot claims, kept free only by enemy units and towers, not by an enemy base: the one
+	// with the least strength around it, the closest of those.
+	private (WPos Position, int Strength)? ContestedField(BotContext context)
+	{
+		var fieldRange = context.Info.OilClaimRange * context.Info.OilClaimRange / 4;
+		var radius = WDist.FromCells(context.Info.DefenseRadius);
+		var home = context.BaseCenter ?? context.Player.HomeLocation;
+
+		return context.KnownOilPatches.Select(patch => patch.Location)
+			.Where(cell => this.Bases(context).All(actor => (actor.Location - cell).LengthSquared > fieldRange))
+			.Where(cell => !this.expansions.Values.Any(target => (target - cell).LengthSquared <= fieldRange))
+			.Where(
+				cell => !context.RememberedEnemyBuildings.Any(
+					frozen => !context.Roles.Is(frozen.Info, Role.Defense) && (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange
+				)
+			)
+			.Select(cell => (Cell: cell, Position: context.World.Map.CenterOfCell(cell)))
+			.Select(field => (field.Cell, field.Position, Strength: context.EnemyStrengthAt(field.Position) + context.HostileStrengthNear(field.Position, radius)))
+			.Where(field => field.Strength > 0)
+			.OrderBy(field => field.Strength)
+			.ThenBy(field => (field.Cell - home).LengthSquared)
+			.Select(field => ((WPos, int)?)(field.Position, field.Strength))
+			.FirstOrDefault();
 	}
 
 	// The richest free oil field.
