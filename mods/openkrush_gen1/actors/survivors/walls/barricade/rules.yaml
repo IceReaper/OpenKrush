@@ -5,7 +5,7 @@ survivors_wall_barricade:
 	Valued:
 		Cost: 200
 	Health:
-		HP: 2500
+		HP: 1500
 	TechLevelBuildable:
 		BuildDuration: 180
 		Level: 2
