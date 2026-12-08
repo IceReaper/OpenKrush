@@ -143,7 +143,7 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Airstrikes allied bots send at the same target. Two are needed to destroy a tower.")]
 	public readonly int AirstrikesPerTarget = 2;
 
-	[Desc("Value of visible enemy units close together worth an airstrike flying alone, when no towers are known.")]
+	[Desc("Value of visible enemy units close together worth an airstrike flying alone, before towers and other buildings.")]
 	public readonly int AirstrikeArmyValue = 1500;
 
 	[Desc("Ticks a charged airstrike waits for an attack to support before it is fired like any other support power.")]

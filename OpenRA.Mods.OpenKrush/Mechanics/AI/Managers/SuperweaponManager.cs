@@ -160,7 +160,8 @@ public class SuperweaponManager : IBotManager
 		return march - flight <= context.Info.AirstrikeLead ? target : null;
 	}
 
-	// Towers stop attacks, so they go first. Without towers known, a strong army is worth it, else any building.
+	// Without an attack to support, the airstrike takes out the biggest threat: the most valuable group of enemy
+	// combat units, if it is worth a bombing run. Else towers, as they stop attacks, then any building.
 	private WPos? FindAirstrikeTarget(BotContext context)
 	{
 		var towers = context.Intel.RememberedEnemyBuildings.Where(frozen => context.Roles.Is(frozen.Info, BotRoles.Role.Defense))
@@ -173,8 +174,8 @@ public class SuperweaponManager : IBotManager
 
 		var buildings = context.Intel.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))).ToArray();
 
-		return this.BestSpot(context, towers, 1)
-			?? this.BestSpot(context, armies, context.Info.AirstrikeArmyValue)
+		return this.BestSpot(context, armies, context.Info.AirstrikeArmyValue)
+			?? this.BestSpot(context, towers, 1)
 			?? this.BestSpot(context, buildings, 1);
 	}
 
