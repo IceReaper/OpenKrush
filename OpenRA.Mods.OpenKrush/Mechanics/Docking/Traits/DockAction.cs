@@ -35,6 +35,13 @@ public abstract class DockAction : ConditionalTrait<DockActionInfo>
 
 	public abstract bool CanDock(Actor self, Actor actor);
 
+	// Whether the dock order applies to the actor at all. An actor it applies to which cannot dock right now ignores the
+	// order, instead of falling back to moving onto the dock.
+	public virtual bool AcceptsOrder(Actor self, Actor actor)
+	{
+		return this.CanDock(self, actor);
+	}
+
 	public virtual void OnDock(Actor self)
 	{
 	}

@@ -40,7 +40,7 @@ public class DockOrderTargeter : UnitOrderTargeter
 			if (dock.IsTraitDisabled)
 				continue;
 
-			var dockAction = dock.GetDockAction(target, self);
+			var dockAction = dock.GetOrderedDockAction(target, self);
 
 			if (dockAction == null)
 				continue;

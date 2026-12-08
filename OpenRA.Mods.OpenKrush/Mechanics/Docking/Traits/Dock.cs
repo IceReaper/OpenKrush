@@ -63,6 +63,11 @@ public class Dock : ConditionalTrait<DockInfo>, ITick
 		return this.dockActions.FirstOrDefault(dockAction => !dockAction.IsTraitDisabled && dockAction.CanDock(self, target));
 	}
 
+	public DockAction? GetOrderedDockAction(Actor self, Actor target)
+	{
+		return this.dockActions.FirstOrDefault(dockAction => !dockAction.IsTraitDisabled && dockAction.AcceptsOrder(self, target));
+	}
+
 	public void Add(Actor target)
 	{
 		this.queue.Add(target);

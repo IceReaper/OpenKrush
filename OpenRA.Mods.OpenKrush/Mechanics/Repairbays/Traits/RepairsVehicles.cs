@@ -62,16 +62,15 @@ public class RepairsVehicles : DockAction, ITick, IProvidesResearchables
 		this.researchable = init.Self.TraitOrDefault<Researchable>();
 	}
 
+	// Only yourself, so you cannot block friendly repairbays when being broke.
+	public override bool AcceptsOrder(Actor self, Actor target)
+	{
+		return target.Info.HasTraitInfo<RepairableVehicleInfo>() && target.Owner == self.Owner;
+	}
+
 	public override bool CanDock(Actor self, Actor target)
 	{
-		if (!target.Info.HasTraitInfo<RepairableVehicleInfo>())
-			return false;
-
-		// Only yourself, so you cannot block friendly repairbays when being broke.
-		if (target.Owner != self.Owner)
-			return false;
-
-		return target.TraitOrDefault<Health>().DamageState != DamageState.Undamaged;
+		return this.AcceptsOrder(self, target) && target.TraitOrDefault<Health>().DamageState != DamageState.Undamaged;
 	}
 
 	public override bool Process(Actor self, Actor target)
