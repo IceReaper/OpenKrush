@@ -105,19 +105,19 @@ public class OilManager : IBotManager
 		// Power stations come with one tanker; more drillrigs than tankers leaves oil unused.
 		var usable = context.OwnWith(Role.Drillrig).Where(actor => OilUtils.IsUsable(actor, actor.Trait<Drillrig>())).ToArray();
 		var drillrigs = usable.Length;
-		var tankers = context.OwnWith(Role.Tanker).Count() + context.Queued(info => context.Roles.Is(info, Role.Tanker));
-		var derricks = context.OwnWith(Role.Derrick).Count() + context.Queued(info => context.Roles.Is(info, Role.Derrick));
+		var tankers = context.OwnWith(Role.Tanker).Count() + context.Production.Queued(info => context.Roles.Is(info, Role.Tanker));
+		var derricks = context.OwnWith(Role.Derrick).Count() + context.Production.Queued(info => context.Roles.Is(info, Role.Derrick));
 
 		// One drillrig at a time: the next derrick only pays off once the previous drillrig delivers oil, with a
 		// power station next to it and a tanker driving. Until then its money is better spent on that chain.
-		var running = usable.All(context.IsPowered) && (tankers >= context.TankersWanted || (tankers >= drillrigs && context.Buildable(Role.Tanker) == null));
+		var running = usable.All(context.IsPowered) && (tankers >= context.TankersWanted || (tankers >= drillrigs && context.Production.Buildable(Role.Tanker) == null));
 
 		// Beyond what the economy demands, more oil is claimed with spare money only.
 		if (derricks == 0 && running && freePatches.Count > 0 && (context.WantsDerrick || !context.EconomyFirst))
-			context.TryProduce(info => context.Roles.Is(info, Role.Derrick), context.WantsDerrick ? 0 : context.Info.CashReserve);
+			context.Production.TryProduce(info => context.Roles.Is(info, Role.Derrick), context.WantsDerrick ? 0 : context.Info.CashReserve);
 
 		if (tankers < context.TankersWanted)
-			context.TryProduce(info => context.Roles.Is(info, Role.Tanker), 0);
+			context.Production.TryProduce(info => context.Roles.Is(info, Role.Tanker), 0);
 
 		OilManager.AssignTankers(context);
 
@@ -189,7 +189,7 @@ public class OilManager : IBotManager
 		if (!context.OwnWith(Role.PowerStation).Any())
 			return;
 
-		var enemyDrillrigs = context.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, Role.Drillrig) && OilUtils.IsUsable(actor, actor.Trait<Drillrig>()))
+		var enemyDrillrigs = context.Intel.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, Role.Drillrig) && OilUtils.IsUsable(actor, actor.Trait<Drillrig>()))
 			.ToArray();
 
 		if (enemyDrillrigs.Length == 0)
@@ -231,12 +231,12 @@ public class OilManager : IBotManager
 		}
 
 		// A base without oil of its own, like a new or conquered one, gets its oil first: it then pays for itself.
-		return context.KnownOilPatches
+		return context.Intel.KnownOilPatches
 			.Where(patch => !this.blocked.TryGetValue(patch, out var until) || until < context.World.WorldTick)
 			.Where(patch => !this.assignments.ContainsValue(patch))
 			.Where(patch => bases.Any(baseCenter => (baseCenter.Location - patch.Location).LengthSquared <= range))
-			.Where(patch => !context.IsBuiltOn(patch.CenterPosition, 2))
-			.Where(patch => !context.HasEnemyNear(patch.CenterPosition))
+			.Where(patch => !context.Intel.IsBuiltOn(patch.CenterPosition, 2))
+			.Where(patch => !context.Intel.HasEnemyNear(patch.CenterPosition))
 			.OrderBy(patch => drillrigs.Any(drillrig => (drillrig.Location - Closest(patch).Location).LengthSquared <= range) ? 1 : 0)
 			.ThenBy(patch => (Closest(patch).Location - patch.Location).LengthSquared);
 	}

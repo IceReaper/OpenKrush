@@ -51,7 +51,7 @@ public class EconomyManager : IBotManager
 			return;
 
 		// Money already flows into the economy: waiting for it is enough.
-		if (context.AllQueued().Any(item => EconomyManager.IsEconomic(context, context.World.Map.Rules.Actors[item.Item])))
+		if (context.Production.AllQueued().Any(item => EconomyManager.IsEconomic(context, context.World.Map.Rules.Actors[item.Item])))
 			return;
 
 		var missing = need.Value.Cost - context.Cash - EconomyManager.CancelProduction(context, need.Value.Cost - context.Cash);
@@ -77,7 +77,7 @@ public class EconomyManager : IBotManager
 		// Without anything buildable for the role yet, the base plan works towards it and no money is needed.
 		(Role, string, int) Build(Role role)
 		{
-			var info = context.Buildable(role);
+			var info = context.Production.Buildable(role);
 
 			if (info == null)
 				return (role, role.ToString(), 0);
@@ -90,7 +90,7 @@ public class EconomyManager : IBotManager
 
 		// Tankers beyond the one each power station brings may need research first, which waits for the economy:
 		// those only count once they can be built.
-		if (tankers < powered || (tankers < context.TankersWanted && context.Buildable(Role.Tanker) != null))
+		if (tankers < powered || (tankers < context.TankersWanted && context.Production.Buildable(Role.Tanker) != null))
 			return Build(Role.Tanker);
 
 		// Build order: the first drillrig, then a first army to hold it, then more oil.
@@ -136,7 +136,7 @@ public class EconomyManager : IBotManager
 
 	private static void PauseProduction(BotContext context, bool pause)
 	{
-		foreach (var queue in context.UnitQueues())
+		foreach (var queue in context.Production.UnitQueues())
 		{
 			foreach (var item in queue.AllQueued())
 			{
@@ -153,7 +153,7 @@ public class EconomyManager : IBotManager
 	{
 		var refunded = 0;
 
-		foreach (var queue in context.UnitQueues())
+		foreach (var queue in context.Production.UnitQueues())
 		{
 			foreach (var item in queue.AllQueued().Where(item => !EconomyManager.IsEconomic(context, context.World.Map.Rules.Actors[item.Item])).ToArray())
 			{

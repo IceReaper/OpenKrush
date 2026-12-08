@@ -29,7 +29,7 @@ public class ProductionManager : IBotManager
 		var perFactory = context.Info.QueuedUnitsPerFactory + Math.Max(0, context.Spendable - context.Info.SurplusCash) / Math.Max(1, context.Info.SurplusCash / 2);
 		perFactory = Math.Min(perFactory, context.Info.QueuedUnitsPerFactory * 4);
 
-		foreach (var queue in context.UnitQueues())
+		foreach (var queue in context.Production.UnitQueues())
 		{
 			if (queue.AllQueued().Count() >= perFactory)
 				continue;

@@ -74,13 +74,13 @@ public class BaseManager : IBotManager
 		if (context.World.WorldTick < this.lastExpansion + context.Info.ExpansionDelay)
 			return;
 
-		var underway = context.OwnWith(Role.MobileBase).Count() + context.Queued(info => context.Roles.Is(info, Role.MobileBase));
+		var underway = context.OwnWith(Role.MobileBase).Count() + context.Production.Queued(info => context.Roles.Is(info, Role.MobileBase));
 		var parallel = Math.Clamp(context.Spendable / Math.Max(1, context.Info.SurplusCash), 1, context.Info.MaximumParallelExpansions);
 
 		if (underway >= parallel)
 			return;
 
-		if (bases.Any(actor => context.HasEnemyNear(actor.CenterPosition, context.Info.DefenseRadius)))
+		if (bases.Any(actor => context.Intel.HasEnemyNear(actor.CenterPosition, context.Info.DefenseRadius)))
 			return;
 
 		if (this.FindExpansion(context, context.BaseCenter ?? context.Player.HomeLocation) == null)
@@ -92,7 +92,7 @@ public class BaseManager : IBotManager
 		if (withoutField > 0 && this.FreeFields(context) <= withoutField)
 			return;
 
-		if (context.TryProduce(info => context.Roles.Is(info, Role.MobileBase), hungry ? 0 : context.Info.CashReserve))
+		if (context.Production.TryProduce(info => context.Roles.Is(info, Role.MobileBase), hungry ? 0 : context.Info.CashReserve))
 			this.lastExpansion = context.World.WorldTick;
 	}
 
@@ -170,7 +170,7 @@ public class BaseManager : IBotManager
 		var transforms = mobileBase.Trait<Transforms>();
 		var into = context.World.Map.Rules.Actors[transforms.Info.IntoActor];
 		var buildingInfo = into.TraitInfo<BuildingInfo>();
-		var patches = context.KnownOilPatches.Select(patch => patch.Location).ToArray();
+		var patches = context.Intel.KnownOilPatches.Select(patch => patch.Location).ToArray();
 		var reserve = context.Info.OilReserveRadius * context.Info.OilReserveRadius;
 
 		return context.World.Map.FindTilesInAnnulus(near, 0, context.Info.OilReserveRadius + 8)
@@ -183,7 +183,7 @@ public class BaseManager : IBotManager
 	// Oil patches away from the existing bases and expansions, not known to be occupied by an enemy.
 	private CPos[] FreePatches(BotContext context)
 	{
-		return context.KnownOilPatches.Select(patch => patch.Location).Where(cell => this.IsFree(context, cell)).ToArray();
+		return context.Intel.KnownOilPatches.Select(patch => patch.Location).Where(cell => this.IsFree(context, cell)).ToArray();
 	}
 
 	private bool IsFree(BotContext context, CPos cell)
@@ -192,10 +192,10 @@ public class BaseManager : IBotManager
 
 		return this.Bases(context).All(actor => (actor.Location - cell).LengthSquared > fieldRange)
 			&& !this.expansions.Values.Any(target => (target - cell).LengthSquared <= fieldRange)
-			&& !context.HasEnemyNear(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
-			&& context.HostileStrengthNear(context.World.Map.CenterOfCell(cell), WDist.FromCells(context.Info.DefenseRadius)) == 0
-			&& !context.IsBuiltOn(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
-			&& !context.RememberedEnemyBuildings.Any(frozen => (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange);
+			&& !context.Intel.HasEnemyNear(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
+			&& context.Intel.HostileStrengthNear(context.World.Map.CenterOfCell(cell), WDist.FromCells(context.Info.DefenseRadius)) == 0
+			&& !context.Intel.IsBuiltOn(context.World.Map.CenterOfCell(cell), context.Info.DefenseRadius)
+			&& !context.Intel.RememberedEnemyBuildings.Any(frozen => (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange);
 	}
 
 	// Free patches close together form one field, one base each.
@@ -223,16 +223,16 @@ public class BaseManager : IBotManager
 		var radius = WDist.FromCells(context.Info.DefenseRadius);
 		var home = context.BaseCenter ?? context.Player.HomeLocation;
 
-		return context.KnownOilPatches.Select(patch => patch.Location)
+		return context.Intel.KnownOilPatches.Select(patch => patch.Location)
 			.Where(cell => this.Bases(context).All(actor => (actor.Location - cell).LengthSquared > fieldRange))
 			.Where(cell => !this.expansions.Values.Any(target => (target - cell).LengthSquared <= fieldRange))
 			.Where(
-				cell => !context.RememberedEnemyBuildings.Any(
+				cell => !context.Intel.RememberedEnemyBuildings.Any(
 					frozen => !context.Roles.Is(frozen.Info, Role.Defense) && (context.World.Map.CellContaining(frozen.CenterPosition) - cell).LengthSquared <= fieldRange
 				)
 			)
 			.Select(cell => (Cell: cell, Position: context.World.Map.CenterOfCell(cell)))
-			.Select(field => (field.Cell, field.Position, Strength: context.EnemyStrengthAt(field.Position) + context.HostileStrengthNear(field.Position, radius)))
+			.Select(field => (field.Cell, field.Position, Strength: context.Intel.EnemyStrengthAt(field.Position) + context.Intel.HostileStrengthNear(field.Position, radius)))
 			.Where(field => field.Strength > 0)
 			.OrderBy(field => field.Strength)
 			.ThenBy(field => (field.Cell - home).LengthSquared)
@@ -590,7 +590,7 @@ public class BaseManager : IBotManager
 		var sources = new List<CPos>();
 		var cells = new List<CPos>();
 
-		foreach (var enemy in context.EnemyTargets(baseCenter.CenterPosition).Select(map.CellContaining))
+		foreach (var enemy in context.Intel.EnemyTargets(baseCenter.CenterPosition).Select(map.CellContaining))
 		{
 			// One way per enemy base is enough.
 			if (sources.Any(source => (source - enemy).LengthSquared <= context.Info.DefenseRadius * context.Info.DefenseRadius))
@@ -725,7 +725,7 @@ public class BaseManager : IBotManager
 		if (buildingInfo == null)
 			return null;
 
-		var patches = context.KnownOilPatches.Select(patch => patch.Location).ToArray();
+		var patches = context.Intel.KnownOilPatches.Select(patch => patch.Location).ToArray();
 
 		// Power stations belong right next to the oil, so tankers drive short distances. Everything else keeps
 		// that space free. Cells are footprint origins, the reserve is measured from the footprint center.

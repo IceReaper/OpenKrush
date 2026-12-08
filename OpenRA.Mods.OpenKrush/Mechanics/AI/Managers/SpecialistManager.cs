@@ -43,7 +43,7 @@ public class SpecialistManager : IBotManager
 	{
 		var usage = context.World.WorldActor.TraitOrDefault<TechBunkerUsage>()?.Usage ?? TechBunkerUsageInfo.Default;
 		// A bunker out of sight is worth a visit until it was seen open.
-		var bunkers = context.KnownNeutralBuildings.Where(actor => actor.TraitOrDefault<TechBunker>() is { } bunker && (!actor.CanBeViewedByPlayer(context.Player) || SpecialistManager.IsClosed(bunker)))
+		var bunkers = context.Intel.KnownNeutralBuildings.Where(actor => actor.TraitOrDefault<TechBunker>() is { } bunker && (!actor.CanBeViewedByPlayer(context.Player) || SpecialistManager.IsClosed(bunker)))
 			.ToArray();
 
 		foreach (var technician in this.technicianBunkers.Keys.Where(actor => actor.IsDead || !actor.IsInWorld).ToArray())
@@ -95,10 +95,10 @@ public class SpecialistManager : IBotManager
 
 			var at = Array.IndexOf(route.Path, route.Path.MinBy(cell => (cell - unit.Location).LengthSquared));
 
-			if (context.Exposure(route.Path.Skip(at), safety) == 0)
+			if (context.Threats.Exposure(route.Path.Skip(at), safety) == 0)
 				continue;
 
-			if (context.SafePath(unit, route.Target.CenterPosition, safety) is { Exposure: 0 } way)
+			if (context.Threats.SafePath(unit, route.Target.CenterPosition, safety) is { Exposure: 0 } way)
 			{
 				this.Send(context, unit, route.Target, route.Order, way.Path);
 
@@ -128,10 +128,10 @@ public class SpecialistManager : IBotManager
 		var targets = bunkers.Where(bunker => !this.technicianBunkers.ContainsValue(bunker)).ToList();
 		var technicians = context.OwnWith(Role.Technician).ToArray();
 
-		if (technicians.Length + context.Queued(info => context.Roles.Is(info, Role.Technician)) < context.Info.Technicians
+		if (technicians.Length + context.Production.Queued(info => context.Roles.Is(info, Role.Technician)) < context.Info.Technicians
 			&& !context.EconomyFirst
 			&& (damaged.Count > 0 || targets.Count > 0))
-			context.TryProduce(info => context.Roles.Is(info, Role.Technician), context.Info.CashReserve);
+			context.Production.TryProduce(info => context.Roles.Is(info, Role.Technician), context.Info.CashReserve);
 
 		foreach (var technician in technicians.Where(actor => actor.IsIdle))
 		{
@@ -173,7 +173,7 @@ public class SpecialistManager : IBotManager
 	private void Saboteurs(BotContext context)
 	{
 		// Neutral buildings producing money are free income, conquering them helps the economy.
-		var income = context.KnownNeutralBuildings
+		var income = context.Intel.KnownNeutralBuildings
 			.Where(actor => context.Roles.Is(actor.Info, Role.CashTrickler) && actor.TraitOrDefault<SaboteurConquerable>() is { IsTraitDisabled: false })
 			.ToArray();
 
@@ -189,15 +189,15 @@ public class SpecialistManager : IBotManager
 					|| (context.Roles.Is(info, Role.BaseCenter) && ownHeadquarters.All(own => (own - position).HorizontalLengthSquared > nearby)));
 		}
 
-		var targets = context.VisibleEnemies.Where(actor => actor.TraitOrDefault<SaboteurConquerable>() is { IsTraitDisabled: false } && Wanted(actor.Info, actor.CenterPosition))
+		var targets = context.Intel.VisibleEnemies.Where(actor => actor.TraitOrDefault<SaboteurConquerable>() is { IsTraitDisabled: false } && Wanted(actor.Info, actor.CenterPosition))
 			.Concat(income)
 			.ToArray();
 
 		var saboteurs = context.OwnWith(Role.Saboteur).ToArray();
 		var wanted = income.Length > 0 || !context.EconomyFirst;
 
-		if (saboteurs.Length + context.Queued(info => context.Roles.Is(info, Role.Saboteur)) < context.Info.Saboteurs && wanted)
-			context.TryProduce(info => context.Roles.Is(info, Role.Saboteur), income.Length > 0 ? 0 : context.Info.CashReserve);
+		if (saboteurs.Length + context.Production.Queued(info => context.Roles.Is(info, Role.Saboteur)) < context.Info.Saboteurs && wanted)
+			context.Production.TryProduce(info => context.Roles.Is(info, Role.Saboteur), income.Length > 0 ? 0 : context.Info.CashReserve);
 
 		this.sabotaging.RemoveAll(pair => pair.Saboteur.IsDead || !pair.Saboteur.IsInWorld || pair.Target.IsDead || !pair.Target.IsInWorld || pair.Target.Owner == context.Player);
 
@@ -214,7 +214,7 @@ public class SpecialistManager : IBotManager
 				.Where(actor => SaboteurUtils.CanEnter(saboteur, actor, out _))
 				.OrderBy(actor => SpecialistManager.SabotagePriority(context, actor.Info))
 				.ThenBy(actor => (actor.Location - saboteur.Location).LengthSquared)
-				.Select(actor => (Target: actor, Way: context.SafePath(saboteur, actor.CenterPosition, safety)))
+				.Select(actor => (Target: actor, Way: context.Threats.SafePath(saboteur, actor.CenterPosition, safety)))
 				.FirstOrDefault(candidate => candidate.Way is { Exposure: 0 });
 
 			if (pick.Way is not { } way)
@@ -239,7 +239,7 @@ public class SpecialistManager : IBotManager
 			return;
 		}
 
-		if (!this.MaySearch(context, unit) || context.SafePath(unit, target.CenterPosition, WDist.FromCells(context.Info.SaboteurSafety)) is not { Exposure: 0 } way)
+		if (!this.MaySearch(context, unit) || context.Threats.SafePath(unit, target.CenterPosition, WDist.FromCells(context.Info.SaboteurSafety)) is not { Exposure: 0 } way)
 			return;
 
 		if (enter)

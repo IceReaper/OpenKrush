@@ -57,8 +57,8 @@ public class SuperweaponManager : IBotManager
 
 		bool EnemyAt(WPos target)
 		{
-			return context.VisibleEnemies.Any(actor => (actor.CenterPosition - target).HorizontalLengthSquared <= range)
-				|| context.RememberedEnemyBuildings.Any(frozen => (frozen.CenterPosition - target).HorizontalLengthSquared <= range);
+			return context.Intel.VisibleEnemies.Any(actor => (actor.CenterPosition - target).HorizontalLengthSquared <= range)
+				|| context.Intel.RememberedEnemyBuildings.Any(frozen => (frozen.CenterPosition - target).HorizontalLengthSquared <= range);
 		}
 
 		return this.RecentStrikes(context)
@@ -138,8 +138,8 @@ public class SuperweaponManager : IBotManager
 
 		var range = WDist.FromCells(context.Info.DefenseRadius).LengthSquared;
 
-		var defense = context.VisibleEnemies.Where(actor => actor.Info.HasTraitInfo<AttackBaseInfo>()).Select(actor => actor.CenterPosition)
-			.Concat(context.RememberedEnemyBuildings.Where(frozen => frozen.Info.HasTraitInfo<AttackBaseInfo>()).Select(frozen => frozen.CenterPosition))
+		var defense = context.Intel.VisibleEnemies.Where(actor => actor.Info.HasTraitInfo<AttackBaseInfo>()).Select(actor => actor.CenterPosition)
+			.Concat(context.Intel.RememberedEnemyBuildings.Where(frozen => frozen.Info.HasTraitInfo<AttackBaseInfo>()).Select(frozen => frozen.CenterPosition))
 			.Where(position => (position - approach.Goal).HorizontalLengthSquared <= range && !this.Reserved(context, position))
 			.Select(position => (WPos?)position)
 			.MinByOrDefault(position => (position!.Value - approach.From).HorizontalLengthSquared);
@@ -163,15 +163,15 @@ public class SuperweaponManager : IBotManager
 	// Towers stop attacks, so they go first. Without towers known, a strong army is worth it, else any building.
 	private WPos? FindAirstrikeTarget(BotContext context)
 	{
-		var towers = context.RememberedEnemyBuildings.Where(frozen => context.Roles.Is(frozen.Info, BotRoles.Role.Defense))
+		var towers = context.Intel.RememberedEnemyBuildings.Where(frozen => context.Roles.Is(frozen.Info, BotRoles.Role.Defense))
 			.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info)))
 			.ToArray();
 
-		var armies = context.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, BotRoles.Role.Combat))
+		var armies = context.Intel.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, BotRoles.Role.Combat))
 			.Select(actor => (actor.CenterPosition, Value: context.Cost(actor.Info)))
 			.ToArray();
 
-		var buildings = context.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))).ToArray();
+		var buildings = context.Intel.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))).ToArray();
 
 		return this.BestSpot(context, towers, 1)
 			?? this.BestSpot(context, armies, context.Info.AirstrikeArmyValue)
@@ -180,8 +180,8 @@ public class SuperweaponManager : IBotManager
 
 	private WPos? FindTarget(BotContext context)
 	{
-		var spots = context.VisibleEnemies.Select(actor => (actor.CenterPosition, Value: context.Cost(actor.Info)))
-			.Concat(context.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))))
+		var spots = context.Intel.VisibleEnemies.Select(actor => (actor.CenterPosition, Value: context.Cost(actor.Info)))
+			.Concat(context.Intel.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))))
 			.ToArray();
 
 		return this.BestSpot(context, spots, 500);

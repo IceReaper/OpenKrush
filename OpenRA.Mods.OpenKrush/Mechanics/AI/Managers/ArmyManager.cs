@@ -222,7 +222,7 @@ public class ArmyManager : IBotManager
 		var shroud = context.Player.Shroud;
 		var enemiesFound = context.World.Players
 			.Where(player => !player.NonCombatant && player.WinState == WinState.Undefined && player.RelationshipWith(context.Player) == PlayerRelationship.Enemy)
-			.All(player => context.RememberedEnemyBuildings.Any(frozen => frozen.Owner == player));
+			.All(player => context.Intel.RememberedEnemyBuildings.Any(frozen => frozen.Owner == player));
 
 		if (enemiesFound
 			&& context.World.ActorsHavingTrait<OilPatch>().All(actor => actor.IsDead || shroud.IsExplored(actor.CenterPosition))
@@ -257,7 +257,7 @@ public class ArmyManager : IBotManager
 		}
 
 		var map = context.World.Map;
-		var enemies = context.RememberedEnemyBuildings.Select(frozen => map.CellContaining(frozen.CenterPosition)).ToArray();
+		var enemies = context.Intel.RememberedEnemyBuildings.Select(frozen => map.CellContaining(frozen.CenterPosition)).ToArray();
 		var avoid = context.Info.DefenseRadius * context.Info.DefenseRadius;
 		var from = this.scout.Location;
 
@@ -284,7 +284,7 @@ public class ArmyManager : IBotManager
 		var range = WDist.FromCells(context.Info.CrushRange).LengthSquared;
 		var locomotors = context.World.WorldActor.TraitsImplementing<Locomotor>().ToDictionary(locomotor => locomotor.Info.Name, locomotor => locomotor.Info.Crushes);
 
-		var victims = context.VisibleEnemies.Where(actor => actor.TraitsImplementing<ICrushable>().Any()).ToArray();
+		var victims = context.Intel.VisibleEnemies.Where(actor => actor.TraitsImplementing<ICrushable>().Any()).ToArray();
 
 		if (victims.Length == 0)
 			return;
@@ -326,7 +326,7 @@ public class ArmyManager : IBotManager
 		}
 
 		// Aircraft over the base cannot be chased by ground units; towers deal with them.
-		var intruders = context.VisibleEnemies.Where(actor => context.Roles.IsAny(actor.Info, Role.Combat | Role.Saboteur) && !context.Roles.Is(actor.Info, Role.Aircraft))
+		var intruders = context.Intel.VisibleEnemies.Where(actor => context.Roles.IsAny(actor.Info, Role.Combat | Role.Saboteur) && !context.Roles.Is(actor.Info, Role.Aircraft))
 			.Where(actor => InBase(actor.CenterPosition))
 			.ToArray();
 
@@ -341,7 +341,7 @@ public class ArmyManager : IBotManager
 				.Select(actor => actor.CenterPosition)
 				.ToArray();
 
-			intruders = context.VisibleEnemies.Where(actor => context.Roles.IsAny(actor.Info, Role.Combat | Role.Saboteur) && !context.Roles.Is(actor.Info, Role.Aircraft))
+			intruders = context.Intel.VisibleEnemies.Where(actor => context.Roles.IsAny(actor.Info, Role.Combat | Role.Saboteur) && !context.Roles.Is(actor.Info, Role.Aircraft))
 				.Where(actor => allied.Any(building => (building - actor.CenterPosition).HorizontalLengthSquared <= radius))
 				.ToArray();
 
@@ -389,7 +389,7 @@ public class ArmyManager : IBotManager
 		var range = context.Info.BunkerGuardRange * context.Info.BunkerGuardRange;
 		var locations = bases.Select(actor => actor.Location).ToArray();
 
-		foreach (var bunker in context.KnownNeutralBuildings.Where(actor => actor.TraitOrDefault<TechBunker>() != null))
+		foreach (var bunker in context.Intel.KnownNeutralBuildings.Where(actor => actor.TraitOrDefault<TechBunker>() != null))
 		{
 			if (uses == TechBunkerUsesType.Once
 				&& bunker.CanBeViewedByPlayer(context.Player)
@@ -397,7 +397,7 @@ public class ArmyManager : IBotManager
 				this.finishedBunkers.Add(bunker);
 		}
 
-		var bunkers = context.KnownNeutralBuildings.Where(actor => actor.TraitOrDefault<TechBunker>() != null && !this.finishedBunkers.Contains(actor))
+		var bunkers = context.Intel.KnownNeutralBuildings.Where(actor => actor.TraitOrDefault<TechBunker>() != null && !this.finishedBunkers.Contains(actor))
 			.Where(actor => locations.Any(location => (location - actor.Location).LengthSquared <= range))
 			.OrderBy(actor => locations.Min(location => (location - actor.Location).LengthSquared))
 			.ToArray();
@@ -428,7 +428,7 @@ public class ArmyManager : IBotManager
 			if (guards.Count == 0)
 				this.attackedBunkers.Remove(bunker);
 
-			var threat = context.HostileStrengthNear(bunker.CenterPosition, WDist.FromCells(context.Info.BunkerThreatRange));
+			var threat = context.Intel.HostileStrengthNear(bunker.CenterPosition, WDist.FromCells(context.Info.BunkerThreatRange));
 			var required = Math.Max(context.Info.BunkerGuardStrength, threat * context.Info.Confidence / 100);
 
 			if (threat == 0)
@@ -524,7 +524,7 @@ public class ArmyManager : IBotManager
 	private WPos Rally(BotContext context, Actor baseCenter)
 	{
 		var center = baseCenter.CenterPosition;
-		var enemy = context.EnemyTargets(center).FirstOrDefault();
+		var enemy = context.Intel.EnemyTargets(center).FirstOrDefault();
 
 		if (enemy == WPos.Zero)
 			return center;
@@ -532,7 +532,7 @@ public class ArmyManager : IBotManager
 		var direction = enemy - center;
 		var radius = WDist.FromCells(context.Info.DefenseRadius).LengthSquared;
 		var buildings = context.OwnWith(Role.Building).Select(actor => actor.CenterPosition).ToArray();
-		var patches = context.KnownOilPatches.Select(patch => patch.CenterPosition).ToArray();
+		var patches = context.Intel.KnownOilPatches.Select(patch => patch.CenterPosition).ToArray();
 		var extent = buildings.Where(building => (building - center).HorizontalLengthSquared <= radius)
 			.Select(building => (building - center).HorizontalLength)
 			.DefaultIfEmpty(0)
@@ -698,8 +698,8 @@ public class ArmyManager : IBotManager
 		// An oil field to expand to is cleared, not more: once no enemy is left there, the squad goes home.
 		if (this.clearing && this.goal is { } field)
 		{
-			var cleared = context.HostileStrengthNear(field, WDist.FromCells(context.Info.DefenseRadius)) == 0
-				&& !context.HasEnemyNear(field, context.Info.DefenseRadius);
+			var cleared = context.Intel.HostileStrengthNear(field, WDist.FromCells(context.Info.DefenseRadius)) == 0
+				&& !context.Intel.HasEnemyNear(field, context.Info.DefenseRadius);
 
 			if (cleared)
 			{
@@ -717,9 +717,9 @@ public class ArmyManager : IBotManager
 		}
 
 		// The chosen target first, then whatever enemy building is closest.
-		var target = this.goal != null && context.EnemyTargets(this.goal.Value).Any(position => (position - this.goal.Value).HorizontalLengthSquared <= WDist.FromCells(context.Info.DefenseRadius).LengthSquared)
+		var target = this.goal != null && context.Intel.EnemyTargets(this.goal.Value).Any(position => (position - this.goal.Value).HorizontalLengthSquared <= WDist.FromCells(context.Info.DefenseRadius).LengthSquared)
 			? this.goal
-			: context.EnemyTargets(center).Select(position => (WPos?)position).FirstOrDefault();
+			: context.Intel.EnemyTargets(center).Select(position => (WPos?)position).FirstOrDefault();
 
 		this.goal = target;
 
@@ -751,7 +751,7 @@ public class ArmyManager : IBotManager
 		if (joined != null && value > 0)
 		{
 			var goal = joined.AttackGoal!.Value;
-			var needed = (long)Math.Max(this.requiredStrength!.Value, context.EnemyStrengthAt(goal) - context.ReadyAirstrikes) * confidence / 100;
+			var needed = (long)Math.Max(this.requiredStrength!.Value, context.Intel.EnemyStrengthAt(goal) - context.ReadyAirstrikes) * confidence / 100;
 
 			if (value + joined.AttackValue >= needed)
 			{
@@ -763,7 +763,7 @@ public class ArmyManager : IBotManager
 		}
 
 		// An oil field enemies keep the bot from expanding to is fought for before enemy buildings of the same strength.
-		var candidates = context.KnownEnemyTargets().Select(known => (known.Target, known.Strength, known.Important, Clearing: false));
+		var candidates = context.Intel.KnownEnemyTargets().Select(known => (known.Target, known.Strength, known.Important, Clearing: false));
 
 		if (context.ContestedExpansion is { } contested)
 			candidates = candidates.Append((contested.Position, contested.Strength, false, true));
@@ -812,7 +812,7 @@ public class ArmyManager : IBotManager
 
 		var walker = this.squad.Where(actor => actor.Info.HasTraitInfo<MobileInfo>()).MinByOrDefault(actor => actor.Info.TraitInfo<MobileInfo>().Speed);
 
-		if (goal == null || walker == null || context.SafePath(walker, goal.Value, WDist.Zero) is not { } way)
+		if (goal == null || walker == null || context.Threats.SafePath(walker, goal.Value, WDist.Zero) is not { } way)
 			return;
 
 		var map = context.World.Map;
@@ -841,7 +841,7 @@ public class ArmyManager : IBotManager
 	private Func<Actor, bool> Spared(BotContext context)
 	{
 		var conquer = (context.World.WorldActor.TraitOrDefault<SaboteurUsage>()?.Usage ?? SaboteurUsageInfo.Default) == SaboteurUsageType.Conquer
-			&& (context.OwnWith(Role.Saboteur).Any() || context.Buildable(Role.Saboteur) != null);
+			&& (context.OwnWith(Role.Saboteur).Any() || context.Production.Buildable(Role.Saboteur) != null);
 
 		var ownHeadquarters = context.OwnWith(Role.BaseCenter | Role.Building).Select(actor => actor.CenterPosition).ToArray();
 		var nearby = WDist.FromCells(context.Info.OilClaimRange).LengthSquared;
@@ -868,7 +868,7 @@ public class ArmyManager : IBotManager
 	// there, defenses first.
 	private void ShootBuildings(BotContext context, Actor[] units)
 	{
-		var buildings = context.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, Role.Building)).ToArray();
+		var buildings = context.Intel.VisibleEnemies.Where(actor => context.Roles.Is(actor.Info, Role.Building)).ToArray();
 
 		if (buildings.Length == 0)
 			return;
@@ -901,7 +901,7 @@ public class ArmyManager : IBotManager
 	{
 		var range = WDist.FromCells(12).LengthSquared;
 		var spared = this.Spared(context);
-		var near = context.VisibleEnemies.Where(actor => (actor.CenterPosition - center).HorizontalLengthSquared <= range).ToArray();
+		var near = context.Intel.VisibleEnemies.Where(actor => (actor.CenterPosition - center).HorizontalLengthSquared <= range).ToArray();
 
 		var building = near.Where(actor => !context.Roles.Is(actor.Info, Role.Building) && actor.Info.HasTraitInfo<AttackBaseInfo>())
 				.MaxByOrDefault(actor => context.Cost(actor.Info))
