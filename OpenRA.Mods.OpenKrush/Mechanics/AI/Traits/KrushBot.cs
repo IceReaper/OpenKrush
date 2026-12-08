@@ -207,7 +207,7 @@ public class KrushBot : ConditionalTrait<KrushBotInfo>, IBotEnabled, IBotTick, I
 		this.superweapons = new();
 
 		// Order matters: earlier managers spend the money first.
-		this.managers = new IBotManager[] { new EconomyManager(), new OilManager(), new BaseManager(), new ResearchManager(), new SpecialistManager(), new ProductionManager(), this.superweapons, this.army };
+		this.managers = new IBotManager[] { new EconomyManager(), new OilManager(), new ExpansionManager(), new BaseManager(), new ResearchManager(), new SpecialistManager(), new ProductionManager(), this.superweapons, this.army };
 	}
 
 	void IBotTick.BotTick(IBot bot)

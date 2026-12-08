@@ -179,7 +179,7 @@ public class SpecialistManager : IBotManager
 
 		// Of enemy bases, the headquarters is worth taking: it lets the bot rebuild there. Next to a headquarters the bot
 		// already holds, another one is destroyed instead. Superweapons are always worth taking.
-		var ownHeadquarters = context.OwnWith(Role.BaseCenter | Role.Building).Select(actor => actor.CenterPosition).ToArray();
+		var ownHeadquarters = context.Bases().Select(actor => actor.CenterPosition).ToArray();
 		var nearby = WDist.FromCells(context.Info.OilClaimRange).LengthSquared;
 
 		bool Wanted(ActorInfo info, WPos position)

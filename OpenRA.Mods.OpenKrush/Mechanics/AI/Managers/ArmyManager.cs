@@ -91,7 +91,7 @@ public class ArmyManager : IBotManager
 		this.threats.RemoveAll(threat => threat.Tick + context.Info.ThinkInterval * 4 < context.World.WorldTick);
 		this.squad.RemoveAll(actor => actor.IsDead || !actor.IsInWorld);
 
-		var bases = context.OwnWith(Role.BaseCenter | Role.Building).ToArray();
+		var bases = context.Bases().ToArray();
 		var units = context.OwnWith(Role.Combat).Where(actor => !context.Reserved.Contains(actor)).ToArray();
 
 		this.Recover(context, units, bases);
@@ -843,7 +843,7 @@ public class ArmyManager : IBotManager
 		var conquer = (context.World.WorldActor.TraitOrDefault<SaboteurUsage>()?.Usage ?? SaboteurUsageInfo.Default) == SaboteurUsageType.Conquer
 			&& (context.OwnWith(Role.Saboteur).Any() || context.Production.Buildable(Role.Saboteur) != null);
 
-		var ownHeadquarters = context.OwnWith(Role.BaseCenter | Role.Building).Select(actor => actor.CenterPosition).ToArray();
+		var ownHeadquarters = context.Bases().Select(actor => actor.CenterPosition).ToArray();
 		var nearby = WDist.FromCells(context.Info.OilClaimRange).LengthSquared;
 
 		foreach (var spared in this.headquartersSpared.Keys.Where(actor => actor.IsDead || !actor.IsInWorld || actor.Owner == context.Player).ToArray())

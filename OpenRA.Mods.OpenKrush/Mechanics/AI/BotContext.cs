@@ -47,6 +47,12 @@ public sealed class BotContext
 	// a mobile base claims it, see BaseManager.
 	public (WPos Position, int Strength)? ContestedExpansion;
 
+	// Whether a free oil field or, for a full base, free space waits for a mobile base. Set by the ExpansionManager.
+	public bool ExpansionAvailable;
+
+	// When a building last did not fit into a base, see BasePlanner: a full base is a reason to expand even without oil.
+	public int LastNoSpace = int.MinValue;
+
 	// The value of the airstrikes ready to fly, see SuperweaponManager. With them ready, the army attacks right away
 	// if it has a chance at all; otherwise it sets AirstrikeAlone and the airstrikes fly on their own.
 	public int ReadyAirstrikes;
@@ -125,7 +131,7 @@ public sealed class BotContext
 			.SelectMany(group => group.OrderByDescending(this.Cost).Take(3))
 			.ToHashSet();
 
-		var baseCenter = this.OwnWith(BotRoles.Role.BaseCenter | BotRoles.Role.Building).MinByOrDefault(actor => actor.ActorID)
+		var baseCenter = this.Bases().MinByOrDefault(actor => actor.ActorID)
 			?? this.OwnWith(BotRoles.Role.MobileBase).MinByOrDefault(actor => actor.ActorID);
 
 		if (baseCenter != null)
@@ -134,6 +140,11 @@ public sealed class BotContext
 			this.BaseCenter = this.Player.HomeLocation;
 
 		this.OilSites.Update(this);
+	}
+
+	public IEnumerable<Actor> Bases()
+	{
+		return this.OwnWith(BotRoles.Role.BaseCenter | BotRoles.Role.Building);
 	}
 
 	public IEnumerable<Actor> OwnWith(BotRoles.Role role)

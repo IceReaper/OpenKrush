@@ -69,7 +69,7 @@ public class EconomyManager : IBotManager
 		var tankers = context.OwnWith(Role.Tanker).Count();
 		// Only derricks with a patch to go to will become drillrigs.
 		var derricks = context.DerricksOnTheirWay;
-		var bases = context.OwnWith(Role.BaseCenter | Role.Building).Count();
+		var bases = context.Bases().Count();
 
 		context.WorkingDrillrigs = Math.Min(powered, tankers);
 		context.TankersWanted = drillrigs.Where(context.IsPowered).Sum(context.TankersFor);

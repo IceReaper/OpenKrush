@@ -14,7 +14,9 @@
 namespace OpenRA.Mods.OpenKrush.Mechanics.AI.Managers;
 
 using Common.Traits;
+using Construction.Orders;
 using Docking;
+using Docking.Traits;
 using Docking.Orders;
 using Oil;
 using Oil.Activities;
@@ -34,6 +36,8 @@ public class OilManager : IBotManager
 
 	public void Tick(BotContext context)
 	{
+		this.SellDepletedDrillrigs(context);
+
 		foreach (var derrick in this.assignments.Keys.Where(actor => actor.IsDead || !actor.IsInWorld).ToArray())
 			this.Unassign(derrick);
 
@@ -211,7 +215,7 @@ public class OilManager : IBotManager
 	private static Actor? NearestUnexploredPatch(BotContext context, Actor derrick)
 	{
 		var range = context.Info.OilClaimRange * context.Info.OilClaimRange;
-		var origins = context.OwnWith(Role.BaseCenter | Role.Building).Select(actor => actor.Location).DefaultIfEmpty(derrick.Location).ToArray();
+		var origins = context.Bases().Select(actor => actor.Location).DefaultIfEmpty(derrick.Location).ToArray();
 
 		return context.World.ActorsHavingTrait<OilPatch>()
 			.Where(patch => !patch.IsDead && !context.Player.Shroud.IsExplored(patch.CenterPosition))
@@ -222,7 +226,7 @@ public class OilManager : IBotManager
 	private IEnumerable<Actor> FreePatches(BotContext context)
 	{
 		var range = context.Info.OilClaimRange * context.Info.OilClaimRange;
-		var bases = context.OwnWith(Role.BaseCenter | Role.Building).ToArray();
+		var bases = context.Bases().ToArray();
 		var drillrigs = context.OwnWith(Role.Drillrig).ToArray();
 
 		Actor Closest(Actor patch)
@@ -239,5 +243,18 @@ public class OilManager : IBotManager
 			.Where(patch => !context.Intel.HasEnemyNear(patch.CenterPosition))
 			.OrderBy(patch => drillrigs.Any(drillrig => (drillrig.Location - Closest(patch).Location).LengthSquared <= range) ? 1 : 0)
 			.ThenBy(patch => (Closest(patch).Location - patch.Location).LengthSquared);
+	}
+
+	private void SellDepletedDrillrigs(BotContext context)
+	{
+		foreach (var actor in context.OwnWith(Role.Drillrig))
+		{
+			var drillrig = actor.Trait<Drillrig>();
+			var dock = actor.TraitOrDefault<Dock>();
+
+			// A disabled dock means the drillrig is still under construction.
+			if (drillrig.Current <= 0 && dock is { IsTraitDisabled: false })
+				context.Bot.QueueOrder(new(SellOrderGenerator.Id, actor, false));
+		}
 	}
 }
