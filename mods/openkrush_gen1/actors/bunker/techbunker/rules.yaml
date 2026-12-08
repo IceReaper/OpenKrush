@@ -35,5 +35,3 @@ bunker_techbunker:
 		Name: actor-bunker-techbunker.name
 	TooltipDescription:
 		Description: actor-bunker-techbunker.description
-	Health:
-		HP: 3000
