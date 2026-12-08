@@ -73,23 +73,25 @@ public class RepositionsForLineOfFire : ITick, INotifyCreated
 		if (armament == null || !armament.ObstructedTarget.IsValidFor(self))
 			return;
 
-		this.nextAttempt = now + this.info.RetryDelay;
+		// Only an attack still running moves the unit: after a new order, the old target is forgotten. The attack may
+		// run inside another activity, like an attack move, and has children of its own, like the move into range:
+		// the move goes into the attack itself, queued there it starts once the unit stands in a cell again.
+		var attack = self.CurrentActivity?.ActivitiesImplementing<IActivityNotifyStanceChanged>().OfType<Activity>().FirstOrDefault();
+
 		armament.ResetObstruction();
+
+		if (attack == null)
+			return;
+
+		this.nextAttempt = now + this.info.RetryDelay;
 
 		var cell = this.FindSpot(self, armament);
 
 		if (cell == null)
 			return;
 
-		var move = this.mobile.MoveTo(cell.Value, 0);
-
-		// Moving as part of the attack keeps the attack going once the spot is reached. The attack may run inside
-		// another activity, like an attack move: queued there, the move would wait for the attack to end. The
-		// innermost running activity is the attack itself, its children run first.
-		if (self.CurrentActivity != null)
-			self.CurrentActivity.ActivitiesImplementing<Activity>().First().QueueChild(move);
-		else
-			self.QueueActivity(move);
+		// Moving as part of the attack keeps the attack going once the spot is reached.
+		attack.QueueChild(this.mobile.MoveTo(cell.Value, 0));
 	}
 
 	private CPos? FindSpot(Actor self, OffsetsArmament armament)
