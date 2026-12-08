@@ -56,9 +56,7 @@ public class AdvancedProductionQueue : ParallelProductionQueue
 				if (buildable == null)
 					return true;
 
-				if (buildable.BuildLimit > 0
-					&& buildable.BuildLimit
-					<= this.Actor.World.ActorsHavingTrait<Buildable>().Count(a => a.Info.Name == prod.Name && a.Owner == this.Actor.Owner))
+				if (buildable.BuildLimit > 0 && buildable.BuildLimit <= Buildable.Owned(this.Actor.Owner, prod.Name))
 					return false;
 
 				return this.ProducerHasRequirements(prod, buildable);
