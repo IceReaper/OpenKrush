@@ -52,6 +52,8 @@ public class TankerCycle : Activity, IDockingActivity
 		if (this.ChildActivity != null)
 			return false;
 
+		this.tanker.ForgetUnusable(self);
+
 		if (this.tanker.Current < this.tanker.Maximum)
 		{
 			this.tanker.PreferedDrillrig ??= OilUtils.GetMostUnderutilizedDrillrig(self.Owner, self.CenterPosition);

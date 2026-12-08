@@ -93,7 +93,13 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 
 	void ITick.Tick(Actor self)
 	{
-		// A destroyed or sold drillrig or power station is disposed: its traits can no longer be queried.
+		this.ForgetUnusable(self);
+	}
+
+	// A destroyed or sold drillrig or power station is disposed: its traits can no longer be queried. Activities tick
+	// before traits, so the tanker's activity checks this too before it uses them.
+	public void ForgetUnusable(Actor self)
+	{
 		if (this.PreferedDrillrig != null
 			&& (this.PreferedDrillrig.Disposed || !OilUtils.IsUsable(this.PreferedDrillrig, this.PreferedDrillrig.TraitOrDefault<Drillrig>())))
 		{
