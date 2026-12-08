@@ -1,4 +1,4 @@
-MapFormat: 11
+MapFormat: 12
 
 RequiresMod: openkrush_gen1
 
@@ -192,14 +192,6 @@ Actors:
 	Actor69: urban_trees_5
 		Owner: Neutral
 		Location: 45,5
-	Actor71: evolved_tower_rotarycannon
-		Owner: Creeps
-		Location: 43,10
-		TurretFacing: 539
-	Actor72: evolved_tower_rotarycannon
-		Owner: Creeps
-		Location: 52,10
-		TurretFacing: 491
 	Actor73: urban_buildings_28
 		Owner: Neutral
 		Location: 58,15

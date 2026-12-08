@@ -1,4 +1,4 @@
-MapFormat: 11
+MapFormat: 12
 
 RequiresMod: openkrush_gen1
 
@@ -558,8 +558,8 @@ Actors:
 	Actor593: survivors_vehicle_4x4pickup
 		Owner: Neutral
 		Location: 84,50
-		Facing: 404
 		TurretFacing: 0
+		Facing: 404
 	Actor594: highland_trees_15
 		Owner: Neutral
 		Location: 105,49
