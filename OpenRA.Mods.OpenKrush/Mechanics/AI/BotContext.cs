@@ -429,7 +429,9 @@ public sealed class BotContext
 	// remembers and the armed enemy units it sees, each reaching as far as its weapons plus a cell, or margin if that
 	// is further. Ways are judged as straight lines, the pathfinder's actual route may differ a bit. Returns the point
 	// to enter from, null to go straight, and the value of the firepower reaching the chosen way.
-	public (WPos? Via, long Exposure) SafestWay(WPos from, WPos goal, WDist margin)
+	// Known enemy towers and the enemy units in sight, with how far they reach: their weapon range and a cell more,
+	// at least margin. Keyed by what they are, so the threat layers can follow them.
+	private (object Key, WPos CenterPosition, long Reach, int Cost)[] Dangers(WDist margin)
 	{
 		long Reach(ActorInfo info)
 		{
@@ -438,13 +440,131 @@ public sealed class BotContext
 			return range == 0 ? 0 : Math.Max(range + 1024, margin.Length);
 		}
 
-		var dangers = this.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Reach: Reach(frozen.Info), Cost: this.Cost(frozen.Info)))
+		return this.RememberedEnemyBuildings.Select(frozen => ((object)frozen, frozen.CenterPosition, Reach: Reach(frozen.Info), Cost: this.Cost(frozen.Info)))
 			.Concat(
 				this.VisibleEnemies.Where(actor => !this.Roles.Is(actor.Info, BotRoles.Role.Building))
-					.Select(actor => (actor.CenterPosition, Reach: Reach(actor.Info), Cost: this.Cost(actor.Info)))
+					.Select(actor => ((object)actor, actor.CenterPosition, Reach: Reach(actor.Info), Cost: this.Cost(actor.Info)))
 			)
 			.Where(danger => danger.Reach > 0)
 			.ToArray();
+	}
+
+	// Per cell, the value of the known dangers reaching it. Each danger is stamped around the cell it stands in and
+	// only moved when it changes cell, appears or disappears, so the layer stays current at little cost.
+	private sealed class ThreatLayer
+	{
+		public readonly CellLayer<int> Layer;
+		public int Tick = -1;
+
+		private readonly Dictionary<object, (CPos Cell, long Reach, int Cost)> stamps = new();
+
+		public ThreatLayer(Map map)
+		{
+			this.Layer = new(map);
+		}
+
+		public void Update(Map map, (object Key, WPos CenterPosition, long Reach, int Cost)[] dangers)
+		{
+			var current = new Dictionary<object, (CPos Cell, long Reach, int Cost)>();
+
+			foreach (var danger in dangers)
+				current[danger.Key] = (map.CellContaining(danger.CenterPosition), danger.Reach, danger.Cost);
+
+			foreach (var (key, stamp) in this.stamps.ToArray())
+			{
+				if (current.TryGetValue(key, out var now) && now == stamp)
+					continue;
+
+				this.Stamp(map, stamp, -1);
+				this.stamps.Remove(key);
+			}
+
+			foreach (var (key, stamp) in current)
+			{
+				if (this.stamps.ContainsKey(key))
+					continue;
+
+				this.Stamp(map, stamp, 1);
+				this.stamps[key] = stamp;
+			}
+		}
+
+		private void Stamp(Map map, (CPos Cell, long Reach, int Cost) stamp, int sign)
+		{
+			var center = map.CenterOfCell(stamp.Cell);
+
+			foreach (var cell in map.FindTilesInCircle(stamp.Cell, (int)((stamp.Reach + 1023) / 1024)))
+			{
+				if ((map.CenterOfCell(cell) - center).HorizontalLengthSquared <= stamp.Reach * stamp.Reach)
+					this.Layer[cell] += sign * stamp.Cost;
+			}
+		}
+	}
+
+	private readonly Dictionary<int, ThreatLayer> threats = new();
+
+	// Kept per margin and brought up to date at most once per tick.
+	public CellLayer<int> Threat(WDist margin)
+	{
+		if (!this.threats.TryGetValue(margin.Length, out var threat))
+			this.threats[margin.Length] = threat = new(this.World.Map);
+
+		if (threat.Tick != this.World.WorldTick)
+		{
+			threat.Update(this.World.Map, this.Dangers(margin));
+			threat.Tick = this.World.WorldTick;
+		}
+
+		return threat.Layer;
+	}
+
+	// The way the actor walks to the target, around known dangers wherever the map allows it, and the strongest
+	// danger it still passes. Cells in reach of a danger cost the pathfinder far more than any detour.
+	public (CPos[] Path, int Exposure)? SafePath(Actor actor, Actor target, WDist margin)
+	{
+		var threat = this.Threat(margin);
+		var map = this.World.Map;
+
+		int Cost(CPos cell)
+		{
+			return threat.Contains(cell) && threat[cell] > 0 ? 5000 + threat[cell] / 10 : 0;
+		}
+
+		// Buildings are entered from their edge: any cell around their footprint will do.
+		var targets = map.FindTilesInAnnulus(map.CellContaining(target.CenterPosition), 1, 4);
+		var path = this.World.WorldActor.Trait<IPathFinder>().FindPathToTargetCells(actor, actor.Location, targets, BlockedByActor.Immovable, Cost);
+
+		if (path.Count == 0)
+			return null;
+
+		path.Reverse();
+
+		return (path.ToArray(), this.Exposure(path, margin));
+	}
+
+	// The strongest danger reaching the path.
+	public int Exposure(IEnumerable<CPos> path, WDist margin)
+	{
+		var threat = this.Threat(margin);
+
+		return path.Where(threat.Contains).Select(cell => threat[cell]).DefaultIfEmpty(0).Max();
+	}
+
+	// Follows the path cell by cell from waypoint to waypoint: a single move would let the pathfinder take the
+	// shortest way, straight through the dangers. Further orders are queued after it, when it returns true.
+	public bool MoveAlong(Actor subject, CPos[] path)
+	{
+		const int Step = 6;
+
+		for (var i = Step; i < path.Length; i += Step)
+			this.Order("Move", subject, Target.FromCell(this.World, path[i]), i > Step);
+
+		return path.Length > Step;
+	}
+
+	public (WPos? Via, long Exposure) SafestWay(WPos from, WPos goal, WDist margin)
+	{
+		var dangers = this.Dangers(margin);
 
 		long Exposure(WPos start, WPos end)
 		{

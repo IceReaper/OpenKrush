@@ -32,6 +32,13 @@ public class SpecialistManager : IBotManager
 	private readonly Dictionary<Actor, Actor> technicianBunkers = new();
 	private readonly List<(Actor Saboteur, Actor Target)> sabotaging = new();
 
+	// Specialists on their way, checked now and then: enemies showing up on the way send them around or home.
+	private readonly Dictionary<Actor, (Actor Target, string Order, CPos[] Path, int NextCheck)> routes = new();
+	private readonly Dictionary<Actor, int> nextSearch = new();
+
+	private const int RouteCheckInterval = 25 * 2;
+	private const int SearchInterval = 25 * 5;
+
 	public void Tick(BotContext context)
 	{
 		var usage = context.World.WorldActor.TraitOrDefault<TechBunkerUsage>()?.Usage ?? TechBunkerUsageInfo.Default;
@@ -44,6 +51,70 @@ public class SpecialistManager : IBotManager
 
 		this.Technicians(context, usage == TechBunkerUsageType.Technician ? bunkers : Array.Empty<Actor>());
 		this.Saboteurs(context);
+		this.CheckRoutes(context);
+	}
+
+	private void Send(BotContext context, Actor unit, Actor target, string order, CPos[] path)
+	{
+		var moved = context.MoveAlong(unit, path);
+		context.Order(order, unit, Target.FromActor(target), moved);
+		this.routes[unit] = (target, order, path, context.World.WorldTick + SpecialistManager.RouteCheckInterval);
+	}
+
+	// A path searched once in a while per specialist: the search covers the whole map.
+	private bool MaySearch(BotContext context, Actor unit)
+	{
+		if (this.nextSearch.TryGetValue(unit, out var tick) && context.World.WorldTick < tick)
+			return false;
+
+		this.nextSearch[unit] = context.World.WorldTick + SpecialistManager.SearchInterval;
+
+		return true;
+	}
+
+	private void CheckRoutes(BotContext context)
+	{
+		var safety = WDist.FromCells(context.Info.SaboteurSafety);
+
+		foreach (var unit in this.nextSearch.Keys.Where(actor => actor.IsDead || !actor.IsInWorld).ToArray())
+			this.nextSearch.Remove(unit);
+
+		foreach (var (unit, route) in this.routes.ToArray())
+		{
+			if (unit.IsDead || !unit.IsInWorld || unit.IsIdle || route.Target.IsDead || !route.Target.IsInWorld)
+			{
+				this.routes.Remove(unit);
+
+				continue;
+			}
+
+			if (context.World.WorldTick < route.NextCheck)
+				continue;
+
+			this.routes[unit] = route with { NextCheck = context.World.WorldTick + SpecialistManager.RouteCheckInterval };
+
+			var at = Array.IndexOf(route.Path, route.Path.MinBy(cell => (cell - unit.Location).LengthSquared));
+
+			if (context.Exposure(route.Path.Skip(at), safety) == 0)
+				continue;
+
+			if (context.SafePath(unit, route.Target, safety) is { Exposure: 0 } way)
+			{
+				this.Send(context, unit, route.Target, route.Order, way.Path);
+
+				continue;
+			}
+
+			// No safe way left: back home, the next try waits for the army to clear the way.
+			this.routes.Remove(unit);
+			this.sabotaging.RemoveAll(pair => pair.Saboteur == unit);
+			this.technicianBunkers.Remove(unit);
+
+			if (context.BaseCenter is { } home)
+				context.Move(unit, context.World.Map.CenterOfCell(home));
+			else
+				context.Order("Stop", unit, Target.Invalid);
+		}
 	}
 
 	private void Technicians(BotContext context, Actor[] bunkers)
@@ -136,34 +207,45 @@ public class SpecialistManager : IBotManager
 
 		foreach (var saboteur in saboteurs.Where(actor => actor.IsIdle && this.sabotaging.All(pair => pair.Saboteur != actor)))
 		{
+			if (!this.MaySearch(context, saboteur))
+				continue;
+
 			var pick = targets.Where(actor => this.sabotaging.Count(pair => pair.Target == actor) < context.Info.SaboteursPerTarget)
 				.Where(actor => SaboteurUtils.CanEnter(saboteur, actor, out _))
 				.OrderBy(actor => SpecialistManager.SabotagePriority(context, actor.Info))
 				.ThenBy(actor => (actor.Location - saboteur.Location).LengthSquared)
-				.Select(actor => (Target: actor, Way: context.SafestWay(saboteur.CenterPosition, actor.CenterPosition, safety)))
-				.FirstOrDefault(candidate => candidate.Way.Exposure == 0);
+				.Select(actor => (Target: actor, Way: context.SafePath(saboteur, actor, safety)))
+				.FirstOrDefault(candidate => candidate.Way is { Exposure: 0 });
 
-			if (pick.Target == null)
+			if (pick.Way is not { } way)
 				continue;
 
 			this.sabotaging.Add((saboteur, pick.Target));
-
-			if (pick.Way.Via is { } via)
-			{
-				context.Move(saboteur, via);
-				context.Order(SaboteurEnterOrderTargeter.Id, saboteur, Target.FromActor(pick.Target), true);
-			}
-			else
-				context.Order(SaboteurEnterOrderTargeter.Id, saboteur, Target.FromActor(pick.Target));
+			this.Send(context, saboteur, pick.Target, SaboteurEnterOrderTargeter.Id, way.Path);
 		}
 	}
 
+	// Far away, the way leads around enemies, or the unit waits until there is one.
 	private void SendTo(BotContext context, Actor unit, Actor target, string order, CanEnterCheck canEnter)
 	{
-		if (target.CanBeViewedByPlayer(context.Player) && canEnter(unit, target, out _))
-			context.Order(order, unit, Target.FromActor(target));
-		else if ((unit.CenterPosition - target.CenterPosition).HorizontalLengthSquared > WDist.FromCells(3).LengthSquared)
-			context.Move(unit, target.CenterPosition);
+		var far = (unit.CenterPosition - target.CenterPosition).HorizontalLengthSquared > WDist.FromCells(3).LengthSquared;
+		var enter = target.CanBeViewedByPlayer(context.Player) && canEnter(unit, target, out _);
+
+		if (!far)
+		{
+			if (enter)
+				context.Order(order, unit, Target.FromActor(target));
+
+			return;
+		}
+
+		if (!this.MaySearch(context, unit) || context.SafePath(unit, target, WDist.FromCells(context.Info.SaboteurSafety)) is not { Exposure: 0 } way)
+			return;
+
+		if (enter)
+			this.Send(context, unit, target, order, way.Path);
+		else
+			context.MoveAlong(unit, way.Path);
 	}
 
 	private delegate bool CanEnterCheck(Actor source, Actor target, out bool blocked);
