@@ -62,6 +62,9 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Ticks at least between two mobile bases.")]
 	public readonly int ExpansionDelay = 25 * 20;
 
+	[Desc("Ticks after losing the last base center before a new one is placed next to the remaining buildings.")]
+	public readonly int BaseCenterRebuildDelay = 25 * 5;
+
 	[Desc("Mobile bases on their way to new oil at the same time, with plenty of money. One per SurplusCash spendable.")]
 	public readonly int MaximumParallelExpansions = 3;
 

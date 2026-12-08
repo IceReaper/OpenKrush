@@ -44,6 +44,7 @@ public class BaseManager : IBotManager
 	// over and over. A full base is also a reason to expand, even without oil to expand to.
 	private readonly Dictionary<(Actor Base, ActorInfo Building), int> noSpace = new();
 	private int lastNoSpace = int.MinValue;
+	private int? baseCenterLost;
 
 	public void Tick(BotContext context)
 	{
@@ -242,7 +243,13 @@ public class BaseManager : IBotManager
 		var bases = this.Bases(context).ToArray();
 
 		if (bases.Length == 0)
+		{
+			this.RebuildBaseCenter(context);
+
 			return;
+		}
+
+		this.baseCenterLost = null;
 
 		foreach (var queue in context.Player.PlayerActor.TraitsImplementing<SelfConstructingProductionQueue>())
 		{
@@ -294,6 +301,56 @@ public class BaseManager : IBotManager
 					context.OilSites.Placed(forDrillrig, placed, context.World.WorldTick);
 
 				break;
+			}
+		}
+	}
+
+	// Any building can construct a base center. Without one, nothing else gets built: a new one goes where the most
+	// buildings remain, as that is where the base was.
+	private void RebuildBaseCenter(BotContext context)
+	{
+		var buildings = context.OwnWith(Role.Building).ToArray();
+
+		if (buildings.Length == 0)
+		{
+			this.baseCenterLost = null;
+
+			return;
+		}
+
+		this.baseCenterLost ??= context.World.WorldTick;
+
+		if (context.World.WorldTick - this.baseCenterLost < context.Info.BaseCenterRebuildDelay)
+			return;
+
+		var radius = context.Info.DefenseRadius * context.Info.DefenseRadius;
+
+		var sites = buildings.OrderByDescending(building => buildings.Count(other => (other.Location - building.Location).LengthSquared <= radius))
+			.ToArray();
+
+		foreach (var queue in context.Player.PlayerActor.TraitsImplementing<SelfConstructingProductionQueue>())
+		{
+			if (!queue.Enabled || queue.Constructing > 0)
+				continue;
+
+			var baseCenter = queue.BuildableItems().Where(info => context.Roles.Is(info, Role.BaseCenter)).MinByOrDefault(context.Cost);
+
+			if (baseCenter == null)
+				continue;
+
+			var cost = context.Cost(baseCenter) / 2;
+
+			if (context.Spendable < cost)
+			{
+				context.Savings += cost;
+
+				return;
+			}
+
+			foreach (var site in sites)
+			{
+				if (this.Place(context, queue, baseCenter, site.Location, site) != null)
+					return;
 			}
 		}
 	}

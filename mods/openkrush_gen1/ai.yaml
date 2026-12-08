@@ -9,6 +9,7 @@ Player:
 		RequiresCondition: enable-ai
 		ThinkInterval: 30
 		ExpansionDelay: 600
+		BaseCenterRebuildDelay: 150
 		FullBaseMemory: 5400
 		ApproachInterval: 1800
 		ConquerTimeout: 2700
