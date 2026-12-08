@@ -35,6 +35,7 @@ Container@OBSERVER_WIDGETS:
 		Container@GAME_TIMER_BLOCK:
 			Logic: GameTimerLogic
 			X: (WINDOW_WIDTH - WIDTH) / 2
+			Y: 15
 			Width: 100
 			Height: 55
 			Children:
