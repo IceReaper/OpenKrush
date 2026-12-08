@@ -40,6 +40,12 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 	public Actor? PreferedDrillrig;
 	public Actor? PreferedPowerStation;
 
+	// Losing its drillrig, like when it runs dry, the tanker brings what it loaded to a power station before filling up
+	// anywhere else.
+	private bool unloadFirst;
+
+	public bool MustUnload => this.unloadFirst && this.Current > 0;
+
 	public Tanker(TankerInfo info)
 		: base(info)
 	{
@@ -59,6 +65,9 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 		var pullAmount = Math.Min(amount, this.Current);
 		this.Current -= pullAmount;
 
+		if (this.Current == 0)
+			this.unloadFirst = false;
+
 		return pullAmount;
 	}
 
@@ -75,6 +84,7 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 		if (target.TraitOrDefault<Drillrig>() != null)
 		{
 			this.PreferedDrillrig = target;
+			this.unloadFirst = false;
 			var tankerCycleDrillrig = new TankerCycle(self, this);
 			tankerCycleDrillrig.QueueChild(new Docking(self, this.PreferedDrillrig, this.PreferedDrillrig.TraitOrDefault<Dock>()));
 
@@ -106,6 +116,7 @@ public class Tanker : Dockable, IHaveOil, INotifyCreated, ITick
 			// When releasing the drillrig, we should also release the powerstation as another one might be the better pick.
 			this.PreferedDrillrig = null;
 			this.PreferedPowerStation = null;
+			this.unloadFirst = this.Current > 0;
 		}
 
 		if (this.PreferedPowerStation != null && this.PreferedPowerStation.Owner.RelationshipWith(self.Owner) != PlayerRelationship.Ally)

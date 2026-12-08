@@ -165,7 +165,7 @@ public class OilManager : IBotManager
 			{
 				var trait = tanker.Trait<Tanker>();
 
-				if (drillrigReady && trait.PreferedDrillrig != site.Drillrig)
+				if (drillrigReady && trait.PreferedDrillrig != site.Drillrig && !trait.MustUnload)
 					context.Order(DockOrderTargeter.Id, tanker, Target.FromActor(site.Drillrig));
 				else if (stationReady && trait.PreferedPowerStation != site.PowerStation && trait.Current > 0)
 					context.Order(DockOrderTargeter.Id, tanker, Target.FromActor(site.PowerStation));
@@ -199,7 +199,7 @@ public class OilManager : IBotManager
 		if (enemyDrillrigs.Length == 0)
 			return;
 
-		foreach (var tanker in context.OwnWith(Role.Tanker).Where(actor => actor.Trait<Tanker>().PreferedDrillrig == null))
+		foreach (var tanker in context.OwnWith(Role.Tanker).Where(actor => actor.Trait<Tanker>() is { PreferedDrillrig: null, MustUnload: false }))
 		{
 			var target = enemyDrillrigs.MinBy(drillrig => (drillrig.CenterPosition - tanker.CenterPosition).LengthSquared);
 			context.Order(DockOrderTargeter.Id, tanker, Target.FromActor(target));
