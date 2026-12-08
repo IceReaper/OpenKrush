@@ -1,4 +1,4 @@
-MapFormat: 11
+MapFormat: 12
 
 RequiresMod: openkrush_gen1
 
@@ -1939,14 +1939,6 @@ Actors:
 	Actor658: neutral_building_drillrig
 		Owner: Neutral
 		Location: 47,42
-	Actor648: evolved_tower_rotarycannon
-		Owner: Creeps
-		Location: 53,8
-		TurretFacing: 523
-	Actor649: evolved_tower_rotarycannon
-		Owner: Creeps
-		Location: 42,8
-		TurretFacing: 539
 	Actor660: desert_objects_13
 		Owner: Neutral
 		Location: 70,53

@@ -1,4 +1,4 @@
-MapFormat: 11
+MapFormat: 12
 
 RequiresMod: openkrush_gen1
 
@@ -1182,14 +1182,6 @@ Actors:
 	Actor451: oilpatch
 		Owner: Neutral
 		Location: 7,49
-	Actor454: evolved_tower_machinegunnest
-		Owner: Creeps
-		Location: 45,10
-		TurretFacing: 507
-	Actor455: evolved_tower_machinegunnest
-		Owner: Creeps
-		Location: 50,10
-		TurretFacing: 507
 	Actor456: urban_objects_18
 		Owner: Neutral
 		Location: 49,14
@@ -1208,14 +1200,6 @@ Actors:
 	Actor461: bunker_techbunker
 		Owner: Neutral
 		Location: 47,65
-	Actor462: evolved_tower_rotarycannon
-		Owner: Creeps
-		Location: 51,67
-		TurretFacing: 507
-	Actor463: evolved_tower_rotarycannon
-		Owner: Creeps
-		Location: 44,67
-		TurretFacing: 507
 	Actor464: neutral_building_drillrig
 		Owner: Neutral
 		Location: 47,47
