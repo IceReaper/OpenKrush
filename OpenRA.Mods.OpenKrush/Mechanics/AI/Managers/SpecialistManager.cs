@@ -98,7 +98,7 @@ public class SpecialistManager : IBotManager
 			if (context.Exposure(route.Path.Skip(at), safety) == 0)
 				continue;
 
-			if (context.SafePath(unit, route.Target, safety) is { Exposure: 0 } way)
+			if (context.SafePath(unit, route.Target.CenterPosition, safety) is { Exposure: 0 } way)
 			{
 				this.Send(context, unit, route.Target, route.Order, way.Path);
 
@@ -214,7 +214,7 @@ public class SpecialistManager : IBotManager
 				.Where(actor => SaboteurUtils.CanEnter(saboteur, actor, out _))
 				.OrderBy(actor => SpecialistManager.SabotagePriority(context, actor.Info))
 				.ThenBy(actor => (actor.Location - saboteur.Location).LengthSquared)
-				.Select(actor => (Target: actor, Way: context.SafePath(saboteur, actor, safety)))
+				.Select(actor => (Target: actor, Way: context.SafePath(saboteur, actor.CenterPosition, safety)))
 				.FirstOrDefault(candidate => candidate.Way is { Exposure: 0 });
 
 			if (pick.Way is not { } way)
@@ -239,7 +239,7 @@ public class SpecialistManager : IBotManager
 			return;
 		}
 
-		if (!this.MaySearch(context, unit) || context.SafePath(unit, target, WDist.FromCells(context.Info.SaboteurSafety)) is not { Exposure: 0 } way)
+		if (!this.MaySearch(context, unit) || context.SafePath(unit, target.CenterPosition, WDist.FromCells(context.Info.SaboteurSafety)) is not { Exposure: 0 } way)
 			return;
 
 		if (enter)

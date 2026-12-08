@@ -520,7 +520,7 @@ public sealed class BotContext
 
 	// The way the actor walks to the target, around known dangers wherever the map allows it, and the strongest
 	// danger it still passes. Cells in reach of a danger cost the pathfinder far more than any detour.
-	public (CPos[] Path, int Exposure)? SafePath(Actor actor, Actor target, WDist margin)
+	public (CPos[] Path, int Exposure)? SafePath(Actor actor, WPos target, WDist margin)
 	{
 		var threat = this.Threat(margin);
 		var map = this.World.Map;
@@ -531,7 +531,7 @@ public sealed class BotContext
 		}
 
 		// Buildings are entered from their edge: any cell around their footprint will do.
-		var targets = map.FindTilesInAnnulus(map.CellContaining(target.CenterPosition), 1, 4);
+		var targets = map.FindTilesInAnnulus(map.CellContaining(target), 1, 4);
 		var path = this.World.WorldActor.Trait<IPathFinder>().FindPathToTargetCells(actor, actor.Location, targets, BlockedByActor.Immovable, Cost);
 
 		if (path.Count == 0)
@@ -560,54 +560,6 @@ public sealed class BotContext
 			this.Order("Move", subject, Target.FromCell(this.World, path[i]), i > Step);
 
 		return path.Length > Step;
-	}
-
-	public (WPos? Via, long Exposure) SafestWay(WPos from, WPos goal, WDist margin)
-	{
-		var dangers = this.Dangers(margin);
-
-		long Exposure(WPos start, WPos end)
-		{
-			return dangers.Where(danger => BotContext.DistanceSquaredToSegment(danger.CenterPosition, start, end) <= danger.Reach * danger.Reach)
-				.Sum(danger => (long)danger.Cost);
-		}
-
-		var direct = (goal - from).HorizontalLength;
-		var best = (Via: (WPos?)null, Exposure: Exposure(from, goal), Length: (long)direct);
-		var radius = WDist.FromCells(this.Info.DefenseRadius + 3).Length;
-		var map = this.World.Map;
-
-		for (var i = 0; i < 16; i++)
-		{
-			var point = goal + new WVec(0, -radius, 0).Rotate(WRot.FromYaw(new(i * 64)));
-
-			if (!map.Contains(map.CellContaining(point)))
-				continue;
-
-			var length = (long)(point - from).HorizontalLength + radius;
-
-			if (length > 2L * direct)
-				continue;
-
-			var exposure = Exposure(from, point) + Exposure(point, goal);
-
-			if (exposure < best.Exposure || (exposure == best.Exposure && length < best.Length))
-				best = (point, exposure, length);
-		}
-
-		return (best.Via, best.Exposure);
-	}
-
-	private static long DistanceSquaredToSegment(WPos point, WPos start, WPos end)
-	{
-		var segment = end - start;
-		var offset = point - start;
-		var length = (long)segment.X * segment.X + (long)segment.Y * segment.Y;
-		var t = length == 0 ? 0 : Math.Clamp(((long)offset.X * segment.X + (long)offset.Y * segment.Y) * 1024 / length, 0, 1024);
-		var dx = offset.X - segment.X * t / 1024;
-		var dy = offset.Y - segment.Y * t / 1024;
-
-		return dx * dx + dy * dy;
 	}
 
 	public IEnumerable<SuperweaponManager> AlliedSuperweapons()

@@ -60,7 +60,7 @@ public class ArmyManager : IBotManager
 	private int lastAttack;
 	private int? requiredStrength;
 	private WPos? goal;
-	private WPos? breach;
+	private readonly Queue<WPos> route = new();
 	private WPos? squadTarget;
 	private Actor? focus;
 	private Actor? scout;
@@ -662,7 +662,7 @@ public class ArmyManager : IBotManager
 				return;
 
 			this.phase = AttackPhase.Attacking;
-			this.breach = this.goal == null ? null : context.SafestWay(center, this.goal.Value, WDist.Zero).Via;
+			this.PlanRoute(context, this.goal);
 		}
 
 		var speed = this.squad.Select(actor => actor.Info.TraitInfoOrDefault<MobileInfo>()?.Speed ?? 0).Where(value => value > 0).DefaultIfEmpty(0).Min();
@@ -671,23 +671,24 @@ public class ArmyManager : IBotManager
 		if (this.FocusFire(context, center))
 			return;
 
-		if (this.breach != null)
+		// The way in leads along the waypoints, around the defenses the bot knows, to the least defended side.
+		while (this.route.TryPeek(out var waypoint) && (waypoint - center).HorizontalLengthSquared <= WDist.FromCells(4).LengthSquared)
 		{
-			if ((this.breach.Value - center).HorizontalLengthSquared > WDist.FromCells(4).LengthSquared)
-			{
-				if (this.squadTarget == this.breach && this.squad.Any(actor => !actor.IsIdle))
-					return;
-
-				this.squadTarget = this.breach;
-
-				foreach (var unit in this.squad)
-					context.AttackMove(unit, this.breach.Value);
-
-				return;
-			}
-
-			this.breach = null;
+			this.route.Dequeue();
 			this.squadTarget = null;
+		}
+
+		if (this.route.TryPeek(out var next))
+		{
+			if (this.squadTarget == next && this.squad.Any(actor => !actor.IsIdle))
+				return;
+
+			this.squadTarget = next;
+
+			foreach (var unit in this.squad)
+				context.AttackMove(unit, next);
+
+			return;
 		}
 
 		if (this.squadTarget != null && this.squad.Any(actor => !actor.IsIdle))
@@ -770,6 +771,31 @@ public class ArmyManager : IBotManager
 		}
 
 		return Attacking.No;
+	}
+
+	// Waypoints along the path of least resistance, see BotContext.Threat, up to where the goal's own defenses begin:
+	// the squad reaches the goal from its weakest side instead of fighting its way through everything in between.
+	private void PlanRoute(BotContext context, WPos? goal)
+	{
+		this.route.Clear();
+
+		var walker = this.squad.Where(actor => actor.Info.HasTraitInfo<MobileInfo>()).MinByOrDefault(actor => actor.Info.TraitInfo<MobileInfo>().Speed);
+
+		if (goal == null || walker == null || context.SafePath(walker, goal.Value, WDist.Zero) is not { } way)
+			return;
+
+		var map = context.World.Map;
+		var defended = WDist.FromCells(context.Info.DefenseRadius).LengthSquared;
+
+		for (var i = 8; i < way.Path.Length; i += 8)
+		{
+			var position = map.CenterOfCell(way.Path[i]);
+
+			if ((position - goal.Value).HorizontalLengthSquared <= defended)
+				break;
+
+			this.route.Enqueue(position);
+		}
 	}
 
 	// The share of the known hostile strength, in percent, the bot wants to bring along. Right after an attack it wants
@@ -878,7 +904,7 @@ public class ArmyManager : IBotManager
 		this.squadTarget = null;
 		this.focus = null;
 		this.goal = null;
-		this.breach = null;
+		this.route.Clear();
 		context.Approach = null;
 
 		if (bases.Length == 0)
