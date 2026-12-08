@@ -25,20 +25,46 @@ public class SuperweaponManager : IBotManager
 {
 	private readonly Dictionary<string, int> readySince = new();
 
-	// Where this bot's airstrikes went recently: allied bots never strike the same spot at the same time, a second
-	// strike on what the first one destroys would be wasted.
+	// Where this bot's airstrikes went recently. A single airstrike does not destroy a tower: allied bots send theirs
+	// at the same spot until AirstrikesPerTarget struck there, further ones would be wasted and go elsewhere.
 	private readonly List<(WPos Target, int Tick)> strikes = new();
 
-	private static bool Reserved(BotContext context, WPos position)
+	private IEnumerable<WPos> RecentStrikes(BotContext context)
+	{
+		return context.AlliedSuperweapons()
+			.Prepend(this)
+			.SelectMany(manager => manager.strikes)
+			.Where(strike => context.World.WorldTick - strike.Tick < context.Info.AirstrikeReservation)
+			.Select(strike => strike.Target);
+	}
+
+	private int StrikesAt(BotContext context, WPos position)
 	{
 		var range = WDist.FromCells(5).LengthSquared;
 
-		return context.AlliedSuperweapons()
-			.Any(
-				ally => ally.strikes.Any(
-					strike => context.World.WorldTick - strike.Tick < context.Info.AirstrikeReservation && (strike.Target - position).HorizontalLengthSquared <= range
-				)
-			);
+		return this.RecentStrikes(context).Count(target => (target - position).HorizontalLengthSquared <= range);
+	}
+
+	private bool Reserved(BotContext context, WPos position)
+	{
+		return this.StrikesAt(context, position) >= context.Info.AirstrikesPerTarget;
+	}
+
+	// A recent strike still short of its partners, at a spot where the enemy still stands.
+	private WPos? OpenStrike(BotContext context)
+	{
+		var range = WDist.FromCells(2).LengthSquared;
+
+		bool EnemyAt(WPos target)
+		{
+			return context.VisibleEnemies.Any(actor => (actor.CenterPosition - target).HorizontalLengthSquared <= range)
+				|| context.RememberedEnemyBuildings.Any(frozen => (frozen.CenterPosition - target).HorizontalLengthSquared <= range);
+		}
+
+		return this.RecentStrikes(context)
+			.Where(target => !this.Reserved(context, target) && EnemyAt(target))
+			.Select(target => (WPos?)target)
+			.FirstOrDefault();
 	}
 
 	private void Strike(BotContext context, SupportPowerInstance power, Actor manager, WPos target)
@@ -61,6 +87,14 @@ public class SuperweaponManager : IBotManager
 
 		foreach (var power in manager.Powers.Values.Where(power => power.Ready && !power.Disabled))
 		{
+			if (power.Info is AirstrikePowerInfo && this.OpenStrike(context) is { } partner)
+			{
+				this.readySince.Remove(power.Key);
+				this.Strike(context, power, manager.Self, partner);
+
+				continue;
+			}
+
 			var alone = false;
 
 			if (power.Info is AirstrikePowerInfo airstrike && power.Instances.FirstOrDefault()?.Self is { IsInWorld: true } airfield)
@@ -72,7 +106,7 @@ public class SuperweaponManager : IBotManager
 				{
 					context.ReadyAirstrikes += context.World.Map.Rules.Actors[airstrike.UnitType].TraitInfoOrDefault<ValuedInfo>()?.Cost * airstrike.SquadSize ?? 0;
 
-					var strike = SuperweaponManager.TimedStrike(context, airstrike, airfield);
+					var strike = this.TimedStrike(context, airstrike, airfield);
 
 					if (strike == null)
 						continue;
@@ -86,7 +120,7 @@ public class SuperweaponManager : IBotManager
 
 			this.readySince.Remove(power.Key);
 
-			var target = alone ? SuperweaponManager.FindAirstrikeTarget(context) : SuperweaponManager.FindTarget(context);
+			var target = alone ? this.FindAirstrikeTarget(context) : this.FindTarget(context);
 
 			if (target == null)
 				return;
@@ -97,7 +131,7 @@ public class SuperweaponManager : IBotManager
 
 	// The enemy defense closest to the approaching army near its goal, once the bombers would arrive AirstrikeLead before
 	// the army does. Airstrikes fly in from beyond the map edge behind their airfield, see AdvancedAirstrikePower.
-	private static WPos? TimedStrike(BotContext context, AirstrikePowerInfo airstrike, Actor airfield)
+	private WPos? TimedStrike(BotContext context, AirstrikePowerInfo airstrike, Actor airfield)
 	{
 		if (context.Approach is not { } approach)
 			return null;
@@ -106,7 +140,7 @@ public class SuperweaponManager : IBotManager
 
 		var defense = context.VisibleEnemies.Where(actor => actor.Info.HasTraitInfo<AttackBaseInfo>()).Select(actor => actor.CenterPosition)
 			.Concat(context.RememberedEnemyBuildings.Where(frozen => frozen.Info.HasTraitInfo<AttackBaseInfo>()).Select(frozen => frozen.CenterPosition))
-			.Where(position => (position - approach.Goal).HorizontalLengthSquared <= range && !SuperweaponManager.Reserved(context, position))
+			.Where(position => (position - approach.Goal).HorizontalLengthSquared <= range && !this.Reserved(context, position))
 			.Select(position => (WPos?)position)
 			.MinByOrDefault(position => (position!.Value - approach.From).HorizontalLengthSquared);
 
@@ -127,7 +161,7 @@ public class SuperweaponManager : IBotManager
 	}
 
 	// Towers stop attacks, so they go first. Without towers known, a strong army is worth it, else any building.
-	private static WPos? FindAirstrikeTarget(BotContext context)
+	private WPos? FindAirstrikeTarget(BotContext context)
 	{
 		var towers = context.RememberedEnemyBuildings.Where(frozen => context.Roles.Is(frozen.Info, BotRoles.Role.Defense))
 			.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info)))
@@ -139,22 +173,22 @@ public class SuperweaponManager : IBotManager
 
 		var buildings = context.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))).ToArray();
 
-		return SuperweaponManager.BestSpot(context, towers, 1)
-			?? SuperweaponManager.BestSpot(context, armies, context.Info.AirstrikeArmyValue)
-			?? SuperweaponManager.BestSpot(context, buildings, 1);
+		return this.BestSpot(context, towers, 1)
+			?? this.BestSpot(context, armies, context.Info.AirstrikeArmyValue)
+			?? this.BestSpot(context, buildings, 1);
 	}
 
-	private static WPos? FindTarget(BotContext context)
+	private WPos? FindTarget(BotContext context)
 	{
 		var spots = context.VisibleEnemies.Select(actor => (actor.CenterPosition, Value: context.Cost(actor.Info)))
 			.Concat(context.RememberedEnemyBuildings.Select(frozen => (frozen.CenterPosition, Value: context.Cost(frozen.Info))))
 			.ToArray();
 
-		return SuperweaponManager.BestSpot(context, spots, 500);
+		return this.BestSpot(context, spots, 500);
 	}
 
 	// The spot where the most value stands close together, at least minimum, away from own and allied actors.
-	private static WPos? BestSpot(BotContext context, (WPos CenterPosition, int Value)[] spots, int minimum)
+	private WPos? BestSpot(BotContext context, (WPos CenterPosition, int Value)[] spots, int minimum)
 	{
 		var friends = context.World.Actors.Where(
 				actor => actor.IsInWorld && !actor.IsDead && actor.Owner.IsAlliedWith(context.Player) && context.Roles.IsAny(actor.Info, BotRoles.Role.Combat | BotRoles.Role.Building)
@@ -165,7 +199,7 @@ public class SuperweaponManager : IBotManager
 		var radius = WDist.FromCells(3).LengthSquared;
 
 		return spots.Where(spot => friends.All(friend => (friend - spot.CenterPosition).HorizontalLengthSquared > radius * 4))
-			.Where(spot => !SuperweaponManager.Reserved(context, spot.CenterPosition))
+			.Where(spot => !this.Reserved(context, spot.CenterPosition))
 			.Select(spot => (spot.CenterPosition, Value: spots.Where(other => (other.CenterPosition - spot.CenterPosition).HorizontalLengthSquared <= radius).Sum(other => other.Value)))
 			.Where(spot => spot.Value >= minimum)
 			.Select(spot => ((WPos, int)?)spot)

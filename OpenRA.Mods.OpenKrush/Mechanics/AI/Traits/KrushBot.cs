@@ -133,8 +133,12 @@ public class KrushBotInfo : ConditionalTraitInfo
 	[Desc("Ticks an attack spares an enemy headquarters for saboteurs before shooting it down anyway.")]
 	public readonly int ConquerTimeout = 25 * 90;
 
-	[Desc("Ticks an airstrike's target stays reserved for it: allied bots strike elsewhere meanwhile.")]
+	[Desc("Ticks an airstrike's target stays reserved: allied bots join it until AirstrikesPerTarget struck there,",
+		"then strike elsewhere.")]
 	public readonly int AirstrikeReservation = 25 * 30;
+
+	[Desc("Airstrikes allied bots send at the same target. Two are needed to destroy a tower.")]
+	public readonly int AirstrikesPerTarget = 2;
 
 	[Desc("Value of visible enemy units close together worth an airstrike flying alone, when no towers are known.")]
 	public readonly int AirstrikeArmyValue = 1500;
