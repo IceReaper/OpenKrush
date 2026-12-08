@@ -18,7 +18,7 @@ using OpenRA.Traits;
 
 // Fires every charged support power at the most valuable spot of the enemy the bot knows of: buildings it saw,
 // even under fog, and the units it sees right now. Spots near own or allied actors are spared.
-// Airstrikes are tactical: a ready one makes the army attack, see ArmyManager.WantsToAttack, and hits the defense the
+// Airstrikes are tactical: a ready one makes the army attack, see AttackSquad.WantsToAttack, and hits the defense the
 // army runs into shortly before it arrives, so it breaks through right there. When the army has no chance, it flies
 // alone: at towers first, then at strong armies, then at anything else.
 public class SuperweaponManager : IBotManager

@@ -44,7 +44,7 @@ public sealed class BotContext
 	public (WPos From, WPos Goal, int Speed)? Approach;
 
 	// The least guarded oil field enemies hold the bot off from, while no free one is left: the army clears it, then
-	// a mobile base claims it, see BaseManager.
+	// a mobile base claims it, see ExpansionManager.
 	public (WPos Position, int Strength)? ContestedExpansion;
 
 	// Whether a free oil field or, for a full base, free space waits for a mobile base. Set by the ExpansionManager.
@@ -58,7 +58,7 @@ public sealed class BotContext
 	public int ReadyAirstrikes;
 	public bool AirstrikeAlone;
 
-	// Tech bunkers no known hostile firepower defends any more, see ArmyManager.GuardBunkers: technicians go only there.
+	// Tech bunkers no known hostile firepower defends any more, see BunkerGuards: technicians go only there.
 	public readonly HashSet<Actor> SecuredBunkers = new();
 
 	public CPos? BaseCenter;
