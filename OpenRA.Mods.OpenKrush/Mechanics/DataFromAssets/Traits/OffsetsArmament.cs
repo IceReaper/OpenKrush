@@ -56,7 +56,7 @@ public class OffsetsArmament : Armament
 	}
 
 	// The first tick of the current streak of shots held back by something in the way, or -1.
-	private ((CPos Self, CPos Target) Cells, int Tick, bool Obstructed)? obstructionCache;
+	private ((CPos Self, CPos Target) Cells, Actor? Target, int Tick, bool Obstructed)? obstructionCache;
 
 	public int ObstructedSince { get; private set; } = -1;
 
@@ -86,17 +86,23 @@ public class OffsetsArmament : Armament
 	}
 
 	// A unit waiting for a clear line checks it every tick its weapon is ready. While neither it nor the target
-	// moved to another cell, the answer stays the same: check again only now and then.
+	// moved to another cell, the answer stays the same: check again only now and then. The target actor is part of
+	// the key: a unit docked in a building shares its cell, but the building is never in the way of itself.
 	private bool IsObstructed(Actor self, in Target target)
 	{
 		var map = self.World.Map;
 		var cells = (map.CellContaining(self.CenterPosition), map.CellContaining(target.CenterPosition));
 
-		if (this.obstructionCache is { } cache && cache.Cells == cells && self.World.WorldTick - cache.Tick < 8)
+		var targetActor = target.Type == TargetType.Actor ? target.Actor : null;
+
+		if (this.obstructionCache is { } cache
+			&& cache.Cells == cells
+			&& cache.Target == targetActor
+			&& self.World.WorldTick - cache.Tick < 8)
 			return cache.Obstructed;
 
 		var obstructed = LineOfFire.IsObstructed(self, self.CenterPosition, target, this.Weapon);
-		this.obstructionCache = (cells, self.World.WorldTick, obstructed);
+		this.obstructionCache = (cells, targetActor, self.World.WorldTick, obstructed);
 
 		return obstructed;
 	}
