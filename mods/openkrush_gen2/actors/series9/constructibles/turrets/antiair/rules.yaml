@@ -1,0 +1,27 @@
+^series9_constructible_turret_antiair:
+	ConstructiblePart@antiair:
+		Kind: Turret
+		Name: constructible-part-antiair
+		Points: 6
+		Cost: 1000
+		BuildDuration: 900
+		Condition: antiair
+		Icon: icon-antiair
+		DesignerIcon: designer-antiair
+		Level: 3
+	WithOffsetsSpriteTurret@antiair:
+		Sequence: turret-antiair
+		Palette: R_C_TAntiAir_player
+		IsPlayerPalette: true
+		RequiresCondition: antiair
+	OffsetsArmament@antiair:
+		MuzzlePalette:
+		Weapon: series9_constructible_antiair
+		FireSequence: shoot-antiair
+		RequiresCondition: antiair
+
+^Palettes:
+	PaletteFromMobd@R_C_TAntiAir:
+		Name: R_C_TAntiAir
+		Filename: sprites.lpk|R_C_TAntiAir.mobd
+		PlayerBaseName: R_C_TAntiAir_player

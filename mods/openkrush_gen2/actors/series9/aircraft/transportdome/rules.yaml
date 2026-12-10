@@ -1,0 +1,59 @@
+series9_aircraft_transportdome:
+	Inherits@1: ^CoreAircraft
+	Inherits@voice: ^series9_voice
+	Tooltip:
+		Name: actor-series9-aircraft-transportdome.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 2500
+	TechLevelBuildable:
+		BuildPaletteOrder: 140
+		Prerequisites: series9_vehicles
+		BuildDuration: 4050
+		Level: 4
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 70
+		TurnSpeed: 8
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		LandingFacings: 640, 384
+		AltitudeVelocity: 18
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+	WithAircraftAnimation:
+	WithAircraftShadow:
+		Offset: 0,512,0
+		Sequence: idle
+		GroundSequences: parked, takeoff, landing
+		ZOffset: -1024
+	Cargo:
+		Types: Infantry, Vehicle
+		MaxWeight: 10
+	RenderSprites:
+		PlayerPalette: R_A_Transport_player
+	SpawnActorOnDeath:
+		Actor: series9_aircraft_transportdome_wreck
+
+series9_aircraft_transportdome_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: series9_aircraft_transportdome
+		PlayerPalette: R_A_Transport_player
+	PlaneWreck:
+		FallVelocity: 22
+		Explosion: diePlaneLarge
+
+^Palettes:
+	PaletteFromMobd@R_A_Transport:
+		Name: R_A_Transport
+		Filename: sprites.lpk|R_A_Transport.mobd
+		PlayerBaseName: R_A_Transport_player

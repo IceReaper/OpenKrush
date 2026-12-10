@@ -1,0 +1,39 @@
+series9_tower_lightninggenerator:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-series9-tower-lightninggenerator.name
+	Valued:
+		Cost: 3500
+	Health:
+		HP: 2000
+	TechLevelBuildable:
+		BuildPaletteOrder: 400
+		Prerequisites: series9_towers
+		BuildDuration: 1800
+		Level: 4
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: series9_tower_lightninggenerator
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: R_Tower4Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_Tower4_player
+
+^Palettes:
+	PaletteFromMobd@R_Tower4:
+		Name: R_Tower4
+		Filename: sprites.lpk|R_Tower4.mobd
+		PlayerBaseName: R_Tower4_player
+	PaletteFromMobd@R_Tower4Turret:
+		Name: R_Tower4Turret
+		Filename: sprites.lpk|R_Tower4Turret.mobd
+		PlayerBaseName: R_Tower4Turret_player

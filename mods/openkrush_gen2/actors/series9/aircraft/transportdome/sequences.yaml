@@ -1,0 +1,31 @@
+series9_aircraft_transportdome:
+	Defaults:
+		Filename: sprites.lpk|R_A_Transport.mobd
+	idle:
+		Frames: 19, 63, 20, 65, 21, 67, 22, 69, 23, 71, 24, 73, 25, 75, 26, 77
+		Length: 1
+		Facings: -16
+	bank-left:
+		Frames: 35, 95, 36, 97, 37, 99, 38, 101, 39, 103, 40, 105, 41, 107, 42, 109
+		Length: 1
+		Facings: -16
+	bank-right:
+		Frames: 27, 79, 28, 81, 29, 83, 30, 85, 31, 87, 32, 89, 33, 91, 34, 93
+		Length: 1
+		Facings: -16
+	parked:
+		Frames: 17, 17, 17, 17, 17, 17, 17, 17, 18, 18, 18, 18, 18, 18, 18, 18
+		Length: 1
+		Facings: -16
+	takeoff:
+		Frames: 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8, 5, 6, 7, 8
+		Length: 4
+		Tick: 100
+		Facings: -16
+	landing:
+		Frames: 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 15, 16, 13, 14, 15, 16, 13, 14, 15, 16, 13, 14, 15, 16, 13, 14, 15, 16, 13, 14, 15, 16, 13, 14, 15, 16
+		Length: 4
+		Tick: 100
+		Facings: -16
+	icon:
+		Filename: actors/series9/aircraft/transportdome/icon.png

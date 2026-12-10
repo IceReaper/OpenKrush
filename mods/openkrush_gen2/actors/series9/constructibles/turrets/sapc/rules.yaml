@@ -1,0 +1,22 @@
+^series9_constructible_turret_sapc:
+	ConstructiblePart@sapc:
+		Kind: Turret
+		Name: constructible-part-sapc
+		Points: 5
+		Cost: 200
+		BuildDuration: 300
+		Condition: sapc
+		Icon: icon-sapc
+		DesignerIcon: designer-sapc
+		Level: 1
+	WithOffsetsSpriteTurret@sapc:
+		Sequence: turret-sapc
+		Palette: R_C_TSAPC_player
+		IsPlayerPalette: true
+		RequiresCondition: sapc
+
+^Palettes:
+	PaletteFromMobd@R_C_TSAPC:
+		Name: R_C_TSAPC
+		Filename: sprites.lpk|R_C_TSAPC.mobd
+		PlayerBaseName: R_C_TSAPC_player

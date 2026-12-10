@@ -1,0 +1,11 @@
+# The explosion depends on the chassis: each base in bases/ fires its weapon on death.
+^series9_constructible_modifier_destruct:
+	ConstructiblePart@destruct:
+		Kind: Option
+		Name: constructible-part-destruct
+		Points: 2
+		Cost: 500
+		BuildDuration: 300
+		Condition: destruct
+		DesignerIcon: designer-destruct
+		Level: 4

@@ -1,0 +1,39 @@
+series9_building_microunitfactory:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_infantry
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-series9-building-microunitfactory.name
+	Valued:
+		Cost: 400
+	Health:
+		HP: 4000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 201
+		BuildDuration: 900
+		Prerequisites: series9_buildings
+	ProvidesPrerequisite:
+		Prerequisite: series9_infantry
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,5
+		Footprint: === === xxx xxx ===
+	Selectable:
+		Bounds: 2880, 3072, 0, 0
+	Exit:
+		SpawnOffset: -480,864,0
+		ExitCell: -1,2
+		Facing: 256
+	RenderSprites:
+		PlayerPalette: R_B_Barracks_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Barracks:
+		Name: R_B_Barracks
+		Filename: sprites.lpk|R_B_Barracks.mobd
+		PlayerBaseName: R_B_Barracks_player

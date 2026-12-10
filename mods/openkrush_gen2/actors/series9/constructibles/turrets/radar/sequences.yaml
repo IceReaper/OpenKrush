@@ -1,0 +1,11 @@
+^series9_constructible_turret_radar:
+	turret-radar:
+		Filename: sprites.lpk|R_C_TRadar.mobd
+		Length: 28
+		Tick: 133
+		Facings: -16
+	icon-radar:
+		Filename: actors/series9/constructibles/turrets/radar/icon.png
+	designer-radar:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 5

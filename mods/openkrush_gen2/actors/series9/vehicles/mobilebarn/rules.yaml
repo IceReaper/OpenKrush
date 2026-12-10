@@ -1,0 +1,32 @@
+series9_vehicle_mobilebarn:
+	Inherits@1: ^mobile_base
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-series9-vehicle-mobilebarn.name
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 25
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 354
+		Prerequisites: series9_vehicles
+		BuildDuration: 8100
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 15c0
+	Transforms:
+		IntoActor: series9_building_barn
+		Offset: -2,-2
+	RenderSprites:
+		PlayerPalette: R_V_MobileOutpost_player
+
+^Palettes:
+	PaletteFromMobd@R_V_MobileOutpost:
+		Name: R_V_MobileOutpost
+		Filename: sprites.lpk|R_V_MobileOutpost.mobd
+		PlayerBaseName: R_V_MobileOutpost_player

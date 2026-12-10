@@ -1,0 +1,27 @@
+series9_vehicle_doomdome:
+	Defaults:
+		Filename: sprites.lpk|R_V_ADoomDome.mobd
+	idle:
+		Start: 128
+		Length: 16
+		Tick: 50
+		Facings: -16
+	move:
+		Start: 384
+		Length: 16
+		Tick: 50
+		Facings: -8
+	# The dome is drawn over its turret, unlike every other turret. The turret renders at body + 1, so -2 puts it below.
+	turret:
+		Filename: sprites.lpk|R_V_TADoomDome.mobd
+		Facings: -16
+		ZOffset: -2
+	shoot:
+		Filename: sprites.lpk|R_V_TADoomDome.mobd
+		Start: 16
+		Length: 2
+		Tick: 132
+		Facings: -16
+		ZOffset: -2
+	icon:
+		Filename: actors/series9/vehicles/doomdome/icon.png

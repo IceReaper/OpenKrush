@@ -1,0 +1,22 @@
+^series9_constructible_turret_lapc:
+	ConstructiblePart@lapc:
+		Kind: Turret
+		Name: constructible-part-lapc
+		Points: 10
+		Cost: 400
+		BuildDuration: 450
+		Condition: lapc
+		Icon: icon-lapc
+		DesignerIcon: designer-lapc
+		Level: 4
+	WithOffsetsSpriteTurret@lapc:
+		Sequence: turret-lapc
+		Palette: R_C_TLAPC_player
+		IsPlayerPalette: true
+		RequiresCondition: lapc
+
+^Palettes:
+	PaletteFromMobd@R_C_TLAPC:
+		Name: R_C_TLAPC
+		Filename: sprites.lpk|R_C_TLAPC.mobd
+		PlayerBaseName: R_C_TLAPC_player

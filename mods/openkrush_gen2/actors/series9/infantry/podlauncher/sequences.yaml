@@ -1,0 +1,30 @@
+series9_infantry_podlauncher:
+	Defaults:
+		Filename: sprites.lpk|R_I_Grenadier.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 3
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 3
+		Tick: 133
+		Facings: -8
+	move:
+		Start: 64
+		Length: 6
+		Tick: 133
+		Facings: -8
+	bored:
+		Start: 112
+		Length: 15
+		Tick: 133
+	die-1:
+		Filename: sprites.lpk|R_I_Death.mobd
+		Start: 18
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/series9/infantry/podlauncher/icon.png

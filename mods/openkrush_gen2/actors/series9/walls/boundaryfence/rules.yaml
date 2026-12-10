@@ -1,0 +1,26 @@
+series9_wall_boundaryfence:
+	Inherits: ^CoreWall
+	Tooltip:
+		Name: actor-series9-wall-boundaryfence.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 500
+	TechLevelBuildable:
+		BuildPaletteOrder: 120
+		Prerequisites: series9_walls
+		BuildDuration: 150
+		Level: 2
+		BuildLimit: 100
+	TerrainRevealsShroud:
+		Range: 10c0
+	WithWallSpriteBody:
+		Type: series9_wall_boundaryfence
+	RenderSprites:
+		PlayerPalette: R_Wall1_player
+
+^Palettes:
+	PaletteFromMobd@R_Wall1:
+		Name: R_Wall1
+		Filename: sprites.lpk|R_Wall1.mobd
+		PlayerBaseName: R_Wall1_player

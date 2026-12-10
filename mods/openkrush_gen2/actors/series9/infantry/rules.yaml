@@ -1,0 +1,11 @@
+# The deaths of all series9 infantry share one sprite, with its own palette. Robots do not burn.
+^series9_infantry:
+	Inherits@1: ^CoreInfantry
+	Inherits@voice: ^series9_voice
+	Mobile:
+		Locomotor: robot
+	-Crushable:
+	WithDeathAnimation:
+		DeathSequencePalette: R_I_Death_player
+		DeathTypes:
+			Fire: -1

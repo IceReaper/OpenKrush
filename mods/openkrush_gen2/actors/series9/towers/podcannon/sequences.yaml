@@ -1,0 +1,30 @@
+series9_tower_podcannon:
+	Defaults:
+		Filename: sprites.lpk|R_Tower2.mobd
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	turret:
+		Filename: sprites.lpk|R_Tower2Turret.mobd
+		Start: 80
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|R_Tower2Turret.mobd
+		Length: 5
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/series9/towers/podcannon/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 25
+		ZOffset: -1048576

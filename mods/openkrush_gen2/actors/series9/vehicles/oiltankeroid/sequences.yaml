@@ -1,0 +1,11 @@
+series9_vehicle_oiltankeroid:
+	Defaults:
+		Filename: sprites.lpk|R_V_Tanker.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Facings: -8
+	icon:
+		Filename: actors/series9/vehicles/oiltankeroid/icon.png

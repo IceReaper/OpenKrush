@@ -1,0 +1,40 @@
+series9_building_barn:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_buildings
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-series9-building-barn.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 10000
+	TerrainRevealsShroud:
+		Range: 20c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: series9_base
+		BuildDuration: 1800
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@buildings:
+		Prerequisite: series9_buildings
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@walls:
+		Prerequisite: series9_walls
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,4
+		Footprint: ==== xxxx xxxx xxxx
+		LocalCenterOffset: 0,512,0
+	Selectable:
+		Bounds: 3552, 4000, 48, -48
+	RenderSprites:
+		PlayerPalette: R_B_Outpost_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Outpost:
+		Name: R_B_Outpost
+		Filename: sprites.lpk|R_B_Outpost.mobd
+		PlayerBaseName: R_B_Outpost_player

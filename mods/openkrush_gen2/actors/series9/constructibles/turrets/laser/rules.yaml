@@ -1,0 +1,27 @@
+^series9_constructible_turret_laser:
+	ConstructiblePart@laser:
+		Kind: Turret
+		Name: constructible-part-laser
+		Points: 8
+		Cost: 700
+		BuildDuration: 1500
+		Condition: laser
+		Icon: icon-laser
+		DesignerIcon: designer-laser
+		Level: 4
+	WithOffsetsSpriteTurret@laser:
+		Sequence: turret-laser
+		Palette: R_C_TLaser_player
+		IsPlayerPalette: true
+		RequiresCondition: laser
+	OffsetsArmament@laser:
+		MuzzlePalette:
+		Weapon: series9_constructible_laser
+		FireSequence: shoot-laser
+		RequiresCondition: laser
+
+^Palettes:
+	PaletteFromMobd@R_C_TLaser:
+		Name: R_C_TLaser
+		Filename: sprites.lpk|R_C_TLaser.mobd
+		PlayerBaseName: R_C_TLaser_player

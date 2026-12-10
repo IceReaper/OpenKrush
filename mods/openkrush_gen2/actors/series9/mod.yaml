@@ -1,12 +1,155 @@
 Rules:
 	openkrush_gen2|actors/series9/rules.yaml
+	openkrush_gen2|actors/series9/infantry/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/mobilebarn/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/mobileoilbot/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/oiltankeroid/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/patrolbot/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/responsebot/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/radiator/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/tankbot/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/doomdome/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/cauteriser/rules.yaml
+	openkrush_gen2|actors/series9/vehicles/grimreaper/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/bases/huge/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/bases/medium/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/bases/small/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/armour/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/destruct/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/radarjam/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/selfrepair/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/speed/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/antiair/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/artillery/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/shield/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/lapc/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/plasma/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/radar/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/repair/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/sapc/rules.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/laser/rules.yaml
+	openkrush_gen2|actors/series9/buildings/barn/rules.yaml
+	openkrush_gen2|actors/series9/buildings/oilbot/rules.yaml
+	openkrush_gen2|actors/series9/buildings/powerunit/rules.yaml
+	openkrush_gen2|actors/series9/buildings/microunitfactory/rules.yaml
+	openkrush_gen2|actors/series9/buildings/macrounitfactory/rules.yaml
+	openkrush_gen2|actors/series9/buildings/weaponcontrol/rules.yaml
+	openkrush_gen2|actors/series9/buildings/technostudy/rules.yaml
+	openkrush_gen2|actors/series9/buildings/maintenancedepot/rules.yaml
+	openkrush_gen2|actors/series9/infantry/seeder/rules.yaml
+	openkrush_gen2|actors/series9/infantry/weedkiller/rules.yaml
+	openkrush_gen2|actors/series9/infantry/podlauncher/rules.yaml
+	openkrush_gen2|actors/series9/infantry/sporemissile/rules.yaml
+	openkrush_gen2|actors/series9/infantry/sterilizer/rules.yaml
+	openkrush_gen2|actors/series9/infantry/systech/rules.yaml
+	openkrush_gen2|actors/series9/infantry/michaelangelo/rules.yaml
+	openkrush_gen2|actors/series9/towers/distanceseeder/rules.yaml
+	openkrush_gen2|actors/series9/towers/podcannon/rules.yaml
+	openkrush_gen2|actors/series9/towers/solarintensifier/rules.yaml
+	openkrush_gen2|actors/series9/towers/lightninggenerator/rules.yaml
+	openkrush_gen2|actors/series9/walls/boundaryfence/rules.yaml
+	openkrush_gen2|actors/series9/walls/bugzapper/rules.yaml
+	openkrush_gen2|actors/series9/aircraft/fighter/rules.yaml
+	openkrush_gen2|actors/series9/aircraft/cropduster/rules.yaml
+	openkrush_gen2|actors/series9/aircraft/transportdome/rules.yaml
+	openkrush_gen2|actors/series9/buildings/windmill/rules.yaml
+	openkrush_gen2|actors/series9/buildings/windturbine/rules.yaml
 
 Sequences:
 	openkrush_gen2|actors/series9/sidebar.yaml
 	openkrush_gen2|actors/series9/rallypoint.yaml
+	openkrush_gen2|actors/series9/vehicles/mobilebarn/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/mobileoilbot/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/oiltankeroid/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/patrolbot/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/responsebot/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/radiator/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/tankbot/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/doomdome/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/cauteriser/sequences.yaml
+	openkrush_gen2|actors/series9/vehicles/grimreaper/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/bases/huge/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/bases/medium/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/bases/small/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/armour/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/destruct/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/radarjam/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/selfrepair/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/speed/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/antiair/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/artillery/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/shield/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/lapc/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/plasma/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/radar/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/repair/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/sapc/sequences.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/laser/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/barn/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/oilbot/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/powerunit/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/microunitfactory/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/macrounitfactory/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/weaponcontrol/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/technostudy/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/maintenancedepot/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/seeder/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/weedkiller/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/podlauncher/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/sporemissile/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/sterilizer/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/systech/sequences.yaml
+	openkrush_gen2|actors/series9/infantry/michaelangelo/sequences.yaml
+	openkrush_gen2|actors/series9/towers/distanceseeder/sequences.yaml
+	openkrush_gen2|actors/series9/towers/podcannon/sequences.yaml
+	openkrush_gen2|actors/series9/towers/solarintensifier/sequences.yaml
+	openkrush_gen2|actors/series9/towers/lightninggenerator/sequences.yaml
+	openkrush_gen2|actors/series9/walls/boundaryfence/sequences.yaml
+	openkrush_gen2|actors/series9/walls/bugzapper/sequences.yaml
+	openkrush_gen2|actors/series9/aircraft/fighter/sequences.yaml
+	openkrush_gen2|actors/series9/aircraft/cropduster/sequences.yaml
+	openkrush_gen2|actors/series9/aircraft/transportdome/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/windmill/sequences.yaml
+	openkrush_gen2|actors/series9/buildings/windturbine/sequences.yaml
+
+Weapons:
+	openkrush_gen2|actors/series9/infantry/seeder/weapons.yaml
+	openkrush_gen2|actors/series9/infantry/weedkiller/weapons.yaml
+	openkrush_gen2|actors/series9/infantry/podlauncher/weapons.yaml
+	openkrush_gen2|actors/series9/infantry/sporemissile/weapons.yaml
+	openkrush_gen2|actors/series9/infantry/sterilizer/weapons.yaml
+	openkrush_gen2|actors/series9/infantry/michaelangelo/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/patrolbot/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/responsebot/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/radiator/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/tankbot/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/doomdome/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/cauteriser/weapons.yaml
+	openkrush_gen2|actors/series9/vehicles/grimreaper/weapons.yaml
+	openkrush_gen2|actors/series9/constructibles/modifiers/destruct/weapons.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/antiair/weapons.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/artillery/weapons.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/plasma/weapons.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/laser/weapons.yaml
+	openkrush_gen2|actors/series9/constructibles/turrets/repair/weapons.yaml
+	openkrush_gen2|actors/series9/towers/distanceseeder/weapons.yaml
+	openkrush_gen2|actors/series9/towers/podcannon/weapons.yaml
+	openkrush_gen2|actors/series9/towers/solarintensifier/weapons.yaml
+	openkrush_gen2|actors/series9/towers/lightninggenerator/weapons.yaml
+	openkrush_gen2|actors/series9/walls/bugzapper/weapons.yaml
+	openkrush_gen2|actors/series9/aircraft/fighter/weapons.yaml
+	openkrush_gen2|actors/series9/aircraft/cropduster/weapons.yaml
 
 ChromeMetrics:
 	openkrush_gen2|actors/series9/metrics.yaml
+
+Voices:
+	openkrush_gen2|actors/series9/voices.yaml
+
+Music:
+	openkrush_gen2|actors/series9/music.yaml
 
 FluentMessages:
 	openkrush_gen2|actors/series9/rules.ftl

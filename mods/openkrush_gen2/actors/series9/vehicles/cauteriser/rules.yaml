@@ -1,0 +1,42 @@
+series9_vehicle_cauteriser:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-series9-vehicle-cauteriser.name
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 3000
+	Mobile:
+		Speed: 35
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 143
+		Prerequisites: series9_vehicles
+		BuildDuration: 1050
+		Level: 4
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_cauteriser
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: R_V_TCauteriser_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_V_Cauteriser_player
+
+^Palettes:
+	PaletteFromMobd@R_V_Cauteriser:
+		Name: R_V_Cauteriser
+		Filename: sprites.lpk|R_V_Cauteriser.mobd
+		PlayerBaseName: R_V_Cauteriser_player
+	PaletteFromMobd@R_V_TCauteriser:
+		Name: R_V_TCauteriser
+		Filename: sprites.lpk|R_V_TCauteriser.mobd
+		PlayerBaseName: R_V_TCauteriser_player

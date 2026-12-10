@@ -1,0 +1,55 @@
+series9_building_macrounitfactory:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_vehicles
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	AdvancedProduction:
+		Produces: vehicle, aircraft
+	AdvancedProductionQueue@aircraft:
+		Type: aircraft
+		InfiniteBuildLimit: 10
+	-AdvancedProductionQueue:
+	ConstructibleProductionQueue:
+		Type: vehicle
+		InfiniteBuildLimit: 10
+	ConstructibleDesigns:
+	ResearchesConstructibles:
+		Actors: series9_constructible_small, series9_constructible_medium, series9_constructible_huge
+		Chassis: true
+		Parts: Option
+		RequiresCondition: !selfconstructing && !deconstructing
+	Tooltip:
+		Name: actor-series9-building-macrounitfactory.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 6000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 302
+		Prerequisites: series9_buildings
+		BuildDuration: 900
+	ProvidesPrerequisite:
+		Prerequisite: series9_vehicles
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,5
+		Footprint: xxxx xxxx xxxx ==== ====
+		LocalCenterOffset: 0,-1024,0
+	Selectable:
+		Bounds: 3904, 3808, -32, -80
+	Exit:
+		SpawnOffset: -864,512,0
+		ExitCell: -1,2
+		Facing: 300
+	RenderSprites:
+		PlayerPalette: R_B_Machineshop_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Machineshop:
+		Name: R_B_Machineshop
+		Filename: sprites.lpk|R_B_Machineshop.mobd
+		PlayerBaseName: R_B_Machineshop_player

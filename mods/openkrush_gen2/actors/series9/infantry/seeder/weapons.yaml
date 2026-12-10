@@ -1,0 +1,27 @@
+series9_infantry_seeder:
+	Report: sound.spk|159.wav
+	Range: 5c768
+	Burst: 4
+	BurstDelays: 1
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_GreenProjectiles
+		Sequences: seed
+		Speed: 128
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Bullet
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			aircraft: 15
+			infantry: 70
+			vehicle: 15
+			building: 7
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|146.wav
+		Image: projectiles
+		Explosions: seed_hit
+		ExplosionPalette: P_GreenProjectiles

@@ -1,0 +1,28 @@
+series9_infantry_sporemissile:
+	Defaults:
+		Filename: sprites.lpk|R_I_Rocketeer.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 24
+		Stride: 2
+		Facings: -8
+	shoot:
+		Start: 24
+		Length: 2
+		Tick: 100
+		Facings: -8
+	move:
+		Start: 56
+		Length: 6
+		Tick: 133
+		Facings: -8
+	bored:
+		Start: 104
+	die-1:
+		Filename: sprites.lpk|R_I_Death.mobd
+		Start: 26
+		Length: 16
+		Tick: 71
+	icon:
+		Filename: actors/series9/infantry/sporemissile/icon.png

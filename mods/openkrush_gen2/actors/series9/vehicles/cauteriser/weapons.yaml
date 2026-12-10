@@ -1,0 +1,28 @@
+series9_vehicle_cauteriser:
+	MinRange: 2c0
+	Range: 9c0
+	ReloadDelay: 76
+	Projectile: Laser
+		Blockable: true
+		Duration: 3
+		Distortion: 128
+		DistortionAnimation: 128
+		SegmentLength: 256
+		Radius: 3
+		Color: 00C5A4
+		ZOffset: 2500
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Laser
+		Spread: 512
+		Falloff: 100, 100
+		Versus:
+			infantry: 895
+			vehicle: 398
+			building: 120
+			aircraft: 398
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|146.wav
+		Image: projectiles
+		Explosions: laser_hit
+		ExplosionPalette: P_SmallProjectiles

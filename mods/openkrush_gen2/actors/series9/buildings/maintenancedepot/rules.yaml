@@ -1,0 +1,37 @@
+series9_building_maintenancedepot:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^repairs_vehicles
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-series9-building-maintenancedepot.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 510
+		Prerequisites: series9_buildings
+		BuildDuration: 1350
+		Level: 2
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,5
+		Footprint: xxxx xxxx xxxx ==== ====
+		LocalCenterOffset: 0,-1024,0
+	Dock:
+		Position: 1664,992,0
+	Selectable:
+		Bounds: 3872, 4000, -48, 16
+	RenderSprites:
+		PlayerPalette: R_B_Repairbay_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Repairbay:
+		Name: R_B_Repairbay
+		Filename: sprites.lpk|R_B_Repairbay.mobd
+		PlayerBaseName: R_B_Repairbay_player

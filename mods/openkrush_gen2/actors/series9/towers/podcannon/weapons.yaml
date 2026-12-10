@@ -1,0 +1,22 @@
+series9_tower_podcannon:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|168.wav
+	MinRange: 1c0
+	Range: 10c0
+	ReloadDelay: 8
+	Projectile: Missile
+		Image: projectiles
+		Palette: P_GreenProjectiles
+		Sequences: podcannon_pod
+		Speed: 160
+		Blockable: false
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 105
+			vehicle: 261
+			building: 50
+			aircraft: 261
+	Warhead@Effect:
+		ImpactSounds: sound.spk|149.wav

@@ -1,0 +1,42 @@
+series9_building_weaponcontrol:
+	Inherits@1: ^CoreBuilding
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-series9-building-weaponcontrol.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 403
+		Prerequisites: series9_buildings
+		BuildDuration: 1350
+		BuildLimit: 1
+	ResearchableProduction:
+		Produces: building, tower
+	ResearchesConstructibles:
+		Actors: series9_constructible_small, series9_constructible_medium, series9_constructible_huge
+		Parts: Turret
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite:
+		Prerequisite: series9_towers
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+	Selectable:
+		Bounds: 2912, 2336, 48, -48
+	RenderSprites:
+		PlayerPalette: R_B_Armory_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Armory:
+		Name: R_B_Armory
+		Filename: sprites.lpk|R_B_Armory.mobd
+		PlayerBaseName: R_B_Armory_player

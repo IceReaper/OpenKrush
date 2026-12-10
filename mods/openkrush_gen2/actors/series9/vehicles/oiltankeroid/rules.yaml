@@ -1,0 +1,30 @@
+series9_vehicle_oiltankeroid:
+	Inherits@1: ^oil_tanker
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-series9-vehicle-oiltankeroid.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 20
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 220
+		Prerequisites: series9_vehicles
+		BuildDuration: 3000
+		Level: 2
+	TerrainRevealsShroud:
+		Range: 12c0
+	RenderSprites:
+		PlayerPalette: R_V_Tanker_player
+
+^Palettes:
+	PaletteFromMobd@R_V_Tanker:
+		Name: R_V_Tanker
+		Filename: sprites.lpk|R_V_Tanker.mobd
+		PlayerBaseName: R_V_Tanker_player
+		ColorPickerName: R_V_Tanker_colorpicker

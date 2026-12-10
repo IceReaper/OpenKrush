@@ -89,6 +89,72 @@ projectiles:
 		Filename: sprites.lpk|P_GreenProjectiles.mobd
 		Start: 206
 		Length: 8
+	seed:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 179
+	seed_hit:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 180
+		Length: 8
+		Tick: 71
+		BlendMode: Additive
+	pod:
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+		Start: 208
+		Length: 8
+		Tick: 80
+	spore_missile:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 816
+		Length: 2
+		Facings: -16
+	sterilizer_bolt:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 188
+		Length: 2
+		Tick: 50
+	sterilizer_hit:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 191
+		Length: 8
+		Tick: 71
+		BlendMode: Additive
+	tankbot_shell:
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+		Start: 160
+		Facings: -16
+	doomdome_bolt:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 190
+	doomdome_hit:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 199
+		Length: 7
+		Tick: 50
+		BlendMode: Additive
+	distanceseeder_bolt:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 872
+		Length: 4
+		Tick: 50
+	podcannon_pod:
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+		Start: 171
+		Length: 8
+		Tick: 71
+		BlendMode: Additive
+	solar_missile:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 720
+		Length: 4
+		Tick: 50
+		Facings: -16
+	radiator_pulse:
+		Filename: sprites.lpk|P_Fire.mobd
+		Start: 160
+		Length: 8
+		Tick: 50
+		BlendMode: Additive
 	ballista_bolt:
 		Filename: sprites.lpk|P_Ballistics.mobd
 		Length: 3

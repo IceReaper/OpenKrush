@@ -1,0 +1,26 @@
+series9_infantry_sterilizer:
+	Defaults:
+		Filename: sprites.lpk|R_I_Sniper.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 5
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 5
+		Tick: 71
+		Facings: -8
+	move:
+		Start: 96
+		Length: 6
+		Tick: 133
+		Facings: -8
+	bored:
+	die-1:
+		Filename: sprites.lpk|R_I_Death.mobd
+		Length: 10
+		Tick: 71
+	icon:
+		Filename: actors/series9/infantry/sterilizer/icon.png

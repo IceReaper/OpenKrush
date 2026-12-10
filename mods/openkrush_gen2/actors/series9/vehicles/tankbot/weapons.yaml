@@ -1,0 +1,24 @@
+series9_vehicle_tankbot:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|178.wav
+	MinRange: 1c0
+	Range: 7c0
+	Burst: 2
+	BurstDelays: 5
+	ReloadDelay: 75
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_SmallProjectiles
+		Sequences: tankbot_shell
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 135
+			vehicle: 370
+			building: 45
+			aircraft: 370
+	Warhead@Effect:
+		ImpactSounds: sound.spk|150.wav

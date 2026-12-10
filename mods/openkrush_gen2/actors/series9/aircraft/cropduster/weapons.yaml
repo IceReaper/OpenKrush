@@ -1,0 +1,26 @@
+series9_aircraft_cropduster:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|170.wav
+	Range: 3c672
+	Burst: 3
+	BurstDelays: 10
+	ReloadDelay: 15
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: bomb
+		Speed: 64
+		Blockable: false
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 1024
+		Versus:
+			infantry: 250
+			vehicle: 200
+			building: 150
+			aircraft: 200
+	Warhead@Effect:
+		ImpactSounds: sound.spk|147.wav
+		Image: weapon_explosions
+		Explosions: bomb
+		ExplosionPalette: B_Explosions

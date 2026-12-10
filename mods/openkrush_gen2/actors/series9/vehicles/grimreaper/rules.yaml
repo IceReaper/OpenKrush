@@ -1,0 +1,42 @@
+series9_vehicle_grimreaper:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-series9-vehicle-grimreaper.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 3500
+	Mobile:
+		Speed: 35
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 153
+		Prerequisites: series9_vehicles
+		BuildDuration: 1200
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_grimreaper
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: R_V_TReaper_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_V_Reaper_player
+
+^Palettes:
+	PaletteFromMobd@R_V_Reaper:
+		Name: R_V_Reaper
+		Filename: sprites.lpk|R_V_Reaper.mobd
+		PlayerBaseName: R_V_Reaper_player
+	PaletteFromMobd@R_V_TReaper:
+		Name: R_V_TReaper
+		Filename: sprites.lpk|R_V_TReaper.mobd
+		PlayerBaseName: R_V_TReaper_player

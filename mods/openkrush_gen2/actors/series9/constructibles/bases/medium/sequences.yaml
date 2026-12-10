@@ -1,0 +1,15 @@
+series9_constructible_medium:
+	Inherits: ^series9_constructible
+	Defaults:
+		Filename: sprites.lpk|R_C_Medium.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Facings: -8
+	icon:
+		Filename: actors/series9/constructibles/bases/medium/icon.png
+	designer:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 14

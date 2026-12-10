@@ -1,0 +1,29 @@
+series9_building_windmill:
+	Defaults:
+		Filename: sprites.lpk|R_B_Collector.mobd
+		ZOffset: -500
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	critical-idle:
+		Start: 1
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	animation:
+		Start: 7
+		Length: 6
+		Tick: 50
+	icon:
+		Filename: actors/series9/buildings/windmill/icon.png
+		ZOffset: 0
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 13
+		ZOffset: -1048576

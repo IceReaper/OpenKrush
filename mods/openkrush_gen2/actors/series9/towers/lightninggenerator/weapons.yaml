@@ -1,0 +1,27 @@
+series9_tower_lightninggenerator:
+	Range: 11c0
+	ReloadDelay: 25
+	Projectile: Laser
+		Blockable: true
+		Duration: 11
+		Distortion: 128
+		DistortionAnimation: 128
+		SegmentLength: 256
+		Radius: 3
+		Color: F618D5
+		ZOffset: 2500
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Laser
+		Spread: 1024
+		Falloff: 100, 100
+		Versus:
+			infantry: 520
+			vehicle: 1205
+			building: 170
+			aircraft: 1205
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|150.wav
+		Image: projectiles
+		Explosions: laser_hit
+		ExplosionPalette: P_SmallProjectiles

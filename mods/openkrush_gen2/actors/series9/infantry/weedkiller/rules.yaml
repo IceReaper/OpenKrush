@@ -1,0 +1,32 @@
+series9_infantry_weedkiller:
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^series9_infantry
+	Tooltip:
+		Name: actor-series9-infantry-weedkiller.name
+	Valued:
+		Cost: 450
+	Health:
+		HP: 1200
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 320
+		Prerequisites: series9_infantry
+		BuildDuration: 600
+		Level: 2
+	OffsetsArmament:
+		Weapon: series9_infantry_weedkiller
+		FireSequence: shoot
+		MuzzleSequence: muzzle
+		MuzzlePalette: P_GreenFire
+	WithMuzzleOverlay:
+	RenderSprites:
+		PlayerPalette: R_I_Flamer_player
+
+^Palettes:
+	PaletteFromMobd@R_I_Flamer:
+		Name: R_I_Flamer
+		Filename: sprites.lpk|R_I_Flamer.mobd
+		PlayerBaseName: R_I_Flamer_player

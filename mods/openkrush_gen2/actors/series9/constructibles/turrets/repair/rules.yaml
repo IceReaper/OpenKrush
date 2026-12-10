@@ -1,0 +1,50 @@
+^series9_constructible_turret_repair:
+	ConstructiblePart@repair:
+		Kind: Turret
+		Name: constructible-part-repair
+		Points: 7
+		Cost: 1500
+		BuildDuration: 1200
+		Condition: repair
+		Icon: icon-repair
+		DesignerIcon: designer-repair
+		Level: 3
+	WithOffsetsSpriteTurret@repair:
+		Sequence: turret-repair
+		Palette: R_C_TLepair_player
+		IsPlayerPalette: true
+		RequiresCondition: repair && !repairing
+	WithOffsetsSpriteTurret@repairing:
+		Sequence: shoot-repair
+		Palette: R_C_TLepair_player
+		IsPlayerPalette: true
+		RequiresCondition: repairing
+	OffsetsArmament@repair:
+		MuzzlePalette:
+		Weapon: series9_constructible_repair
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally
+		Cursor: repair
+		OutsideRangeCursor: repair
+		RequiresCondition: repair
+	AutoTargetPriority@repair:
+		ValidTargets: TurretRepairable
+		ValidRelationships: Ally
+		RequiresCondition: repair
+	GrantConditionOnAttack@repairing:
+		Condition: repairing
+		ArmamentNames: primary
+		RevokeDelay: 2
+		RequiresCondition: repair
+	ChangesHealth@repair:
+		Step: 4
+		Delay: 1
+		StartIfBelow: 100
+		DamageCooldown: 0
+		RequiresCondition: repair && !repairing
+
+^Palettes:
+	PaletteFromMobd@R_C_TLepair:
+		Name: R_C_TLepair
+		Filename: sprites.lpk|R_C_TLepair.mobd
+		PlayerBaseName: R_C_TLepair_player

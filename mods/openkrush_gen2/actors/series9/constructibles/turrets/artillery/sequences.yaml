@@ -1,0 +1,15 @@
+^series9_constructible_turret_artillery:
+	turret-artillery:
+		Filename: sprites.lpk|R_C_TArtillery.mobd
+		Facings: -16
+	shoot-artillery:
+		Filename: sprites.lpk|R_C_TArtillery.mobd
+		Start: 16
+		Length: 2
+		Tick: 132
+		Facings: -16
+	icon-artillery:
+		Filename: actors/series9/constructibles/turrets/artillery/icon.png
+	designer-artillery:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 6

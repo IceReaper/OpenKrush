@@ -1,0 +1,29 @@
+series9_constructible_small:
+	Inherits: ^series9_constructible
+	Passenger:
+		Weight: 5
+	ConstructibleChassis:
+		Name: constructible-chassis-small
+		Points: 5
+		BuildDuration: 300
+		Level: 1
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 60
+		TurnSpeed: 24
+	RenderSprites:
+		Image: series9_constructible_small
+		PlayerPalette: R_C_Small_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: series9_constructible_destruct_small
+		EmptyWeapon: series9_constructible_destruct_small
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@R_C_Small:
+		Name: R_C_Small
+		Filename: sprites.lpk|R_C_Small.mobd
+		PlayerBaseName: R_C_Small_player

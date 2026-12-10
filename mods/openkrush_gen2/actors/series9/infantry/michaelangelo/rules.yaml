@@ -1,0 +1,43 @@
+series9_infantry_michaelangelo:
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^series9_infantry
+	# Abducted by the Gemini XII, it destroys the UFO.
+	Abductable:
+		Outcome: KillAbductor
+	Tooltip:
+		Name: actor-series9-infantry-michaelangelo.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 750
+	Mobile:
+		Speed: 50
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 740
+		Prerequisites: series9_infantry
+		BuildDuration: 750
+		Level: 4
+	OffsetsArmament:
+		Weapon: series9_infantry_michaelangelo
+	WithAimAttackAnimation:
+		SequenceFire: arm
+		SequenceAim: idle
+	RenderSprites:
+		PlayerPalette: R_I_Kamikaze_player
+	GrantConditionOnAttack:
+		Condition: detonated
+	KillsSelf:
+		RequiresCondition: detonated
+		Delay: 18
+	-WithDeathAnimation:
+	FireWarheadsOnDeath@Kamikaze:
+		Weapon: series9_infantry_michaelangelo_explosion
+		EmptyWeapon: series9_infantry_michaelangelo_explosion
+
+^Palettes:
+	PaletteFromMobd@R_I_Kamikaze:
+		Name: R_I_Kamikaze
+		Filename: sprites.lpk|R_I_Kamikaze.mobd
+		PlayerBaseName: R_I_Kamikaze_player

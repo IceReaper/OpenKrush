@@ -1,0 +1,18 @@
+series9_wall_boundaryfence:
+	Defaults:
+		Filename: sprites.lpk|R_Wall1.mobd
+	idle:
+		Start: 16
+		Length: 16
+	damaged-idle:
+		Length: 16
+	make0:
+		Start: 32
+	make1:
+		Start: 33
+	make2:
+		Start: 34
+	make3:
+		Start: 35
+	icon:
+		Filename: actors/series9/walls/boundaryfence/icon.png

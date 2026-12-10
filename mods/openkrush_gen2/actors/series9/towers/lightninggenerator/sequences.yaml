@@ -1,0 +1,30 @@
+series9_tower_lightninggenerator:
+	Defaults:
+		Filename: sprites.lpk|R_Tower4.mobd
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	turret:
+		Filename: sprites.lpk|R_Tower4Turret.mobd
+		Start: 512
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|R_Tower4Turret.mobd
+		Length: 32
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/series9/towers/lightninggenerator/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 26
+		ZOffset: -1048576

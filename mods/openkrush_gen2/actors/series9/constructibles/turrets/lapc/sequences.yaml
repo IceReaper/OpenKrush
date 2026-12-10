@@ -1,0 +1,9 @@
+^series9_constructible_turret_lapc:
+	turret-lapc:
+		Filename: sprites.lpk|R_C_TLAPC.mobd
+		Facings: -16
+	icon-lapc:
+		Filename: actors/series9/constructibles/turrets/lapc/icon.png
+	designer-lapc:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 3

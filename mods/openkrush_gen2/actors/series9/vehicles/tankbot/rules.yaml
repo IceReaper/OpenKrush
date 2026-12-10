@@ -1,0 +1,42 @@
+series9_vehicle_tankbot:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-series9-vehicle-tankbot.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 2000
+	Mobile:
+		Speed: 50
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 121
+		Prerequisites: series9_vehicles
+		BuildDuration: 750
+		Level: 2
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_tankbot
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: R_V_TTankbot_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_V_Tankbot_player
+
+^Palettes:
+	PaletteFromMobd@R_V_Tankbot:
+		Name: R_V_Tankbot
+		Filename: sprites.lpk|R_V_Tankbot.mobd
+		PlayerBaseName: R_V_Tankbot_player
+	PaletteFromMobd@R_V_TTankbot:
+		Name: R_V_TTankbot
+		Filename: sprites.lpk|R_V_TTankbot.mobd
+		PlayerBaseName: R_V_TTankbot_player

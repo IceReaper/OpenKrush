@@ -1,0 +1,42 @@
+series9_vehicle_doomdome:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 8
+	Tooltip:
+		Name: actor-series9-vehicle-doomdome.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 2500
+	Mobile:
+		Speed: 40
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 131
+		Prerequisites: series9_vehicles
+		BuildDuration: 900
+		Level: 3
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_doomdome
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: R_V_TADoomDome_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_V_ADoomDome_player
+
+^Palettes:
+	PaletteFromMobd@R_V_ADoomDome:
+		Name: R_V_ADoomDome
+		Filename: sprites.lpk|R_V_ADoomDome.mobd
+		PlayerBaseName: R_V_ADoomDome_player
+	PaletteFromMobd@R_V_TADoomDome:
+		Name: R_V_TADoomDome
+		Filename: sprites.lpk|R_V_TADoomDome.mobd
+		PlayerBaseName: R_V_TADoomDome_player

@@ -1,0 +1,42 @@
+series9_vehicle_responsebot:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 4
+	Tooltip:
+		Name: actor-series9-vehicle-responsebot.name
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1250
+	Mobile:
+		Speed: 75
+		TurnSpeed: 512
+	TechLevelBuildable:
+		BuildPaletteOrder: 101
+		Prerequisites: series9_vehicles
+		BuildDuration: 450
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_responsebot
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: R_V_TResponsebot_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_V_Responsebot_player
+
+^Palettes:
+	PaletteFromMobd@R_V_Responsebot:
+		Name: R_V_Responsebot
+		Filename: sprites.lpk|R_V_Responsebot.mobd
+		PlayerBaseName: R_V_Responsebot_player
+	PaletteFromMobd@R_V_TResponsebot:
+		Name: R_V_TResponsebot
+		Filename: sprites.lpk|R_V_TResponsebot.mobd
+		PlayerBaseName: R_V_TResponsebot_player

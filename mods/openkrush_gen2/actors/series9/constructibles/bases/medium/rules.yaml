@@ -1,0 +1,29 @@
+series9_constructible_medium:
+	Inherits: ^series9_constructible
+	Passenger:
+		Weight: 7
+	ConstructibleChassis:
+		Name: constructible-chassis-medium
+		Points: 7
+		BuildDuration: 600
+		Level: 3
+	Valued:
+		Cost: 700
+	Health:
+		HP: 2000
+	Mobile:
+		Speed: 45
+		TurnSpeed: 16
+	RenderSprites:
+		Image: series9_constructible_medium
+		PlayerPalette: R_C_Medium_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: series9_constructible_destruct_large
+		EmptyWeapon: series9_constructible_destruct_large
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@R_C_Medium:
+		Name: R_C_Medium
+		Filename: sprites.lpk|R_C_Medium.mobd
+		PlayerBaseName: R_C_Medium_player

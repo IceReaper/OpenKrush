@@ -1,0 +1,11 @@
+series9_constructible_repair:
+	ValidTargets: TurretRepairable
+	Range: 1c512
+	ReloadDelay: 1
+	TargetActorCenter: true
+	Projectile: InstantHit
+	Warhead@Repair: TargetDamage
+		Damage: -4
+		ValidTargets: TurretRepairable
+		ValidRelationships: Ally
+		DebugOverlayColor: 00FF00

@@ -1,0 +1,15 @@
+^series9_constructible_turret_laser:
+	turret-laser:
+		Filename: sprites.lpk|R_C_TLaser.mobd
+		Facings: -16
+	shoot-laser:
+		Filename: sprites.lpk|R_C_TLaser.mobd
+		Start: 16
+		Length: 2
+		Facings: -16
+		Tick: 132
+	icon-laser:
+		Filename: actors/series9/constructibles/turrets/laser/icon.png
+	designer-laser:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 9

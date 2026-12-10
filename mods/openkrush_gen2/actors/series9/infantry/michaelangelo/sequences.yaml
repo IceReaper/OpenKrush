@@ -1,0 +1,18 @@
+series9_infantry_michaelangelo:
+	Defaults:
+		Filename: sprites.lpk|R_I_Kamikaze.mobd
+	idle:
+		Length: 4
+		Tick: 200
+		Facings: -8
+	move:
+		Start: 80
+		Length: 4
+		Tick: 200
+		Facings: -8
+	arm:
+		Start: 64
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/series9/infantry/michaelangelo/icon.png

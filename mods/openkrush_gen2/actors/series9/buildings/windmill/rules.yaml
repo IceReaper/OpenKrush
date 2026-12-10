@@ -1,0 +1,38 @@
+series9_building_windmill:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_resources
+	Inherits@3: ^animated_building
+	Tooltip:
+		Name: actor-series9-building-windmill.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 830
+		Prerequisites: series9_buildings
+		BuildDuration: 900
+		Level: 3
+	TerrainRevealsShroud:
+		Range: 10c0
+	CashTrickler:
+		Interval: 180
+		Amount: 7
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+		LocalCenterOffset: 0,512,0
+	# TODO bounds are not verified against KKnD2.
+	Selectable:
+		Bounds: 864, 1152, 48, -64
+	RenderSprites:
+		PlayerPalette: R_B_Collector_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Collector:
+		Name: R_B_Collector
+		Filename: sprites.lpk|R_B_Collector.mobd
+		PlayerBaseName: R_B_Collector_player

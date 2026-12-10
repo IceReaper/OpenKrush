@@ -1,0 +1,70 @@
+series9_aircraft_cropduster:
+	Inherits@1: ^CoreAircraft
+	Inherits@voice: ^series9_voice
+	Tooltip:
+		Name: actor-series9-aircraft-cropduster.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 151
+		Prerequisites: series9_vehicles
+		BuildDuration: 4500
+		Level: 5
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 90
+		TurnSpeed: 16
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		AltitudeVelocity: 22
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+		AirborneCondition: airborne
+	WithAircraftAnimation:
+	WithShadow:
+		Offset: 0,96,0
+		ZOffset: -1024
+	OffsetsArmament:
+		Weapon: series9_aircraft_cropduster
+		FireSequence: idle
+		PauseOnCondition: !ammo
+		MinimumAltitude: 4096
+	AttackAircraft:
+		AttackType: Strafe
+		FacingTolerance: 64
+	AutoTarget:
+	AmmoPool:
+		Ammo: 6
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 301
+		Count: 6
+		RequiresCondition: !airborne
+	ReturnsHome:
+	RenderSprites:
+		PlayerPalette: R_A_Bomber_player
+	SpawnActorOnDeath:
+		Actor: series9_aircraft_cropduster_wreck
+
+series9_aircraft_cropduster_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: series9_aircraft_cropduster
+		PlayerPalette: R_A_Bomber_player
+	PlaneWreck:
+		FallVelocity: 28
+
+^Palettes:
+	PaletteFromMobd@R_A_Bomber:
+		Name: R_A_Bomber
+		Filename: sprites.lpk|R_A_Bomber.mobd
+		PlayerBaseName: R_A_Bomber_player

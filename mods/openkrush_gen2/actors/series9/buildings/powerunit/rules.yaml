@@ -1,0 +1,42 @@
+series9_building_powerunit:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^processes_oil
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-series9-building-powerunit.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 6000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 705
+		Prerequisites: series9_buildings
+		BuildDuration: 2400
+		BuildLimit: 8
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,4
+		Footprint: ==== xxxx xxxx ====
+		LocalCenterOffset: 0,512,0
+	Selectable:
+		Bounds: 4000, 4032, 16, -480
+	FreeActor:
+		Actor: series9_vehicle_oiltankeroid
+		SpawnOffset: 1,2
+		Facing: 384
+		RequiresCondition: !selfconstructing && !deconstructing
+	Dock:
+		Position: -480,704,0
+	RenderSprites:
+		PlayerPalette: R_B_Powerstation_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Powerstation:
+		Name: R_B_Powerstation
+		Filename: sprites.lpk|R_B_Powerstation.mobd
+		PlayerBaseName: R_B_Powerstation_player

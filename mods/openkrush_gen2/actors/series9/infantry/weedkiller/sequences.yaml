@@ -1,0 +1,34 @@
+series9_infantry_weedkiller:
+	Defaults:
+		Filename: sprites.lpk|R_I_Flamer.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 24
+		Stride: 2
+		Facings: -8
+	shoot:
+		Start: 24
+		Length: 2
+		Tick: 100
+		Facings: -8
+	move:
+		Start: 56
+		Length: 6
+		Tick: 133
+		Facings: -8
+	muzzle:
+		Filename: sprites.lpk|P_GreenFire.mobd
+		Length: 10
+		Tick: 80
+		Facings: -16
+		ZOffset: 1000
+	bored:
+		Start: 104
+	die-1:
+		Filename: sprites.lpk|R_I_Death.mobd
+		Start: 42
+		Length: 10
+		Tick: 71
+	icon:
+		Filename: actors/series9/infantry/weedkiller/icon.png

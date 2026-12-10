@@ -1,0 +1,33 @@
+series9_building_oilbot:
+	Defaults:
+		Filename: sprites.lpk|R_B_Drillrig.mobd
+		ZOffset: -500
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	critical-idle:
+		Start: 1
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	animation:
+		Start: 18
+		Length: 8
+		Tick: 71
+	deploy:
+		Start: 7
+		Length: 11
+		Tick: 133
+	icon:
+		Filename: actors/series9/buildings/oilbot/icon.png
+		ZOffset: 0
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 17
+		ZOffset: -1048576

@@ -1,0 +1,15 @@
+^series9_constructible_turret_repair:
+	turret-repair:
+		Filename: sprites.lpk|R_C_TLepair.mobd
+		Facings: -16
+	shoot-repair:
+		Filename: sprites.lpk|R_C_TLepair.mobd
+		Start: 16
+		Length: 13
+		Tick: 132
+		Facings: -16
+	icon-repair:
+		Filename: actors/series9/constructibles/turrets/repair/icon.png
+	designer-repair:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 4

@@ -1,0 +1,26 @@
+series9_vehicle_radiator:
+	Defaults:
+		Filename: sprites.lpk|R_V_ARadiator.mobd
+	idle:
+		Start: 112
+		Length: 14
+		Tick: 133
+		Facings: -16
+	move:
+		Start: 336
+		Length: 14
+		Tick: 133
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|R_V_TARadiator.mobd
+		Length: 14
+		Tick: 50
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|R_V_TARadiator.mobd
+		Start: 224
+		Length: 14
+		Tick: 132
+		Facings: -16
+	icon:
+		Filename: actors/series9/vehicles/radiator/icon.png

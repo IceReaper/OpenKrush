@@ -1,0 +1,24 @@
+series9_vehicle_responsebot:
+	Defaults:
+		Filename: sprites.lpk|R_V_Responsebot.mobd
+	idle:
+		Start: 112
+		Length: 14
+		Tick: 133
+		Facings: -16
+	move:
+		Start: 336
+		Length: 14
+		Tick: 133
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|R_V_TResponsebot.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|R_V_TResponsebot.mobd
+		Start: 16
+		Length: 2
+		Tick: 99
+		Facings: -16
+	icon:
+		Filename: actors/series9/vehicles/responsebot/icon.png

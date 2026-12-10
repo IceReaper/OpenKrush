@@ -1,0 +1,37 @@
+series9_building_windturbine:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_resources
+	Inherits@3: ^animated_building
+	Tooltip:
+		Name: actor-series9-building-windturbine.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 5000
+	TechLevelBuildable:
+		BuildPaletteOrder: 950
+		Prerequisites: series9_buildings
+		BuildDuration: 1800
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 15c0
+	CashTrickler:
+		Interval: 180
+		Amount: 21
+	ProvidesPrerequisite@base:
+		Prerequisite: series9_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+	# TODO bounds are not verified against KKnD2.
+	Selectable:
+		Bounds: 2560, 2784, 0, 16
+	RenderSprites:
+		PlayerPalette: R_B_Converter_player
+
+^Palettes:
+	PaletteFromMobd@R_B_Converter:
+		Name: R_B_Converter
+		Filename: sprites.lpk|R_B_Converter.mobd
+		PlayerBaseName: R_B_Converter_player

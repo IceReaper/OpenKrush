@@ -1,0 +1,24 @@
+series9_infantry_sterilizer:
+	Report: sound.spk|146.wav
+	Range: 8c0
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_GreenProjectiles
+		Sequences: sterilizer_bolt
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		Spread: 128
+		Falloff: 100, 100
+		Versus:
+			aircraft: 70
+			infantry: 700
+			vehicle: 70
+			building: 22
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|146.wav
+		Image: projectiles
+		Explosions: sterilizer_hit
+		ExplosionPalette: P_GreenProjectiles

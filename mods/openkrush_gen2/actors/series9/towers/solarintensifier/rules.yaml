@@ -1,0 +1,39 @@
+series9_tower_solarintensifier:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-series9-tower-solarintensifier.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 300
+		Prerequisites: series9_towers
+		BuildDuration: 1350
+		Level: 3
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: series9_tower_solarintensifier
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: R_Tower3Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_Tower3_player
+
+^Palettes:
+	PaletteFromMobd@R_Tower3:
+		Name: R_Tower3
+		Filename: sprites.lpk|R_Tower3.mobd
+		PlayerBaseName: R_Tower3_player
+	PaletteFromMobd@R_Tower3Turret:
+		Name: R_Tower3Turret
+		Filename: sprites.lpk|R_Tower3Turret.mobd
+		PlayerBaseName: R_Tower3Turret_player

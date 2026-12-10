@@ -1,0 +1,20 @@
+series9_vehicle_tankbot:
+	Defaults:
+		Filename: sprites.lpk|R_V_Tankbot.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|R_V_TTankbot.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|R_V_TTankbot.mobd
+		Start: 16
+		Length: 2
+		Tick: 132
+		Facings: -16
+	icon:
+		Filename: actors/series9/vehicles/tankbot/icon.png

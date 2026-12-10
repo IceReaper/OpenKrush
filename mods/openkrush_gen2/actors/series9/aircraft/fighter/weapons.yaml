@@ -1,0 +1,15 @@
+series9_aircraft_fighter:
+	Inherits: ^weapon_bullet
+	MinRange: 2c0
+	Range: 8c0
+	ReloadDelay: 15
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 30
+			vehicle: 40
+			building: 15
+			aircraft: 40
+	Warhead@Effect:
+		ImpactSounds: sound.spk|148.wav

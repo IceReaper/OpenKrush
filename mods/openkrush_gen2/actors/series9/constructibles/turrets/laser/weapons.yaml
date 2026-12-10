@@ -1,0 +1,27 @@
+series9_constructible_laser:
+	Range: 8c0
+	ReloadDelay: 53
+	Projectile: Laser
+		Blockable: true
+		Duration: 3
+		Distortion: 128
+		DistortionAnimation: 128
+		SegmentLength: 256
+		Radius: 3
+		Color: 1073B4
+		ZOffset: 2500
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Laser
+		Spread: 1024
+		Falloff: 100, 100
+		Versus:
+			infantry: 250
+			vehicle: 600
+			building: 35
+			aircraft: 600
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|146.wav
+		Image: projectiles
+		Explosions: laser_hit
+		ExplosionPalette: P_SmallProjectiles

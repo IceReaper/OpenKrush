@@ -1,0 +1,25 @@
+series9_constructible_plasma:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|158.wav
+	Range: 9c0
+	Burst: 1
+	ReloadDelay: 53
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma_turret
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 80
+			vehicle: 175
+			building: 400
+			aircraft: 175
+	Warhead@Effect:
+		ImpactSounds: sound.spk|146.wav
+		Image: projectiles
+		Explosions: plasma_hit
+		ExplosionPalette: P_Laser

@@ -35,6 +35,15 @@
 	FirepowerMultiplier@frenzied2:
 		Modifier: 150
 		RequiresCondition: frenzied >= 2
+	ExternalCondition@shielded:
+		Condition: shielded
+		TotalCap: 2
+	DamageMultiplier@shielded:
+		Modifier: 80
+		RequiresCondition: shielded == 1
+	DamageMultiplier@shielded2:
+		Modifier: 60
+		RequiresCondition: shielded >= 2
 
 # Only 1 damage state
 ^CoreWall:
@@ -55,6 +64,15 @@
 	FirepowerMultiplier@frenzied2:
 		Modifier: 150
 		RequiresCondition: frenzied >= 2
+	ExternalCondition@shielded:
+		Condition: shielded
+		TotalCap: 2
+	DamageMultiplier@shielded:
+		Modifier: 80
+		RequiresCondition: shielded == 1
+	DamageMultiplier@shielded2:
+		Modifier: 60
+		RequiresCondition: shielded >= 2
 
 ^CoreInfantry:
 	Abductable:
@@ -103,8 +121,7 @@
 		ShroudPalette: openkrush
 		Index: 0, 15, 3, 6, 12, 9, 11, 7, 14, 13, 1, 2, 4, 8, 10, 5
 	Faction@Random:
-		# TODO series9, once it has its units.
-		RandomFactionMembers: survivors, evolved
+		RandomFactionMembers: survivors, evolved, series9
 
 World:
 	-LobbyOptionCategory@saboteur:

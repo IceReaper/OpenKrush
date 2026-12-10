@@ -1,0 +1,29 @@
+series9_infantry_sporemissile:
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^series9_infantry
+	Tooltip:
+		Name: actor-series9-infantry-sporemissile.name
+	Valued:
+		Cost: 450
+	Health:
+		HP: 1200
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 430
+		Prerequisites: series9_infantry
+		BuildDuration: 750
+		Level: 3
+	OffsetsArmament:
+		Weapon: series9_infantry_sporemissile
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: R_I_Rocketeer_player
+
+^Palettes:
+	PaletteFromMobd@R_I_Rocketeer:
+		Name: R_I_Rocketeer
+		Filename: sprites.lpk|R_I_Rocketeer.mobd
+		PlayerBaseName: R_I_Rocketeer_player

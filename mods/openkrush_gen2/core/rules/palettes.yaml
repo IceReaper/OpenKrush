@@ -54,6 +54,9 @@
 	PaletteFromMobd@P_GreenProjectiles:
 		Name: P_GreenProjectiles
 		Filename: sprites.lpk|P_GreenProjectiles.mobd
+	PaletteFromMobd@P_GreenFire:
+		Name: P_GreenFire
+		Filename: sprites.lpk|P_GreenFire.mobd
 	PaletteFromMobd@P_Ballistics:
 		Name: P_Ballistics
 		Filename: sprites.lpk|P_Ballistics.mobd

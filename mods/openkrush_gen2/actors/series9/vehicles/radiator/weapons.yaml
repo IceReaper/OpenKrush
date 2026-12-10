@@ -1,0 +1,20 @@
+series9_vehicle_radiator:
+	Report: sound.spk|174.wav
+	Range: 1c768
+	ReloadDelay: 38
+	Projectile: SourceExplosion
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Fire
+		Spread: 3c0
+		Falloff: 100, 100
+		ValidRelationships: Enemy, Neutral, Ally
+		Versus:
+			infantry: 150
+			vehicle: 450
+			building: 60
+			aircraft: 450
+	Warhead@Effect: CreateEffect
+		Image: projectiles
+		Explosions: radiator_pulse
+		ExplosionPalette: P_Fire

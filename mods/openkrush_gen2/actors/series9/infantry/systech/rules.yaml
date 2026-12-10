@@ -1,0 +1,26 @@
+series9_infantry_systech:
+	Inherits@3: ^series9_infantry
+	Inherits@4: ^technician
+	Tooltip:
+		Name: actor-series9-infantry-systech.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 700
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 601
+		Prerequisites: series9_infantry
+		BuildDuration: 210
+		Level: 0
+	RenderSprites:
+		PlayerPalette: R_I_Technician_player
+
+^Palettes:
+	PaletteFromMobd@R_I_Technician:
+		Name: R_I_Technician
+		Filename: sprites.lpk|R_I_Technician.mobd
+		PlayerBaseName: R_I_Technician_player

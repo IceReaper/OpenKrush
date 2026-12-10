@@ -1,0 +1,23 @@
+series9_tower_distanceseeder:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|178.wav
+	Range: 8c0
+	Burst: 10
+	BurstDelays: 1
+	ReloadDelay: 5
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: distanceseeder_bolt
+		Speed: 128
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 70
+			vehicle: 34
+			building: 17
+			aircraft: 34
+	Warhead@Effect:
+		ImpactSounds: sound.spk|151.wav

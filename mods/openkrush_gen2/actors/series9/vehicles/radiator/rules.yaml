@@ -1,0 +1,42 @@
+series9_vehicle_radiator:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-series9-vehicle-radiator.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 70
+		TurnSpeed: 512
+	TechLevelBuildable:
+		BuildPaletteOrder: 110
+		Prerequisites: series9_vehicles
+		BuildDuration: 600
+		Level: 1
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_radiator
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: R_V_TARadiator_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_V_ARadiator_player
+
+^Palettes:
+	PaletteFromMobd@R_V_ARadiator:
+		Name: R_V_ARadiator
+		Filename: sprites.lpk|R_V_ARadiator.mobd
+		PlayerBaseName: R_V_ARadiator_player
+	PaletteFromMobd@R_V_TARadiator:
+		Name: R_V_TARadiator
+		Filename: sprites.lpk|R_V_TARadiator.mobd
+		PlayerBaseName: R_V_TARadiator_player

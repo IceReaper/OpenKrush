@@ -1,0 +1,33 @@
+series9_vehicle_patrolbot:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreArmedSelf
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 3
+	Tooltip:
+		Name: actor-series9-vehicle-patrolbot.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 750
+	Mobile:
+		Speed: 100
+		TurnSpeed: 32
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: series9_vehicles
+		BuildDuration: 300
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: series9_vehicle_patrolbot
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: R_V_Patrolbot_player
+
+^Palettes:
+	PaletteFromMobd@R_V_Patrolbot:
+		Name: R_V_Patrolbot
+		Filename: sprites.lpk|R_V_Patrolbot.mobd
+		PlayerBaseName: R_V_Patrolbot_player

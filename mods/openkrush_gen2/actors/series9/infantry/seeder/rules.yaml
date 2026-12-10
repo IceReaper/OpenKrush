@@ -1,0 +1,29 @@
+series9_infantry_seeder:
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^series9_infantry
+	Tooltip:
+		Name: actor-series9-infantry-seeder.name
+	Valued:
+		Cost: 250
+	Health:
+		HP: 1200
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: series9_infantry
+		BuildDuration: 450
+		Level: 0
+	OffsetsArmament:
+		Weapon: series9_infantry_seeder
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: R_I_Gunner_player
+
+^Palettes:
+	PaletteFromMobd@R_I_Gunner:
+		Name: R_I_Gunner
+		Filename: sprites.lpk|R_I_Gunner.mobd
+		PlayerBaseName: R_I_Gunner_player

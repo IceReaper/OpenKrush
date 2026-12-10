@@ -1,15 +1,47 @@
 World:
+	# Series9 infantry are robots: one per cell, vehicles cannot drive over them.
+	Locomotor@robot:
+		Name: robot
+		TerrainSpeeds:
+			Dirt: 100
+			Grass: 100
+			Sand: 100
+			Path: 100
+			Street: 100
 	Faction@Series9:
 		Name: faction-series9.name
 		InternalName: series9
-		# TODO selectable, once the faction has its units.
-		Selectable: false
-	# TODO the starting units, once the faction has its mobile base and derrick.
 	StartingUnits@series90:
 		Class: none
 		ClassName: options-starting-units.mobile-base
+		BaseActor: series9_vehicle_mobilebarn
 		Factions: series9
 	StartingUnits@series91:
 		Class: support
 		ClassName: options-starting-units.with-derrick
+		BaseActor: series9_vehicle_mobilebarn
+		SupportActors: series9_vehicle_mobileoilbot
+		InnerSupportRadius: 4
+		OuterSupportRadius: 6
 		Factions: series9
+
+^Palettes:
+	PaletteFromMobd@R_I_Death:
+		Name: R_I_Death
+		Filename: sprites.lpk|R_I_Death.mobd
+		PlayerBaseName: R_I_Death_player
+
+# Every series9 unit speaks with the same voice, see voices.yaml.
+^series9_voice:
+	VeterancyVoiced:
+		VoiceSets: Series9Voice, Series9VeteranVoice
+
+series9.colorpicker:
+	Inherits: series9_vehicle_oiltankeroid
+	Mobile:
+		InitialFacing: 512
+	RenderSprites:
+		Image: series9_vehicle_oiltankeroid
+		Palette: R_V_Tanker_colorpicker
+	-TechLevelBuildable:
+	-MapEditorData:

@@ -1,0 +1,16 @@
+series9_vehicle_grimreaper:
+	Inherits: ^weapon_bullet
+	Range: 10c0
+	Burst: 15
+	BurstDelays: 1
+	ReloadDelay: 50
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 80
+			vehicle: 170
+			building: 20
+			aircraft: 170
+	Warhead@Effect:
+		ImpactSounds: sound.spk|148.wav

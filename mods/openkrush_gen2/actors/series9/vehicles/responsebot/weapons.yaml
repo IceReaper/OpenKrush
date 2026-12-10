@@ -1,0 +1,16 @@
+series9_vehicle_responsebot:
+	Inherits: ^weapon_bullet
+	Range: 5c0
+	Burst: 8
+	BurstDelays: 1
+	ReloadDelay: 50
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 128
+			vehicle: 51
+			building: 9
+			aircraft: 51
+	Warhead@Effect:
+		ImpactSounds: sound.spk|148.wav

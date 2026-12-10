@@ -1,0 +1,22 @@
+# TODO id 105, "we need reinforcements" when the attackers around a unit outnumber its side, has no mechanic yet.
+Series9Voice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|106.wav, sound.spk|107.wav, sound.spk|108.wav, sound.spk|109.wav
+		Select: sound.spk|106.wav, sound.spk|107.wav, sound.spk|108.wav, sound.spk|109.wav
+		Action: sound.spk|101.wav, sound.spk|102.wav, sound.spk|103.wav, sound.spk|104.wav
+		Attack: sound.spk|95.wav, sound.spk|96.wav, sound.spk|97.wav, sound.spk|98.wav
+		Die: sound.spk|133.wav, sound.spk|134.wav, sound.spk|135.wav, sound.spk|136.wav, sound.spk|137.wav
+		Crush: openkrush_gen2|core/crush1.wav, openkrush_gen2|core/crush2.wav
+		Zapped: openkrush_gen2|core/zapped1.wav, openkrush_gen2|core/zapped2.wav, openkrush_gen2|core/zapped3.wav
+
+Series9VeteranVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|106.wav, sound.spk|107.wav, sound.spk|108.wav, sound.spk|109.wav
+		Select: sound.spk|118.wav, sound.spk|119.wav, sound.spk|120.wav, sound.spk|121.wav
+		Action: sound.spk|114.wav, sound.spk|115.wav, sound.spk|116.wav, sound.spk|117.wav
+		Attack: sound.spk|110.wav, sound.spk|111.wav, sound.spk|112.wav
+		Die: sound.spk|133.wav, sound.spk|134.wav, sound.spk|135.wav, sound.spk|136.wav, sound.spk|137.wav
+		Crush: openkrush_gen2|core/crush1.wav, openkrush_gen2|core/crush2.wav
+		Zapped: openkrush_gen2|core/zapped1.wav, openkrush_gen2|core/zapped2.wav, openkrush_gen2|core/zapped3.wav

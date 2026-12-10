@@ -1,0 +1,29 @@
+series9_aircraft_cropduster:
+	Defaults:
+		Filename: sprites.lpk|R_A_Bomber.mobd
+	idle:
+		Frames: 8, 49, 9, 51, 10, 53, 11, 55, 12, 57, 13, 59, 14, 61, 15, 63
+		Length: 1
+		Facings: -16
+	takeoff:
+		Frames: 8, 49, 9, 51, 10, 53, 11, 55, 12, 57, 13, 59, 14, 61, 15, 63
+		Length: 1
+		Facings: -16
+	landing:
+		Frames: 8, 49, 9, 51, 10, 53, 11, 55, 12, 57, 13, 59, 14, 61, 15, 63
+		Length: 1
+		Facings: -16
+	parked:
+		Frames: 0, 33, 1, 35, 2, 37, 3, 39, 4, 41, 5, 43, 6, 45, 7, 47
+		Length: 1
+		Facings: -16
+	bank-left:
+		Frames: 24, 81, 25, 83, 26, 85, 27, 87, 28, 89, 29, 91, 30, 93, 31, 95
+		Length: 1
+		Facings: -16
+	bank-right:
+		Frames: 16, 65, 17, 67, 18, 69, 19, 71, 20, 73, 21, 75, 22, 77, 23, 79
+		Length: 1
+		Facings: -16
+	icon:
+		Filename: actors/series9/aircraft/cropduster/icon.png

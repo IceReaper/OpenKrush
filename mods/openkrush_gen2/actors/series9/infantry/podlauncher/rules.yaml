@@ -1,0 +1,29 @@
+series9_infantry_podlauncher:
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^series9_infantry
+	Tooltip:
+		Name: actor-series9-infantry-podlauncher.name
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1200
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 210
+		Prerequisites: series9_infantry
+		BuildDuration: 600
+		Level: 1
+	OffsetsArmament:
+		Weapon: series9_infantry_podlauncher
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: R_I_Grenadier_player
+
+^Palettes:
+	PaletteFromMobd@R_I_Grenadier:
+		Name: R_I_Grenadier
+		Filename: sprites.lpk|R_I_Grenadier.mobd
+		PlayerBaseName: R_I_Grenadier_player

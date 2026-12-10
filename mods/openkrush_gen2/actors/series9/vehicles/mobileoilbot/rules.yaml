@@ -1,0 +1,32 @@
+series9_vehicle_mobileoilbot:
+	Inherits@1: ^oil_derrick
+	Inherits@voice: ^series9_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-series9-vehicle-mobileoilbot.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 5000
+	Mobile:
+		Speed: 30
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 302
+		Prerequisites: series9_vehicles
+		BuildDuration: 1500
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	DeploysOnActor:
+		IntoActor: series9_building_oilbot
+		Offset: -1,0
+	RenderSprites:
+		PlayerPalette: R_V_MobileDrillrig_player
+
+^Palettes:
+	PaletteFromMobd@R_V_MobileDrillrig:
+		Name: R_V_MobileDrillrig
+		Filename: sprites.lpk|R_V_MobileDrillrig.mobd
+		PlayerBaseName: R_V_MobileDrillrig_player

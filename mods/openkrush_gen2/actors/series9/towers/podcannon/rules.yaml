@@ -1,0 +1,39 @@
+series9_tower_podcannon:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-series9-tower-podcannon.name
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 200
+		Prerequisites: series9_towers
+		BuildDuration: 900
+		Level: 2
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: series9_tower_podcannon
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: R_Tower2Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: R_Tower2_player
+
+^Palettes:
+	PaletteFromMobd@R_Tower2:
+		Name: R_Tower2
+		Filename: sprites.lpk|R_Tower2.mobd
+		PlayerBaseName: R_Tower2_player
+	PaletteFromMobd@R_Tower2Turret:
+		Name: R_Tower2Turret
+		Filename: sprites.lpk|R_Tower2Turret.mobd
+		PlayerBaseName: R_Tower2Turret_player

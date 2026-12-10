@@ -1,0 +1,30 @@
+series9_infantry_seeder:
+	Defaults:
+		Filename: sprites.lpk|R_I_Gunner.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 2
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 2
+		Tick: 133
+		Facings: -8
+	move:
+		Start: 48
+		Length: 6
+		Tick: 133
+		Facings: -8
+	bored:
+		Start: 96
+		Length: 8
+		Tick: 133
+	die-1:
+		Filename: sprites.lpk|R_I_Death.mobd
+		Start: 10
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/series9/infantry/seeder/icon.png

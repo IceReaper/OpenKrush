@@ -1,0 +1,27 @@
+^series9_constructible_turret_artillery:
+	ConstructiblePart@artillery:
+		Kind: Turret
+		Name: constructible-part-artillery
+		Points: 10
+		Cost: 3000
+		BuildDuration: 2700
+		Condition: artillery
+		Icon: icon-artillery
+		DesignerIcon: designer-artillery
+		Level: 5
+	WithOffsetsSpriteTurret@artillery:
+		Sequence: turret-artillery
+		Palette: R_C_TArtillery_player
+		IsPlayerPalette: true
+		RequiresCondition: artillery
+	OffsetsArmament@artillery:
+		MuzzlePalette:
+		Weapon: series9_constructible_artillery
+		FireSequence: shoot-artillery
+		RequiresCondition: artillery
+
+^Palettes:
+	PaletteFromMobd@R_C_TArtillery:
+		Name: R_C_TArtillery
+		Filename: sprites.lpk|R_C_TArtillery.mobd
+		PlayerBaseName: R_C_TArtillery_player

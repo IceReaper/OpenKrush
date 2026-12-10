@@ -1,0 +1,27 @@
+^series9_constructible_turret_plasma:
+	ConstructiblePart@plasma:
+		Kind: Turret
+		Name: constructible-part-plasma
+		Points: 5
+		Cost: 1000
+		BuildDuration: 1350
+		Condition: plasma
+		Icon: icon-plasma
+		DesignerIcon: designer-plasma
+		Level: 2
+	WithOffsetsSpriteTurret@plasma:
+		Sequence: turret-plasma
+		Palette: R_C_TFlamer_player
+		IsPlayerPalette: true
+		RequiresCondition: plasma
+	OffsetsArmament@plasma:
+		MuzzlePalette:
+		Weapon: series9_constructible_plasma
+		FireSequence: shoot-plasma
+		RequiresCondition: plasma
+
+^Palettes:
+	PaletteFromMobd@R_C_TFlamer:
+		Name: R_C_TFlamer
+		Filename: sprites.lpk|R_C_TFlamer.mobd
+		PlayerBaseName: R_C_TFlamer_player

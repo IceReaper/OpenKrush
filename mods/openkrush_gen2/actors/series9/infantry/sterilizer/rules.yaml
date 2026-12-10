@@ -1,0 +1,29 @@
+series9_infantry_sterilizer:
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^series9_infantry
+	Tooltip:
+		Name: actor-series9-infantry-sterilizer.name
+	Valued:
+		Cost: 600
+	Health:
+		HP: 1250
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 550
+		Prerequisites: series9_infantry
+		BuildDuration: 900
+		Level: 5
+	OffsetsArmament:
+		Weapon: series9_infantry_sterilizer
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: R_I_Sniper_player
+
+^Palettes:
+	PaletteFromMobd@R_I_Sniper:
+		Name: R_I_Sniper
+		Filename: sprites.lpk|R_I_Sniper.mobd
+		PlayerBaseName: R_I_Sniper_player

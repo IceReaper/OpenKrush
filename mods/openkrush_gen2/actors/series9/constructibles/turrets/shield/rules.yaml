@@ -1,0 +1,30 @@
+^series9_constructible_turret_shield:
+	ConstructiblePart@shield:
+		Kind: Turret
+		Name: constructible-part-shield
+		Points: 8
+		Cost: 800
+		BuildDuration: 1800
+		Condition: shield
+		Icon: icon-shield
+		DesignerIcon: designer-shield
+		Level: 5
+	WithOffsetsSpriteTurret@shield:
+		Sequence: turret-shield
+		Palette: R_C_TShield_player
+		IsPlayerPalette: true
+		RequiresCondition: shield
+	ProximityExternalCondition@shield:
+		Condition: shielded
+		Range: 4c0
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: shield
+	WithRangeCircle@shield:
+		Range: 4c0
+		RequiresCondition: shield
+
+^Palettes:
+	PaletteFromMobd@R_C_TShield:
+		Name: R_C_TShield
+		Filename: sprites.lpk|R_C_TShield.mobd
+		PlayerBaseName: R_C_TShield_player

@@ -1,0 +1,16 @@
+series9_vehicle_patrolbot:
+	Inherits: ^weapon_bullet
+	Range: 4c0
+	Burst: 4
+	BurstDelays: 7
+	ReloadDelay: 75
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 36
+			vehicle: 77
+			building: 15
+			aircraft: 77
+	Warhead@Effect:
+		ImpactSounds: sound.spk|148.wav

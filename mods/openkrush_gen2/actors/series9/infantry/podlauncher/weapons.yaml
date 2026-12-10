@@ -1,0 +1,22 @@
+series9_infantry_podlauncher:
+	Inherits: ^weapon_explosion
+	MinRange: 1c0
+	Range: 5c512
+	ReloadDelay: 75
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_SmallProjectiles
+		Sequences: pod
+		Speed: 96
+		Blockable: false
+		LaunchAngle: 62
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 640
+		Versus:
+			aircraft: 370
+			infantry: 123
+			vehicle: 370
+			building: 34
+	Warhead@Effect:
+		ImpactSounds: sound.spk|150.wav

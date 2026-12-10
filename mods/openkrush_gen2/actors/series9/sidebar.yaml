@@ -6,47 +6,54 @@ sidebar-series9:
 	vehicle:
 		Filename: actors/series9/sidebar.png
 		Start: 1
-	aircraft:
+	constructible:
 		Filename: actors/series9/sidebar.png
 		Start: 2
-	building:
+	aircraft:
 		Filename: actors/series9/sidebar.png
 		Start: 3
-	tower:
+	building:
 		Filename: actors/series9/sidebar.png
 		Start: 4
-	wall:
+	tower:
 		Filename: actors/series9/sidebar.png
 		Start: 5
-	# Every KKnD2 faction has its own button background.
+	wall:
+		Filename: actors/series9/sidebar.png
+		Start: 6
 	button:
 		Filename: actors/series9/sidebar.png
-		Start: 6
+		Start: 7
 	unit:
 		Filename: actors/series9/sidebar.png
-		Start: 6
+		Start: 7
 	button-down:
 		Filename: actors/series9/sidebar.png
-		Start: 7
+		Start: 8
 	unit-down:
 		Filename: actors/series9/sidebar.png
-		Start: 7
+		Start: 8
 	button-small:
 		Filename: actors/series9/sidebar.png
-		Start: 8
-	# The command symbols of KKnD2 are not player coloured. Its sidebar has no research and repair buttons: those are custom.
+		Start: 9
 	radar:
 		Filename: actors/series9/sidebar.png
-		Start: 9
+		Start: 10
 	options:
 		Filename: actors/series9/sidebar.png
-		Start: 10
+		Start: 11
 	sell:
 		Filename: actors/series9/sidebar.png
-		Start: 11
+		Start: 12
 	research:
 		Filename: actors/series9/sidebar.png
-		Start: 12
+		Start: 13
 	repair:
 		Filename: actors/series9/sidebar.png
-		Start: 13
+		Start: 14
+	constructible-designer:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 0
+	constructible-arrow:
+		Filename: actors/series9/constructibles/designer.png
+		Start: 1
