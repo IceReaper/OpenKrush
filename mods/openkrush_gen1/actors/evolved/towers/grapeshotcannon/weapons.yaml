@@ -1,8 +1,8 @@
 evolved_tower_grapeshotcannon:
 	Inherits: ^weapon_explosion
 	Range: 8c0
-	Burst: 5
-	BurstDelays: 1
+	Burst: 10
+	BurstDelays: 0, 1, 0, 1, 0, 1, 0, 1, 0
 	ReloadDelay: 60
 	Report: mute.slv|9.wav
 	Projectile: Bullet

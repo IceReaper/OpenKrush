@@ -6,10 +6,10 @@ evolved_aircraft_wasp:
 	TooltipDescription:
 		Description: actor-evolved-aircraft-wasp.description
 	Health:
-		HP: 1500
+		HP: 750
 	Aircraft:
-		Speed: 167
-		TurnSpeed: 10
+		Speed: 120
+		TurnSpeed: 8
 	TerrainRevealsShroud:
 		Range: 5c0
 		Type: CenterPosition

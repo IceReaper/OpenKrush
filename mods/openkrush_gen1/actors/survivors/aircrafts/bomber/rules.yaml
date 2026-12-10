@@ -6,10 +6,10 @@ survivors_aircraft_bomber:
 	TooltipDescription:
 		Description: actor-survivors-aircraft-bomber.description
 	Health:
-		HP: 1500
+		HP: 750
 	Aircraft:
-		Speed: 167
-		TurnSpeed: 10
+		Speed: 120
+		TurnSpeed: 8
 	TerrainRevealsShroud:
 		Range: 5c0
 		Type: CenterPosition
