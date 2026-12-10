@@ -1,0 +1,11 @@
+World:
+	ColorPickerManager:
+		PreviewActor: survivors.colorpicker
+		FactionPreviewActors:
+			survivors: survivors.colorpicker
+			evolved: evolved.colorpicker
+			series9: series9.colorpicker
+		PresetColors: 439EF2, F22424, F28500, F2CB47, 4BF243, 43F2B7, CE17F2, F20099, 667FF2, F285A4, F2A241, E9E9F2, C7C7F2, F2DB4E, F2BB4B
+
+EditorWorld:
+	MarkerLayerOverlay:

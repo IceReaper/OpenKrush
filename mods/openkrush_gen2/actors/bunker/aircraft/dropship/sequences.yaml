@@ -1,0 +1,23 @@
+bunker_aircraft_dropship:
+	Defaults:
+		Filename: sprites.lpk|T_Dropship.mobd
+		Facings: -16
+	idle:
+		Start: 132
+	bank-left:
+		Start: 164
+	bank-right:
+		Start: 148
+	parked:
+		Start: 116
+	takeoff:
+		Start: 68
+		Length: 3
+		Tick: 132
+	landing:
+		Start: 68
+		Length: 3
+		Tick: 132
+	icon:
+		Filename: actors/bunker/aircraft/dropship/icon.png
+		Facings: 1

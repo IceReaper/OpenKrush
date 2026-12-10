@@ -1,0 +1,259 @@
+Metadata:
+	Title: mod-title
+	Version: {DEV_VERSION}
+	Website: https://github.com/IceReaper/OpenKrush/
+	WebIcon32: https://raw.githubusercontent.com/IceReaper/OpenKrush/master/packaging/artwork/icon_32x32.png
+	WindowTitle: mod-windowtitle
+
+PackageFormats: LvlPackage
+
+FileSystem: GameFileSystem
+	SystemPackages:
+		^EngineDir
+		$openkrush: openkrush
+		$openkrush_gen2: openkrush_gen2
+		^EngineDir|mods/common: common
+	Installation:
+		SteamAppId: 1292180
+		GogProductId: 1207659196
+		Executable: kknd2.exe
+	InstallationName: kknd2
+	ContentPackages:
+		kknd2|levels/sprite.lpk: sprites.lpk
+		~kknd2|fmv: gen2_fmv
+	FallbackPackages:
+		sound.spk: kknd2|levels/sound_en.spk, kknd2|levels/sound.spk
+	GameNotFoundMod: openkrush-notfound
+
+ModCredits:
+	ModCreditsFile: openkrush_gen2|CREDITS
+	ModTabTitle: OpenKrush
+
+MapFolders:
+	openkrush_gen2|maps/multiplayer: System
+	~^SupportDir|maps/openkrush_gen2/{DEV_VERSION}: User
+
+Rules:
+	openkrush|rules/core.yaml
+	openkrush|rules/misc.yaml
+	openkrush|rules/palettes.yaml
+	openkrush|actors/oilpatch.yaml
+	openkrush|actors/mpspawn/rules.yaml
+	openkrush_gen2|ai.yaml
+
+Sequences:
+	openkrush|actors/mpspawn/sequences.yaml
+	openkrush|chrome/clock/sequences.yaml
+	openkrush_gen2|actors/oilpatch/sequences.yaml
+
+Weapons:
+	openkrush_gen2|actors/oilpatch/weapons.yaml
+
+Notifications:
+	openkrush_gen2|notifications.yaml
+
+Include: core/mod.yaml
+Include: actors/bunker/mod.yaml
+Include: actors/series9/mod.yaml
+Include: tilesets/desert/mod.yaml
+Include: tilesets/highland/mod.yaml
+Include: tilesets/urban/mod.yaml
+
+Chrome:
+	openkrush_gen2|chrome.yaml
+
+Assemblies: OpenRA.Mods.Common.dll, OpenRA.Mods.OpenKrush.dll
+
+ChromeLayout:
+	common|chrome/ingame.yaml
+	common|chrome/ingame-chat.yaml
+	common|chrome/ingame-transients.yaml
+	common|chrome/ingame-fmvplayer.yaml
+	common|chrome/ingame-info.yaml
+	common|chrome/ingame-infoscripterror.yaml
+	common|chrome/ingame-infobriefing.yaml
+	common|chrome/ingame-infoobjectives.yaml
+	common|chrome/ingame-infostats.yaml
+	common|chrome/ingame-info-lobby-options.yaml
+	openkrush|chrome/ingame-menu.yaml
+	openkrush|chrome/ingame-observer.yaml
+	openkrush|chrome/ingame-player.yaml
+	common|chrome/ingame-perf.yaml
+	openkrush|chrome/ingame-debug.yaml
+	common|chrome/ingame-debug-hpf.yaml
+	common|chrome/ingame-debuginfo.yaml
+	common|chrome/ingame-infochat.yaml
+	openkrush|chrome/mainmenu.yaml
+	common|chrome/mainmenu-prompts.yaml
+	common|chrome/settings.yaml
+	common|chrome/settings-display.yaml
+	common|chrome/settings-audio.yaml
+	common|chrome/settings-gameplay.yaml
+	common|chrome/settings-input.yaml
+	common|chrome/settings-hotkeys.yaml
+	common|chrome/settings-advanced.yaml
+	common|chrome/credits.yaml
+	common|chrome/lobby.yaml
+	common|chrome/lobby-mappreview.yaml
+	common|chrome/lobby-players.yaml
+	common|chrome/lobby-options.yaml
+	common|chrome/lobby-music.yaml
+	common|chrome/lobby-servers.yaml
+	common|chrome/lobby-kickdialogs.yaml
+	common|chrome/color-picker.yaml
+	common|chrome/map-chooser.yaml
+	common|chrome/multiplayer-browser.yaml
+	common|chrome/multiplayer-browserpanels.yaml
+	common|chrome/multiplayer-createserver.yaml
+	common|chrome/multiplayer-directconnect.yaml
+	common|chrome/connection.yaml
+	common|chrome/replaybrowser.yaml
+	common|chrome/gamesave-browser.yaml
+	common|chrome/load-game-browser.yaml
+	common|chrome/gamesave-loading.yaml
+	common|chrome/dropdowns.yaml
+	common|chrome/musicplayer.yaml
+	common|chrome/tooltips.yaml
+	openkrush|chrome/assetbrowser.yaml
+	common|chrome/missionbrowser.yaml
+	common|chrome/confirmation-dialogs.yaml
+	common|chrome/editor.yaml
+	common|chrome/playerprofile.yaml
+	common|chrome/text-notifications.yaml
+
+FluentMessages:
+	common|fluent/common.ftl
+	common|fluent/chrome.ftl
+	common|fluent/ingame-debug.ftl
+	common|fluent/hotkeys.ftl
+	common|fluent/rules.ftl
+	openkrush|fluent/mod.ftl
+	openkrush_gen2|fluent/mod.ftl
+	openkrush|fluent/chrome.ftl
+	openkrush|fluent/hotkeys.ftl
+	openkrush|fluent/rules.ftl
+
+Hotkeys:
+	common|hotkeys/chat.yaml
+	common|hotkeys/control-groups.yaml
+	common|hotkeys/editor.yaml
+	common|hotkeys/game.yaml
+	openkrush|hotkeys/game.yaml
+	common|hotkeys/observer.yaml
+	common|hotkeys/production-common.yaml
+	openkrush|hotkeys/production.yaml
+	common|hotkeys/supportpowers.yaml
+	common|hotkeys/viewport.yaml
+
+LoadScreen: LoadScreen
+
+ServerTraits:
+	LobbyCommands
+	SkirmishLogic
+	PlayerPinger
+	MasterServerPinger
+
+ChromeMetrics:
+	common|metrics.yaml
+	openkrush_gen2|metrics.yaml
+
+Fonts:
+	Tiny:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_Oblique.ttf
+		Size: 10
+		Ascender: 8
+	TinyBold:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_BoldOblique.ttf
+		Size: 10
+		Ascender: 8
+	Small:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_Oblique.ttf
+		Size: 12
+		Ascender: 9
+	SmallBold:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_BoldOblique.ttf
+		Size: 12
+		Ascender: 9
+	Regular:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_Oblique.ttf
+		Size: 14
+		Ascender: 11
+	Bold:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_BoldOblique.ttf
+		Size: 14
+		Ascender: 11
+	Medium:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_Oblique.ttf
+		Size: 18
+		Ascender: 14
+	MediumBold:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_BoldOblique.ttf
+		Size: 18
+		Ascender: 14
+	Title:
+		Font: openkrush_gen2|uibits/Serpentine_Sans_ICG_BoldOblique.ttf
+		Size: 32
+
+Missions:
+
+# KKnD2 fits 4 infantry in a cell, one per quarter, with no center place.
+MapGrid:
+	Type: Rectangular
+	SubCellOffsets: 0,0,0, -256,-256,0, 256,-256,0, -256,256,0, 256,256,0
+	DefaultSubCell: 1
+
+DefaultOrderGenerator: UnitOrderGenerator
+
+SupportsMapsFrom: gen2
+
+SoundFormats: Wav, Soun, Son
+
+SpriteFormats: PngSheet, Mobd, Mapd, Blit
+
+# MAPD map layers are single large BGRA sprites.
+RendererConstants:
+	SequenceBgraSheetSize: 8192
+
+VideoFormats: Vbc
+
+TerrainFormat: KrushTerrain
+
+SpriteSequenceFormat: OffsetsSpriteSequence
+
+AssetBrowser:
+	SpriteExtensions: .mobd, .mapd, .blit
+	AudioExtensions: .wav, .soun, .son
+	VideoExtensions: .vbc
+
+GameSpeeds:
+	# KKnD2 runs about 30 ticks per second at normal speed, as Normal here, so original tick values carry over 1:1.
+	# Its speed setting ranges from 50% to 300%. Order latencies keep about 100 ms at every speed.
+	DefaultSpeed: default
+	Speeds:
+		slowest:
+			Name: options-game-speed.slowest
+			Timestep: 66
+			OrderLatency: 2
+		slower:
+			Name: options-game-speed.slower
+			Timestep: 44
+			OrderLatency: 3
+		default:
+			Name: options-game-speed.normal
+			Timestep: 33
+			OrderLatency: 3
+		fast:
+			Name: options-game-speed.fast
+			Timestep: 22
+			OrderLatency: 5
+		faster:
+			Name: options-game-speed.faster
+			Timestep: 17
+			OrderLatency: 6
+		fastest:
+			Name: options-game-speed.fastest
+			Timestep: 11
+			OrderLatency: 9
+
+DiscordService:
+	ApplicationId: 944902326177644544

@@ -1,0 +1,92 @@
+MapFormat: 11
+RequiresMod: openkrush_gen2
+Title: Dummy Desert
+Author: OpenKrush Team
+Tileset: desert
+MapSize: 64,64
+Bounds: 1,1,62,62
+Visibility: Lobby
+Categories: Conquest
+Players:
+	PlayerReference@Neutral:
+		Name: Neutral
+		OwnsWorld: True
+		NonCombatant: True
+		Faction: Random
+	PlayerReference@Creeps:
+		Name: Creeps
+		NonCombatant: True
+		Faction: Random
+		Enemies: Multi0, Multi1, Multi2, Multi3
+	PlayerReference@Multi0:
+		Name: Multi0
+		Playable: True
+		Faction: Random
+		Enemies: Creeps
+	PlayerReference@Multi1:
+		Name: Multi1
+		Playable: True
+		Faction: Random
+		Enemies: Creeps
+	PlayerReference@Multi2:
+		Name: Multi2
+		Playable: True
+		Faction: Random
+		Enemies: Creeps
+	PlayerReference@Multi3:
+		Name: Multi3
+		Playable: True
+		Faction: Random
+		Enemies: Creeps
+Actors:
+	Spawn0: mpspawn
+		Owner: Neutral
+		Location: 10,10
+	Spawn1: mpspawn
+		Owner: Neutral
+		Location: 53,10
+	Spawn2: mpspawn
+		Owner: Neutral
+		Location: 10,53
+	Spawn3: mpspawn
+		Owner: Neutral
+		Location: 53,53
+	Oil0: oilpatch
+		Owner: Neutral
+		Location: 16,6
+	Oil1: oilpatch
+		Owner: Neutral
+		Location: 6,17
+	Oil2: oilpatch
+		Owner: Neutral
+		Location: 47,6
+	Oil3: oilpatch
+		Owner: Neutral
+		Location: 57,17
+	Oil4: oilpatch
+		Owner: Neutral
+		Location: 6,46
+	Oil5: oilpatch
+		Owner: Neutral
+		Location: 16,57
+	Oil6: oilpatch
+		Owner: Neutral
+		Location: 57,46
+	Oil7: oilpatch
+		Owner: Neutral
+		Location: 47,57
+	Oil8: oilpatch
+		Owner: Neutral
+		Location: 31,31
+	Oil9: oilpatch
+		Owner: Neutral
+		Location: 31,12
+	Oil10: oilpatch
+		Owner: Neutral
+		Location: 31,51
+	Oil11: oilpatch
+		Owner: Neutral
+		Location: 12,31
+	Oil12: oilpatch
+		Owner: Neutral
+		Location: 51,31

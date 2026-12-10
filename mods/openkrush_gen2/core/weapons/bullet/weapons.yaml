@@ -1,0 +1,15 @@
+^weapon_bullet:
+	Projectile: InstantHit
+		# Direct fire: walls in the way stop the shot, and units do not fire through buildings.
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		Spread: 32
+		Falloff: 100, 100
+		DamageTypes: Bullet
+	Warhead@Effect: ShrapnelCreateEffect
+		Image: weapon_bullet
+		ExplosionPalette: B_Explosions
+		# The hit of all survivor hitscan weapons (B_Explosions animation 612).
+		Explosions: hit_a
+		Radius: 250,250

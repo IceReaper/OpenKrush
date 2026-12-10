@@ -1,0 +1,35 @@
+# TODO split
+Speech:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Prefixes:
+		survivors: survivors_
+		evolved: evolved_
+		series9: series9_
+	Notifications:
+		BuildingReady: BuildingReady.wav
+			InterruptType: Overlap
+		BuildingSold: BuildingSold.wav
+			InterruptType: Overlap
+		BuildingLost: BuildingLost.wav
+			InterruptType: Overlap
+		BuildingUnderAttack: BuildingUnderAttack.wav
+			InterruptType: Overlap
+		ResearchStarted: ResearchStarted.wav
+			InterruptType: Overlap
+		ResearchCompleted: ResearchCompleted.wav
+			InterruptType: Overlap
+		ResearchCanceled: ResearchCanceled.wav
+			InterruptType: Overlap
+		UnitUnderAttack: UnitUnderAttack.wav, UnitUnderAttack2.wav
+			InterruptType: Overlap
+		UnitUnderAttackVeteran: UnitUnderAttackVeteran.wav
+			InterruptType: Overlap
+		DrillRigUnderAttack: DrillRigUnderAttack.wav
+			InterruptType: Overlap
+		DrillRigLost: DrillRigLost.wav
+			InterruptType: Overlap
+		DrillrigLow: DrillrigLow.wav
+			InterruptType: Overlap
+		DrillrigEmpty: DrillrigEmpty.wav
+			InterruptType: Overlap
+		BunkerUnderAttack:

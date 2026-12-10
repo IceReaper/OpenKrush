@@ -1,0 +1,12 @@
+Rules:
+	openkrush_gen2|actors/series9/rules.yaml
+
+Sequences:
+	openkrush_gen2|actors/series9/sidebar.yaml
+	openkrush_gen2|actors/series9/rallypoint.yaml
+
+ChromeMetrics:
+	openkrush_gen2|actors/series9/metrics.yaml
+
+FluentMessages:
+	openkrush_gen2|actors/series9/rules.ftl

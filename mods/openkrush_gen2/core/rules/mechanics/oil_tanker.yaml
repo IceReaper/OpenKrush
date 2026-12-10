@@ -1,0 +1,10 @@
+^oil_tanker:
+	Inherits: ^CoreVehicle
+	Mobile:
+		IgnoresRallyPoint: true
+	Tanker:
+		Capacity: 400
+	Selectable:
+		Priority: 15
+	TooltipDescription:
+		Description: meta-oil-tanker.description

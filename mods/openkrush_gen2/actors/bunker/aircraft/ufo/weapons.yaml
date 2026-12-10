@@ -1,0 +1,19 @@
+# The beam hits the cell below the UFO, own units too, but no aircraft.
+bunker_aircraft_ufo:
+	Range: 1c0
+	Burst: 5
+	BurstDelays: 4
+	ReloadDelay: 101
+	ValidTargets: Ground
+	Projectile: InstantHit
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Laser
+		Spread: 1024
+		Falloff: 100, 100
+		ValidTargets: Ground
+		Versus:
+			infantry: 50
+			vehicle: 125
+			building: 40
+			aircraft: 0

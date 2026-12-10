@@ -1,0 +1,22 @@
+bunker_vehicles_mechanoid:
+	Defaults:
+		Filename: sprites.lpk|T_MechanoidWalker.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 9
+		Tick: 120
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|T_MechanoidWalkerTurret.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|T_MechanoidWalkerTurret.mobd
+		Start: 16
+		Length: 7
+		Tick: 132
+		Facings: -16
+	icon:
+		Filename: actors/bunker/vehicles/mechanoid/icon.png

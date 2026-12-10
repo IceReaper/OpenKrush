@@ -1,0 +1,163 @@
+^CoreConstruction:
+	ActorPreviewPlaceBuildingPreview:
+		Palette: placement
+		FootprintAlpha: 0.5
+	# KKnD2: 10 HP on each of 250 ticks.
+	TechnicianRepairable:
+		Duration: 250
+		Amount: 2500
+	DeconstructSellable:
+		Notification: BuildingSold
+	# KKnD2: units on the passable cells of a footprint show blue tiles and do not prevent building.
+	Building:
+		BuildSounds: sound.spk|167.wav
+		UnitsAllowedOnPassableCells: true
+
+# KKnD2 has no saboteurs.
+^CoreBuilding:
+	Inherits@plate: ^ground_plate
+	-SaboteurConquerable:
+	# Shared defaults are tuned for 25 ticks per second, gen2 runs 30 (see GameSpeeds in mod.yaml): the overrides
+	# marked "30 ticks" scale them.
+	FrozenOnDeath:
+		Duration: 72
+
+# Only 1 damage state
+^CoreTower:
+	Inherits@plate: ^ground_plate
+	-ExplosionOnDamageTransition@Critical:
+
+# Only 1 damage state
+^CoreWall:
+	-ExplosionOnDamageTransition@Critical:
+
+^CoreUnit:
+	Veterancy:
+		MaxHealthPerLevel: true
+		DamageRates: 120, 140
+		ReloadRates: 85, 70
+		InaccuracyRates: 100, 100
+
+^CoreInfantry:
+	Abductable:
+	Veterancy:
+		HealDurations: 3600, 1800
+	AffectedByTemporalAnomaly:
+		Image: weapon_explosions
+		Sequence: temporal-anomaly
+		Palette: B_Special
+	Targetable@TemporalAnomaly:
+		TargetTypes: TemporalAnomaly
+	Passenger:
+		CargoType: Infantry
+		Weight: 1
+	WithDeathAnimation:
+		CrushedSequencePalette: openkrush
+		# KKnD2 has two deaths per infantry: units hit by fire burn with the shared animation, all others die with
+		# the animation of their type. Units with several of them, like the machine gunner, override the list to pick
+		# one at random.
+		FallbackSequence: die-1
+		DeathTypes:
+			Fire: -burn
+			Crush: -1
+			Bullet: -1
+			Explosion: -1
+			Acid: -1
+			Electricity: -1
+			Laser: -1
+	DeathSounds@CRUSH:
+		Voice: Crush
+		DeathTypes: Crush
+	DeathSounds@ELECTRICITY:
+		Voice: Zapped
+		DeathTypes: Electricity
+	# 30 ticks.
+	RepositionsForLineOfFire:
+		Delay: 18
+		RetryDelay: 90
+	Living:
+		RotationChance: 1200
+		SubcellMoveChance: 1200
+		BoredChance: 6000
+
+^CoreWorld:
+	ShroudRenderer:
+		ShroudPalette: openkrush
+		Index: 0, 15, 3, 6, 12, 9, 11, 7, 14, 13, 1, 2, 4, 8, 10, 5
+	Faction@Random:
+		# TODO evolved and series9, once they have their units.
+		RandomFactionMembers: survivors
+
+World:
+	-LobbyOptionCategory@saboteur:
+	-SaboteurUsage:
+	SmudgeLayer@CRATER:
+		Palette: craters
+	OilBurn:
+		Default: 100
+
+oilpatch:
+	RenderSprites:
+		Palette: oil
+	# KKnD2: a burning patch loses 10 oil every 7 ticks until it is empty.
+	OilPatch:
+		BurnAmount: 10
+		BurnInterval: 7
+
+^CoreVehicle:
+	# KKnD2 transports take vehicles too: each vehicle sets its slots as Passenger Weight.
+	Passenger:
+		CargoType: Vehicle
+	AffectedByTemporalAnomaly:
+		Image: weapon_explosions
+		Sequence: temporal-anomaly
+		Palette: B_Special
+	Targetable@TemporalAnomaly:
+		TargetTypes: TemporalAnomaly
+	# 30 ticks.
+	FrozenOnDeath:
+		Duration: 18
+	RepositionsForLineOfFire:
+		Delay: 18
+		RetryDelay: 90
+
+Player:
+	# 30 ticks.
+	AdvancedAttackNotifier:
+		RadarPingDuration: 300
+	PlaceBeacon:
+		Duration: 300
+
+# KKnD2 buildings, towers and laser walls stand on a ground plate, under everything else and shown from the start of
+# construction. Its colors depend on the tileset.
+^ground_plate:
+	WithIdleOverlay@plate:
+		Sequence: plate
+		Palette: B_Dirt
+
+^Palettes:
+	# The placement tiles come from the pyromaniac's sprite file. Its blue tile shares indices with the player color,
+	# so they use the plain first row of its palette.
+	PaletteFromMobd@placement:
+		Name: placement
+		Filename: sprites.lpk|M_I_Flamer.mobd
+		Rows: 2
+		Row: 0
+	PaletteFromMobd@B_Dirt_highland:
+		Name: B_Dirt
+		Filename: sprites.lpk|B_Dirt.mobd
+		Tileset: highland
+		Rows: 8
+		Row: 0
+	PaletteFromMobd@B_Dirt_urban:
+		Name: B_Dirt
+		Filename: sprites.lpk|B_Dirt.mobd
+		Tileset: urban
+		Rows: 8
+		Row: 1
+	PaletteFromMobd@B_Dirt_desert:
+		Name: B_Dirt
+		Filename: sprites.lpk|B_Dirt.mobd
+		Tileset: desert
+		Rows: 8
+		Row: 2

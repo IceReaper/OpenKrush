@@ -1,0 +1,11 @@
+^technician:
+	# Abducted by the Gemini XII, it repairs the UFO completely.
+	Abductable:
+		Outcome: HealAbductor
+	Mobile:
+		IgnoresRallyPoint: true
+	Selectable:
+		Priority: 15
+	Technician:
+	TooltipDescription:
+		Description: meta-technician.description

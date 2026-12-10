@@ -1,0 +1,13 @@
+^repairs_vehicles:
+	Dock:
+		RequiresCondition: !selfconstructing && !deconstructing
+	# KKnD2: level + 2 HP per tick.
+	RepairsVehicles:
+		Rates: 2, 3, 4, 5, 6, 7
+		Delay: 1
+		Cursor: repair
+	RallyPoint:
+		Cursor: move
+		Image:
+	TooltipDescription:
+		Description: meta-repairs-vehicles.description

@@ -1,0 +1,27 @@
+bunker_vehicles_railguntank:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|146.wav
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 4
+	BurstDelays: 3
+	ReloadDelay: 40
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: railgun_slug
+		Speed: 128
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 500
+			vehicle: 800
+			building: 80
+			aircraft: 800
+	Warhead@Effect:
+		ImpactSounds: sound.spk|152.wav
+		Image: projectiles
+		Explosions: railgun_hit
+		ExplosionPalette: P_Projectiles

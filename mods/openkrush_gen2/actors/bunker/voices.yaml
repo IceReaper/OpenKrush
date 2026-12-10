@@ -1,0 +1,8 @@
+# Action repeats ids to keep KKnD2's weights: 141, 142 and 143 7 of 22 times each, 145 once.
+BunkerVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|140.wav, sound.spk|141.wav
+		Select: sound.spk|140.wav, sound.spk|141.wav
+		Action: sound.spk|141.wav, sound.spk|141.wav, sound.spk|141.wav, sound.spk|141.wav, sound.spk|141.wav, sound.spk|141.wav, sound.spk|141.wav, sound.spk|142.wav, sound.spk|142.wav, sound.spk|142.wav, sound.spk|142.wav, sound.spk|142.wav, sound.spk|142.wav, sound.spk|142.wav, sound.spk|143.wav, sound.spk|143.wav, sound.spk|143.wav, sound.spk|143.wav, sound.spk|143.wav, sound.spk|143.wav, sound.spk|143.wav, sound.spk|145.wav
+		Attack: sound.spk|138.wav, sound.spk|139.wav, sound.spk|144.wav

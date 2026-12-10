@@ -1,0 +1,18 @@
+Player:
+	ModularBot:
+		Name: bot-computer.name
+		Type: computer
+	GrantConditionOnBotOwner:
+		Condition: enable-ai
+		Bots: computer
+	KrushBot:
+		RequiresCondition: enable-ai
+		# The defaults are tuned for 25 ticks per second, gen2 runs 30 (see GameSpeeds in mod.yaml).
+		ThinkInterval: 30
+		ExpansionDelay: 600
+		BaseCenterRebuildDelay: 150
+		FullBaseMemory: 5400
+		ApproachInterval: 1800
+		ConquerTimeout: 2700
+		AirstrikePatience: 5400
+		ConfidenceInterval: 450

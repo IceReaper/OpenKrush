@@ -1,0 +1,60 @@
+bunker_aircraft_dropship:
+	Inherits@1: ^CoreAircraft
+	Tooltip:
+		Name: actor-bunker-aircraft-dropship.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 10000
+	DamageMultiplier@armour:
+		Modifier: 80
+	TechLevelBuildable:
+		Level: -1
+	MapEditorData:
+		Categories: Bunker
+	Voiced:
+		VoiceSet: BunkerVoice
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 250
+		TurnSpeed: 24
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		LandingFacings: 640, 384
+		AltitudeVelocity: 18
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+	WithAircraftAnimation:
+	WithAircraftShadow:
+		Offset: 0,96,0
+		Sequence: idle
+		GroundSequences: parked, takeoff, landing
+		ZOffset: -1024
+	Cargo:
+		Types: Infantry, Vehicle
+		MaxWeight: 10
+	RenderSprites:
+		PlayerPalette: T_Dropship_player
+	SpawnActorOnDeath:
+		Actor: bunker_aircraft_dropship_wreck
+
+bunker_aircraft_dropship_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: bunker_aircraft_dropship
+		PlayerPalette: T_Dropship_player
+	PlaneWreck:
+		FallVelocity: 22
+		Explosion: diePlaneLarge
+
+^Palettes:
+	PaletteFromMobd@T_Dropship:
+		Name: T_Dropship
+		Filename: sprites.lpk|T_Dropship.mobd
+		PlayerBaseName: T_Dropship_player

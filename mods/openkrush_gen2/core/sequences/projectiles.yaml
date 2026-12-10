@@ -1,0 +1,155 @@
+# Frame indices count through all animation groups of each MOBD in order. Directional projectiles have 16 facings.
+projectiles:
+	Defaults:
+		ZOffset: 1023
+	# Grenadier.
+	grenade:
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+		Start: 216
+		Length: 8
+	# Rioter.
+	molotov:
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+		Start: 16
+		Length: 8
+		Tick: 133
+		Facings: -16
+	# War mastodon.
+	mastodon_shell:
+		Filename: sprites.lpk|P_SmallProjectiles.mobd
+		Facings: -16
+	# Rocketeer and barrage craft.
+	small_rocket:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 816
+		Length: 2
+		Facings: -16
+	# Shot trails are drawn additive, like all effects.
+	small_rocket_trail:
+		Filename: sprites.lpk|B_Explosions.mobd
+		Start: 167
+		Length: 11
+		BlendMode: Additive
+	# ATV.
+	red_bullet:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 26
+	# Laser destroyer.
+	red_laser:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 24
+		Length: 2
+	# Juggernaut secondary.
+	medium_rocket:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 784
+		Length: 2
+		Facings: -16
+	# AA tower.
+	large_rocket:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 720
+		Length: 4
+		Facings: -16
+	# Anaconda tank.
+	shell:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 860
+		Length: 2
+	# Sentry gun.
+	bullet:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 848
+		Length: 4
+	# Enforcer, EMP and sonic boom turrets.
+	plasma:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 33
+	# Plasma turret.
+	plasma_turret:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 57
+		Length: 6
+	# Cannon tower.
+	plasma_large:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 19
+		Length: 4
+	# Bomber: the bomb falls in the bomber's direction.
+	bomb:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 48
+		Length: 38
+		Facings: -16
+	# Sentinel Droid.
+	sentinel_bolt:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 35
+		Length: 4
+		Tick: 50
+	# Railgun Tank.
+	railgun_slug:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Length: 3
+		Tick: 71
+		Facings: -16
+	# The hits of projectiles with their own hit animation, drawn additive like all hits.
+	# Gort: drawn on the target while the beam deals its damage.
+	gort_beam:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 68
+		Length: 9
+		Tick: 50
+		BlendMode: Additive
+	# Mechanoid primary.
+	plasma_large_hit:
+		Filename: sprites.lpk|P_Laser.mobd
+		Start: 23
+		Length: 10
+		Tick: 50
+		BlendMode: Additive
+	sentinel_hit:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 39
+		Length: 11
+		Tick: 50
+		BlendMode: Additive
+	railgun_hit:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 876
+		Length: 5
+		Tick: 71
+		BlendMode: Additive
+	red_bullet_hit:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 27
+		Length: 8
+		BlendMode: Additive
+	red_laser_hit:
+		Filename: sprites.lpk|P_RedProjectiles.mobd
+		Start: 7
+		Length: 17
+		BlendMode: Additive
+	shell_hit:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 862
+		Length: 10
+		BlendMode: Additive
+	bullet_hit:
+		Filename: sprites.lpk|P_Projectiles.mobd
+		Start: 852
+		Length: 8
+		BlendMode: Additive
+	plasma_hit:
+		Filename: sprites.lpk|P_Laser.mobd
+		Length: 19
+		BlendMode: Additive
+	emp_hit:
+		Filename: sprites.lpk|P_Special.mobd
+		Start: 12
+		Length: 14
+		BlendMode: Additive
+	sonicboom_hit:
+		Filename: sprites.lpk|P_Special.mobd
+		Length: 12
+		BlendMode: Additive

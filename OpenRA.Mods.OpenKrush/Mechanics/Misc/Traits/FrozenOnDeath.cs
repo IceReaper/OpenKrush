@@ -15,9 +15,9 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.Misc.Traits;
 
 using Common.Traits;
 using Common.Traits.Render;
+using DataFromAssets.Traits;
 using Graphics;
 using JetBrains.Annotations;
-using OpenRA.Effects;
 using OpenRA.Traits;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
@@ -50,13 +50,16 @@ public class FrozenOnDeath : INotifyKilled
 	{
 		FrozenOnDeath.LeaveAttackFrames(self);
 
-		var corpse = new Corpse(self, this.info.Duration);
+		var corpse = new ActorPicture(self, this.info.Duration);
 		self.World.AddFrameEndTask(w => w.Add(corpse));
 	}
 
-	private static void LeaveAttackFrames(Actor self)
+	// Frozen pictures never show a shot.
+	public static void LeaveAttackFrames(Actor self)
 	{
-		var attackSequences = self.Info.TraitInfos<WithAimAttackAnimationInfo>().Select(info => info.SequenceFire)
+		var attackSequences = self.TraitsImplementing<OffsetsArmament>()
+			.Select(armament => armament.FireSequence)
+			.Concat(self.Info.TraitInfos<WithAimAttackAnimationInfo>().Select(info => info.SequenceFire))
 			.Concat(self.Info.TraitInfos<WithAttackAnimationInfo>().Select(info => info.Sequence))
 			.Where(sequence => !string.IsNullOrEmpty(sequence))
 			.ToHashSet();
@@ -79,33 +82,5 @@ public class FrozenOnDeath : INotifyKilled
 
 		foreach (var turret in self.TraitsImplementing<WithSpriteTurret>().Where(turret => !turret.IsTraitDisabled && IsAttack(turret.DefaultAnimation)))
 			turret.DefaultAnimation.PlayRepeating(turret.NormalizeSequence(self, turret.Info.Sequence));
-	}
-
-	// The killed actor's last picture. It is taken on the first render: the actor has left the world by then, but its
-	// render traits still hold the animations as they were.
-	private sealed class Corpse : IEffect
-	{
-		private readonly Actor actor;
-		private int remaining;
-		private IRenderable[]? picture;
-
-		public Corpse(Actor actor, int duration)
-		{
-			this.actor = actor;
-			this.remaining = duration;
-		}
-
-		public void Tick(World world)
-		{
-			if (--this.remaining <= 0)
-				world.AddFrameEndTask(w => w.Remove(this));
-		}
-
-		public IEnumerable<IRenderable> Render(WorldRenderer wr)
-		{
-			this.picture ??= this.actor.Render(wr).ToArray();
-
-			return wr.World.FogObscures(this.actor.CenterPosition) ? [] : this.picture;
-		}
 	}
 }

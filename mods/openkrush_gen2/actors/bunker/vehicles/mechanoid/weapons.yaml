@@ -1,0 +1,53 @@
+bunker_vehicles_mechanoid:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|158.wav
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 5
+	BurstDelays: 1
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma_large
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 35
+			vehicle: 100
+			building: 15
+			aircraft: 50
+	Warhead@Effect:
+		ImpactSounds: sound.spk|149.wav
+		Image: projectiles
+		Explosions: plasma_large_hit
+		ExplosionPalette: P_Laser
+
+bunker_vehicles_mechanoid_rocket:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|153.wav
+	MinRange: 2c0
+	Range: 10c0
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: small_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		Blockable: false
+		LaunchAngle: 62
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 75
+			vehicle: 75
+			building: 75
+			aircraft: 75
+	Warhead@Effect:
+		ImpactSounds: sound.spk|150.wav

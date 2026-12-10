@@ -1,0 +1,30 @@
+Rules:
+	openkrush_gen2|actors/bunker/aircraft/dropship/rules.yaml
+	openkrush_gen2|actors/bunker/aircraft/ufo/rules.yaml
+	openkrush_gen2|actors/bunker/techbunker/rules.yaml
+	openkrush_gen2|actors/bunker/vehicles/gort/rules.yaml
+	openkrush_gen2|actors/bunker/vehicles/mechanoid/rules.yaml
+	openkrush_gen2|actors/bunker/vehicles/railguntank/rules.yaml
+	openkrush_gen2|actors/bunker/vehicles/sentineldroid/rules.yaml
+
+Sequences:
+	openkrush_gen2|actors/bunker/aircraft/dropship/sequences.yaml
+	openkrush_gen2|actors/bunker/aircraft/ufo/sequences.yaml
+	openkrush_gen2|actors/bunker/techbunker/sequences.yaml
+	openkrush_gen2|actors/bunker/vehicles/gort/sequences.yaml
+	openkrush_gen2|actors/bunker/vehicles/mechanoid/sequences.yaml
+	openkrush_gen2|actors/bunker/vehicles/railguntank/sequences.yaml
+	openkrush_gen2|actors/bunker/vehicles/sentineldroid/sequences.yaml
+
+Weapons:
+	openkrush_gen2|actors/bunker/aircraft/ufo/weapons.yaml
+	openkrush_gen2|actors/bunker/vehicles/gort/weapons.yaml
+	openkrush_gen2|actors/bunker/vehicles/mechanoid/weapons.yaml
+	openkrush_gen2|actors/bunker/vehicles/railguntank/weapons.yaml
+	openkrush_gen2|actors/bunker/vehicles/sentineldroid/weapons.yaml
+
+Voices:
+	openkrush_gen2|actors/bunker/voices.yaml
+
+FluentMessages:
+	openkrush_gen2|actors/bunker/rules.ftl

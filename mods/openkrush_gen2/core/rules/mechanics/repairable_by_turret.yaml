@@ -1,0 +1,18 @@
+# KKnD2 repair turrets repair damaged vehicles and landed aircraft, never infantry or buildings.
+^CoreVehicle:
+	GrantConditionOnDamageState@TurretRepairable:
+		Condition: damaged
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	Targetable@TurretRepairable:
+		TargetTypes: TurretRepairable
+		RequiresCondition: damaged
+
+^CoreAircraft:
+	Aircraft:
+		AirborneCondition: airborne
+	GrantConditionOnDamageState@TurretRepairable:
+		Condition: damaged
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	Targetable@TurretRepairable:
+		TargetTypes: TurretRepairable
+		RequiresCondition: damaged && !airborne

@@ -1,0 +1,14 @@
+bunker_techbunker:
+	Defaults:
+		Filename: sprites.lpk|T_Bunker.mobd
+	idle:
+		Start: 3
+	locked:
+		Length: 3
+		Tick: 50
+	opening:
+		Start: 4
+		Length: 24
+		Tick: 50
+	idle-open:
+		Start: 27

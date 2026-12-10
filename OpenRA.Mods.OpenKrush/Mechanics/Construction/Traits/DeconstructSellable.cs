@@ -32,6 +32,10 @@ public class DeconstructSellableInfo : ConditionalTraitInfo, Requires<WithSprite
 	[Desc("The condition to grant to self while the make animation is playing.")]
 	public readonly string? Condition;
 
+	[NotificationReference("Speech")]
+	[Desc("Speech notification to play when selling starts.")]
+	public readonly string? Notification;
+
 	public override object Create(ActorInitializer init)
 	{
 		return new DeconstructSellable(init, this);
@@ -124,5 +128,7 @@ public class DeconstructSellable : ConditionalTrait<DeconstructSellableInfo>, IT
 
 		foreach (var notifySold in self.TraitsImplementing<INotifySold>())
 			notifySold.Selling(self);
+
+		Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", this.info.Notification, self.Owner.Faction.InternalName);
 	}
 }

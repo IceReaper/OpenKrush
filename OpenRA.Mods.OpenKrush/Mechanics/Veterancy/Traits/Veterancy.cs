@@ -20,10 +20,13 @@ using Primitives;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 [Desc("Unit veterancy.")]
-public class VeterancyInfo : TraitInfo
+public class VeterancyInfo : TraitInfo, Requires<HealthInfo>
 {
 	[Desc("Amount of experience (damage made on enemies) required for levelup.")]
 	public readonly int[] Experience = { 1000, 2000 };
+
+	[Desc("Each level takes the actor's maximum health in experience instead of Experience.")]
+	public readonly bool MaxHealthPerLevel;
 
 	[Desc("Damage to actors with any of these target types gives no experience.")]
 	public readonly BitSet<TargetableType> InvalidExperienceTargetTypes;
@@ -76,7 +79,7 @@ public class Veterancy : INotifyAppliedDamage, IFirepowerModifier, IInaccuracyMo
 	public Veterancy(ActorInitializer init, VeterancyInfo info)
 	{
 		this.info = info;
-		this.health = init.Self.TraitOrDefault<Health>();
+		this.health = init.Self.Trait<Health>();
 	}
 
 	void INotifyAppliedDamage.AppliedDamage(Actor self, Actor damaged, AttackInfo e)
@@ -92,11 +95,16 @@ public class Veterancy : INotifyAppliedDamage, IFirepowerModifier, IInaccuracyMo
 
 		this.experience += e.Damage.Value;
 
-		while (this.Level < this.info.Levels.Length && this.experience >= this.info.Experience[this.Level])
+		while (this.Level < this.info.Levels.Length && this.experience >= this.RequiredExperience())
 		{
-			this.experience -= this.info.Experience[this.Level];
+			this.experience -= this.RequiredExperience();
 			this.Level++;
 		}
+	}
+
+	private int RequiredExperience()
+	{
+		return this.info.MaxHealthPerLevel ? this.health.MaxHP : this.info.Experience[this.Level];
 	}
 
 	int IFirepowerModifier.GetFirepowerModifier()

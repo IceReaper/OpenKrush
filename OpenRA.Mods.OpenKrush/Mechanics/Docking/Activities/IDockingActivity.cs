@@ -13,9 +13,10 @@
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.Docking.Activities;
 
+using OpenRA.Traits;
 using Traits;
 
-public interface IDockingActivity
+public interface IDockingActivity : IActivityInterface
 {
 	Dock? Dock { get; }
 	DockingState DockingState { get; }

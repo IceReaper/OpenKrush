@@ -21,12 +21,10 @@ using Role = BotRoles.Role;
 
 // Keeps every research lab busy. First the factory gets researched until it builds tankers: a power station comes
 // with a single one, and more tankers are the cheapest way to more income. Next until it builds mobile bases, as more
-// bases claim more oil. Then the headquarters and the unit factories advance together, as the headquarters level
-// gates what the factories can unlock. The oil economy comes next.
+// bases claim more oil. Then the core buildings advance together: the headquarters level gates what the factories and
+// the building unlocking towers can unlock. The oil economy comes next.
 public class ResearchManager : IBotManager
 {
-	private const Role Core = Role.BaseCenter | Role.UnitProducer;
-
 	private static readonly Role[] Priorities = { Role.PowerStation, Role.ResearchLab, Role.RepairBay };
 
 	public void Tick(BotContext context)
@@ -74,7 +72,7 @@ public class ResearchManager : IBotManager
 			.Where(actor => actor.Trait<Researchable>().ResearchedBy == null)
 			.Where(actor => !context.EconomyFirst || Economy(actor) < 2)
 			.OrderBy(Economy)
-			.ThenBy(actor => context.Roles.IsAny(actor.Info, ResearchManager.Core) ? 0 : 1)
+			.ThenBy(actor => context.Roles.IsAny(actor.Info, Role.Core) ? 0 : 1)
 			.ThenBy(actor => actor.Trait<Researchable>().Level)
 			.ThenBy(actor => ResearchManager.Priority(context, actor))
 			.ToList();

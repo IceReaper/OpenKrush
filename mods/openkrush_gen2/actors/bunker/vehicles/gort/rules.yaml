@@ -1,0 +1,45 @@
+bunker_vehicles_gort:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Tooltip:
+		Name: actor-bunker-vehicles-gort.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 60
+		TurnSpeed: 16
+	TerrainRevealsShroud:
+		Range: 12c0
+	DamageMultiplier@armour:
+		Modifier: 80
+	Voiced:
+		VoiceSet: BunkerVoice
+	OffsetsArmament:
+		Weapon: bunker_vehicles_gort
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: T_GortRobotTurret_player
+		IsPlayerPalette: true
+	HealsOnDamageDealt:
+	TechLevelBuildable:
+		Level: -1
+	MapEditorData:
+		Categories: Bunker
+	AttackNotification:
+		Notifications: BunkerUnderAttack
+	RenderSprites:
+		PlayerPalette: T_GortRobot_player
+
+^Palettes:
+	PaletteFromMobd@T_GortRobot:
+		Name: T_GortRobot
+		Filename: sprites.lpk|T_GortRobot.mobd
+		PlayerBaseName: T_GortRobot_player
+	PaletteFromMobd@T_GortRobotTurret:
+		Name: T_GortRobotTurret
+		Filename: sprites.lpk|T_GortRobotTurret.mobd
+		PlayerBaseName: T_GortRobotTurret_player

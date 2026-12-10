@@ -1,0 +1,21 @@
+bunker_aircraft_ufo:
+	Defaults:
+		Filename: sprites.lpk|T_UFO.mobd
+		Tick: 50
+	idle:
+		Length: 9
+	# The beams hang below the UFO: drawn under its body, and under the abducted actors rising through them.
+	beam:
+		Start: 9
+		Length: 12
+		ZOffset: -2
+	abduction:
+		Start: 21
+		Length: 11
+		ZOffset: -2
+	abducted:
+		Start: 32
+		Length: 8
+		Tick: 80
+	icon:
+		Filename: actors/bunker/aircraft/ufo/icon.png

@@ -1,0 +1,15 @@
+World:
+	Faction@Series9:
+		Name: faction-series9.name
+		InternalName: series9
+		# TODO selectable, once the faction has its units.
+		Selectable: false
+	# TODO the starting units, once the faction has its mobile base and derrick.
+	StartingUnits@series90:
+		Class: none
+		ClassName: options-starting-units.mobile-base
+		Factions: series9
+	StartingUnits@series91:
+		Class: support
+		ClassName: options-starting-units.with-derrick
+		Factions: series9

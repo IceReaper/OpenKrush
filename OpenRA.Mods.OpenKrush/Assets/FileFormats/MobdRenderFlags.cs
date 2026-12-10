@@ -21,6 +21,9 @@ public class MobdRenderFlags
 	public readonly MobdImage Image;
 	public readonly uint[]? Palette;
 
+	// All colors of the palette, including rows beyond the first, e.g. one per tileset.
+	public readonly uint[]? Colors;
+
 	// The hue all player color indices carry in the base palette: the player palettes replace only the hue.
 	public const float PlayerColorHue = 300 / 360f;
 
@@ -56,18 +59,20 @@ public class MobdRenderFlags
 			// colors are remapped from it. The second row changes more than the player color though, e.g. it turns
 			// tinted metal grey and swaps the infantry death colors, so only the indices it turns from blue to red
 			// take the player color. The transparent index 0 never does.
-			var rows = new ushort[Math.Min((int)numColors, 512)];
+			var rows = new ushort[numColors];
 
 			for (var i = 0; i < rows.Length; i++)
 				rows[i] = stream.ReadUInt16();
 
+			this.Colors = rows.Select(MobdRenderFlags.ToArgb).ToArray();
+
 			for (var i = 0; i < Math.Min(rows.Length, this.Palette.Length); i++)
 				this.Palette[i] = MobdRenderFlags.ToArgb(rows[i]);
 
-			if (rows.Length == 512)
+			if (rows.Length >= 512)
 			{
 				this.PlayerColorIndices = Enumerable.Range(1, 255)
-					.Where(i => MobdRenderFlags.IsBlue(MobdRenderFlags.ToArgb(rows[i])) && MobdRenderFlags.IsRed(MobdRenderFlags.ToArgb(rows[256 + i])))
+					.Where(i => MobdRenderFlags.Excess(rows[i], 2) >= MobdRenderFlags.MinPlayerColorExcess && MobdRenderFlags.Excess(rows[256 + i], 0) >= MobdRenderFlags.MinPlayerColorExcess)
 					.ToImmutableArray();
 
 				foreach (var i in this.PlayerColorIndices)
@@ -86,20 +91,16 @@ public class MobdRenderFlags
 		this.Image = new(stream, flags, generation, readPixels);
 	}
 
-	// The faction blue of the first row ranges from cyan to violet, its red counterpart from pink to orange. Both are
-	// faint in the highlights, while greys have no hue at all.
-	private static bool IsBlue(uint argb)
+	// How far one channel of a 15 bit color exceeds the other two, in 8 bit steps. Many barely tinted highlights and
+	// shadows turn from blue to red as well; below this excess they are single stray pixels, not player color areas.
+	private const int MinPlayerColorExcess = 32;
+
+	private static int Excess(ushort color16, int channel)
 	{
-		var (_, hue, saturation, _) = Color.FromArgb(argb).ToAhsv();
+		var argb = MobdRenderFlags.ToArgb(color16);
+		int[] rgb = [(int)(argb >> 16) & 0xff, (int)(argb >> 8) & 0xff, (int)argb & 0xff];
 
-		return saturation > 0.05f && hue is >= 180 / 360f and <= 270 / 360f;
-	}
-
-	private static bool IsRed(uint argb)
-	{
-		var (_, hue, saturation, _) = Color.FromArgb(argb).ToAhsv();
-
-		return saturation > 0.03f && hue is <= 40 / 360f or >= 320 / 360f;
+		return rgb[channel] - Math.Max(rgb[(channel + 1) % 3], rgb[(channel + 2) % 3]);
 	}
 
 	// 15 bit colors, the low bits filled by repeating the high bits so white stays white.

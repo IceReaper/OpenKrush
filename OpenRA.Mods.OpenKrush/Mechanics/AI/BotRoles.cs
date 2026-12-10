@@ -49,12 +49,17 @@ public sealed class BotRoles
 		UnitProducer = 1 << 16,
 		Repairable = 1 << 17,
 		OilProducer = 1 << 18,
-		Irreplaceable = 1 << 19
+		Irreplaceable = 1 << 19,
+		DefenseUnlocker = 1 << 20,
+
+		// What the bot researches first and fully before building copies of factories.
+		Core = BaseCenter | UnitProducer | DefenseUnlocker
 	}
 
 	private readonly Dictionary<ActorInfo, Role> cache = new();
 	private readonly HashSet<string> combatQueues;
 	private readonly BuildableInfo[] derricks;
+	private readonly BuildableInfo[] defenses;
 
 	public BotRoles(Ruleset rules)
 	{
@@ -64,6 +69,11 @@ public sealed class BotRoles
 			.ToHashSet();
 
 		this.derricks = rules.Actors.Values.Where(info => info.HasTraitInfo<DeploysOnActorInfo>())
+			.Select(info => info.TraitInfoOrDefault<BuildableInfo>())
+			.Where(buildable => buildable != null)
+			.ToArray();
+
+		this.defenses = rules.Actors.Values.Where(info => info.HasTraitInfo<BuildingInfo>() && info.HasTraitInfo<AttackBaseInfo>())
 			.Select(info => info.TraitInfoOrDefault<BuildableInfo>())
 			.Where(buildable => buildable != null)
 			.ToArray();
@@ -137,6 +147,10 @@ public sealed class BotRoles
 
 			if (this.ProducesDerricks(info))
 				role |= Role.OilProducer;
+
+			// Where towers need a building of their own, like the KKnD2 armory, instead of the headquarters.
+			if (!info.HasTraitInfo<BaseBuildingInfo>() && this.UnlocksDefenses(info))
+				role |= Role.DefenseUnlocker;
 		}
 
 		this.cache[info] = role;
@@ -154,6 +168,15 @@ public sealed class BotRoles
 		return this.derricks.Any(
 			derrick => derrick.Queue.Any(produces.Contains)
 				&& derrick.Prerequisites.Where(prerequisite => !prerequisite.StartsWith('~') && !prerequisite.StartsWith('!')).Any(provides.Contains)
+		);
+	}
+
+	private bool UnlocksDefenses(ActorInfo info)
+	{
+		var provides = info.TraitInfos<ProvidesPrerequisiteInfo>().Select(prerequisite => prerequisite.Prerequisite ?? info.Name).ToHashSet();
+
+		return this.defenses.Any(
+			defense => defense.Prerequisites.Where(prerequisite => !prerequisite.StartsWith('~') && !prerequisite.StartsWith('!')).Any(provides.Contains)
 		);
 	}
 

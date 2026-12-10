@@ -1,0 +1,10 @@
+^processes_oil:
+	# KKnD2: 1 credit per oil and tick, 5% more per power station level.
+	PowerStation:
+		Amount: 20
+		Delay: 20
+		Additional: 0, 1, 2, 3, 4, 5
+	Dock:
+		RequiresCondition: !selfconstructing && !deconstructing
+	TooltipDescription:
+		Description: meta-processes-oil.description

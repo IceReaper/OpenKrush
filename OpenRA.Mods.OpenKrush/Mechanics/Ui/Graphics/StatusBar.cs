@@ -31,6 +31,7 @@ public class StatusBar : IRenderable, IFinalizedRenderable
 	private readonly Health? health;
 	private readonly SaboteurConquerable? saboteurs;
 	private readonly SaboteurConquerableInfo? saboteursInfo;
+	private readonly Func<(int Boxes, int Filled)>? boxes;
 	private readonly IHaveOil? oil;
 	private readonly Researchable? researchable;
 	private readonly Veterancy? veteran;
@@ -47,6 +48,13 @@ public class StatusBar : IRenderable, IFinalizedRenderable
 		this.saboteurs = isAlly ? actor.TraitOrDefault<SaboteurConquerable>() : null;
 		this.saboteursInfo = actor.Info.TraitInfoOrDefault<SaboteurConquerableInfo>();
 		this.oil = actor.TraitOrDefault<IHaveOil>();
+
+		// One box per seat, or per shot of a weapon with limited ammo like the bomber's, as KKnD2 shows them.
+		// Cargo can depend on a condition, like on constructibles with an APC turret.
+		if (isAlly && actor.TraitsImplementing<Cargo>().FirstOrDefault(cargo => !cargo.IsTraitDisabled) is { } cargo)
+			this.boxes = () => (cargo.MaxWeight, cargo.Passengers.Sum(passenger => passenger.Info.TraitInfo<PassengerInfo>().Weight));
+		else if (isAlly && actor.TraitOrDefault<AmmoPool>() is { } ammo)
+			this.boxes = () => (ammo.Info.Ammo, ammo.CurrentAmmoCount);
 		this.researchable = isAlly ? actor.TraitOrDefault<Researchable>() : null;
 		this.veteran = actor.TraitOrDefault<Veterancy>();
 		this.veteranInfo = actor.Info.TraitInfoOrDefault<VeterancyInfo>();
@@ -78,7 +86,7 @@ public class StatusBar : IRenderable, IFinalizedRenderable
 
 	public void Render(WorldRenderer wr)
 	{
-		if (this.health == null && this.saboteurs == null && this.oil == null && this.researchable == null)
+		if (this.health == null && this.saboteurs == null && this.boxes == null && this.oil == null && this.researchable == null)
 			return;
 
 		var bounds = this.actor.TraitOrDefault<IMouseBounds>().MouseoverBounds(this.actor, wr).BoundingRect;
@@ -87,6 +95,7 @@ public class StatusBar : IRenderable, IFinalizedRenderable
 
 		var height = (this.health != null ? thickness : 0)
 			+ (this.saboteurs != null ? thickness : 0)
+			+ (this.boxes != null ? thickness : 0)
 			+ (this.researchable != null ? thickness : 0)
 			+ (this.oil != null ? thickness : 0)
 			- 1;
@@ -178,6 +187,24 @@ public class StatusBar : IRenderable, IFinalizedRenderable
 					Color.FromArgb(255, 16, 16, 16)
 				);
 			}
+
+			current += thickness;
+		}
+
+		// Like the saboteurs on buildings.
+		if (this.boxes != null)
+		{
+			var (seats, occupied) = this.boxes();
+			var progress = (width - 4) * occupied / seats;
+
+			this.DrawRect(wr, bounds, 2, -height - 2 + current, width - 4, 1, Color.FromArgb(255, 206, 206, 206));
+			this.DrawRect(wr, bounds, 2, -height - 1 + current, width - 4, thickness - 2, Color.FromArgb(255, 49, 49, 49));
+
+			this.DrawRect(wr, bounds, 2, -height - 2 + current, progress, 1, Color.FromArgb(255, 255, 230, 0));
+			this.DrawRect(wr, bounds, 2, -height - 1 + current, progress, thickness - 2, Color.FromArgb(255, 165, 140, 0));
+
+			for (var i = 1; i < seats; i++)
+				this.DrawRect(wr, bounds, 2 + (width - 4) * i / seats, -height - 2 + current, 1, thickness - 1, Color.FromArgb(255, 16, 16, 16));
 
 			current += thickness;
 		}

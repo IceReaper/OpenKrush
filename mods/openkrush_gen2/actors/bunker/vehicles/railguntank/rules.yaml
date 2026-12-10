@@ -1,0 +1,44 @@
+bunker_vehicles_railguntank:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Tooltip:
+		Name: actor-bunker-vehicles-railguntank.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 60
+		TurnSpeed: 16
+	TerrainRevealsShroud:
+		Range: 12c0
+	DamageMultiplier@armour:
+		Modifier: 80
+	Voiced:
+		VoiceSet: BunkerVoice
+	OffsetsArmament:
+		Weapon: bunker_vehicles_railguntank
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: T_PlasmaTankTurret_player
+		IsPlayerPalette: true
+	TechLevelBuildable:
+		Level: -1
+	MapEditorData:
+		Categories: Bunker
+	AttackNotification:
+		Notifications: BunkerUnderAttack
+	RenderSprites:
+		PlayerPalette: T_PlasmaTankVehicle_player
+
+^Palettes:
+	PaletteFromMobd@T_PlasmaTankVehicle:
+		Name: T_PlasmaTankVehicle
+		Filename: sprites.lpk|T_PlasmaTankVehicle.mobd
+		PlayerBaseName: T_PlasmaTankVehicle_player
+	PaletteFromMobd@T_PlasmaTankTurret:
+		Name: T_PlasmaTankTurret
+		Filename: sprites.lpk|T_PlasmaTankTurret.mobd
+		PlayerBaseName: T_PlasmaTankTurret_player

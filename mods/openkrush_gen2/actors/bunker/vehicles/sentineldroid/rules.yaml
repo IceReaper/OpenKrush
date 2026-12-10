@@ -1,0 +1,44 @@
+bunker_vehicles_sentineldroid:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Tooltip:
+		Name: actor-bunker-vehicles-sentineldroid.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 60
+		TurnSpeed: 16
+	TerrainRevealsShroud:
+		Range: 12c0
+	DamageMultiplier@armour:
+		Modifier: 80
+	Voiced:
+		VoiceSet: BunkerVoice
+	OffsetsArmament:
+		Weapon: bunker_vehicles_sentineldroid
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: T_SentinelDroidTurret_player
+		IsPlayerPalette: true
+	TechLevelBuildable:
+		Level: -1
+	MapEditorData:
+		Categories: Bunker
+	AttackNotification:
+		Notifications: BunkerUnderAttack
+	RenderSprites:
+		PlayerPalette: T_SentinelDroidVehicle_player
+
+^Palettes:
+	PaletteFromMobd@T_SentinelDroidVehicle:
+		Name: T_SentinelDroidVehicle
+		Filename: sprites.lpk|T_SentinelDroidVehicle.mobd
+		PlayerBaseName: T_SentinelDroidVehicle_player
+	PaletteFromMobd@T_SentinelDroidTurret:
+		Name: T_SentinelDroidTurret
+		Filename: sprites.lpk|T_SentinelDroidTurret.mobd
+		PlayerBaseName: T_SentinelDroidTurret_player

@@ -1,0 +1,53 @@
+crater:
+	a:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 0
+		Offset: -16,-16
+	b:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 1
+		Offset: -16,-16
+	c:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 2
+		Offset: -16,-16
+	d:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 3
+		Offset: -16,-16
+	e:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 4
+		Offset: -16,-16
+	f:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 5
+		Offset: -16,-16
+	g:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 6
+		Offset: -16,-16
+	h:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 7
+		Offset: -16,-16
+	i:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 8
+		Offset: -16,-16
+	j:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 9
+		Offset: -16,-16
+	k:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 10
+		Offset: -16,-16
+	l:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 11
+		Offset: -16,-16
+	m:
+		Filename: sprites.lpk|B_Bore.mobd
+		Start: 12
+		Offset: -16,-16

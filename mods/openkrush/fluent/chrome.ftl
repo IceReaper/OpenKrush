@@ -65,6 +65,7 @@ button-sidebar-vehicles-tooltip = Vehicles
 button-sidebar-buildings-tooltip = Buildings
 button-sidebar-towers-tooltip = Towers
 button-sidebar-walls-tooltip = Walls
+button-sidebar-constructibles-tooltip = Constructibles
 button-sidebar-aircrafts-tooltip = Aircrafts
 button-sidebar-sell-tooltip = Sell
 button-sidebar-research-tooltip = Research
@@ -84,3 +85,8 @@ checkbox-editor-overlay-terrain-attributes = Tile Attributes
 ## SwitchGameLogic
 button-switch-game-gen1 = KKnD Xtreme
 button-switch-game-gen2 = KKnD 2 Krossfire
+
+## ConstructibleDesignerWidget
+label-constructible-designer-summary = { $used }/{ $available }, ${ $cost }
+label-constructible-designer-points = Points: { $points }
+button-constructible-designer-tooltip = Design constructibles

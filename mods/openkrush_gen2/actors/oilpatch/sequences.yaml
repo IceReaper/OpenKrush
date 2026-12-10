@@ -1,0 +1,10 @@
+oilpatch:
+	idle:
+		Filename: sprites.lpk|B_Oil.mobd
+		Length: 15
+		Tick: 120
+		ZOffset: -2000
+	burn:
+		Filename: actors/oilpatch/frames.png
+		Length: 4
+		Tick: 120

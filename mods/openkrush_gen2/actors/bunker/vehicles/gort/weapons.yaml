@@ -1,0 +1,40 @@
+bunker_vehicles_gort:
+	Range: 10c0
+	MinRange: 2c0
+	Burst: 1
+	# The beam stays on the target and pulses its damage and sound every fourth loop of gort_beam, so the
+	# reload is four loops and the loops in between are delayed effects.
+	ReloadDelay: 54
+	TargetActorCenter: true
+	Projectile: InstantHit
+	Warhead@Damage: TargetDamage
+		Damage: 100
+		Versus:
+			infantry: 500
+			vehicle: 500
+			building: 120
+			aircraft: 500
+	Warhead@Effect: CreateEffect
+		Image: projectiles
+		Explosions: gort_beam
+		ExplosionPalette: P_RedProjectiles
+		ImpactSounds: sound.spk|155.wav
+		ValidTargets: Ground, Air
+	Warhead@Effect2: CreateEffect
+		Image: projectiles
+		Explosions: gort_beam
+		ExplosionPalette: P_RedProjectiles
+		ValidTargets: Ground, Air
+		Delay: 14
+	Warhead@Effect3: CreateEffect
+		Image: projectiles
+		Explosions: gort_beam
+		ExplosionPalette: P_RedProjectiles
+		ValidTargets: Ground, Air
+		Delay: 27
+	Warhead@Effect4: CreateEffect
+		Image: projectiles
+		Explosions: gort_beam
+		ExplosionPalette: P_RedProjectiles
+		ValidTargets: Ground, Air
+		Delay: 41

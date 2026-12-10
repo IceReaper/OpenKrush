@@ -106,6 +106,12 @@ public class BasePlanner
 			if (factory != null)
 				return (factory, baseCenter.Location);
 
+			// Without it there are no towers.
+			var unlocker = Pick(Role.DefenseUnlocker);
+
+			if (unlocker != null && !context.OwnWith(Role.DefenseUnlocker).Any())
+				return (unlocker, baseCenter.Location);
+
 			var firstLab = Pick(Role.ResearchLab);
 
 			if (firstLab != null && !context.OwnWith(Role.ResearchLab).Any())
@@ -174,9 +180,9 @@ public class BasePlanner
 			return walls;
 
 		// Money piling up means the factories cannot spend it fast enough: another one, without any limit but space
-		// and the army size, preferring the kind the bot has the fewest of. A fully researched headquarters and
-		// factory of each kind are worth more than copies, and the superweapon comes first, unless the money cannot
-		// go anywhere else.
+		// and the army size, preferring the kind the bot has the fewest of. A fully researched headquarters, factory
+		// of each kind and tower unlocking building are worth more than copies, and the superweapon comes first,
+		// unless the money cannot go anywhere else.
 		ActorInfo? ExtraFactory()
 		{
 			if (context.OwnWith(Role.Combat).Count() >= context.Info.MaximumUnits)
@@ -192,7 +198,7 @@ public class BasePlanner
 					return null;
 
 				var coreResearched = context.OwnWith(Role.Building)
-					.Where(actor => context.Roles.IsAny(actor.Info, Role.BaseCenter | Role.UnitProducer))
+					.Where(actor => context.Roles.IsAny(actor.Info, Role.Core))
 					.All(actor => actor.TraitOrDefault<Researchable>() is not { IsTraitDisabled: false } researchable || researchable.Level >= researchable.MaxLevel);
 
 				if (!coreResearched)

@@ -1,0 +1,49 @@
+# KKnD2: the light blinks while the bunker is locked and goes out once it can be opened.
+bunker_techbunker:
+	Inherits: ^CoreConstruction
+	Building:
+		TerrainTypes: Clear
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 20c0
+	HitShape:
+		Type: Circle
+			Radius: 1024
+	TechBunker:
+		Produces: summoning
+		ContainableActors: bunker_aircraft_ufo, bunker_aircraft_dropship, bunker_vehicles_gort, bunker_vehicles_mechanoid, bunker_vehicles_railguntank, bunker_vehicles_sentineldroid
+		SoundOpen: sound.spk|164.wav
+		SequenceLocked: locked
+		# 20 minutes, plus up to 11 more picked once per bunker.
+		UnlockAfter: 36000
+		UnlockChance: 10240
+		LockAfter: 720
+	Exit:
+		SpawnOffset: 32,-96,0
+		ExitCell: 1,3
+	RenderSprites:
+		Palette: T_Bunker
+	MapEditorData:
+		Categories: Bunker
+	-Selectable:
+	Interactable:
+		Bounds: 3072, 3072
+	-SelfConstructing:
+	-DeconstructSellable:
+	-TechnicianRepairable:
+	RequiresSpecificOwners:
+		ValidOwnerNames: Neutral
+	GrantExternalConditionToProduced:
+		Condition: produced
+	Tooltip:
+		Name: actor-bunker-techbunker.name
+	TooltipDescription:
+		Description: actor-bunker-techbunker.description
+
+^Palettes:
+	PaletteFromMobd@T_Bunker:
+		Name: T_Bunker
+		Filename: sprites.lpk|T_Bunker.mobd

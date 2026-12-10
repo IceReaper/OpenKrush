@@ -1,0 +1,22 @@
+bunker_vehicles_sentineldroid:
+	Defaults:
+		Filename: sprites.lpk|T_SentinelDroidVehicle.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 10
+		Tick: 120
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|T_SentinelDroidTurret.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|T_SentinelDroidTurret.mobd
+		Start: 16
+		Length: 5
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/bunker/vehicles/sentineldroid/icon.png

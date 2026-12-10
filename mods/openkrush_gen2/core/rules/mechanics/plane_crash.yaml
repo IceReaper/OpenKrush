@@ -1,0 +1,19 @@
+# In KKnD2 every plane leaves a wreck. Each plane defines its wreck actor, inheriting ^CorePlaneWreck.
+^CoreAircraft:
+	CrashesOnDeath:
+
+# The wreck is no unit any more: it only shows the plane and its shadow while it falls and slides.
+^CorePlaneWreck:
+	Inherits: ^CoreVisibleActor
+	HiddenUnderFog:
+		Type: CenterPosition
+	Aircraft:
+		CanHover: true
+	WithFacingSpriteBody:
+		Sequence: idle
+	WithShadow:
+		Offset: 0,96,0
+		ZOffset: -1024
+	PlaneWreck:
+		Impact: planeCrash
+		Explosion: diePlane

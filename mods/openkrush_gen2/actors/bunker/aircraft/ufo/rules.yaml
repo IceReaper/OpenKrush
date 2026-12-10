@@ -1,0 +1,69 @@
+# The Gemini XII never lands and does not attack on its own. Hovering over its target, it abducts all infantry
+# below it, of any owner, or fires its beam when there is none.
+bunker_aircraft_ufo:
+	Inherits@1: ^CoreAircraft
+	Tooltip:
+		Name: actor-bunker-aircraft-ufo.name
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 10000
+	TechLevelBuildable:
+		Level: -1
+	MapEditorData:
+		Categories: Bunker
+	Voiced:
+		VoiceSet: BunkerVoice
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 797
+		TurnSpeed: 512
+		CruiseAltitude: 4096
+		AltitudeVelocity: 4096
+		CanHover: true
+		VTOL: true
+		Repulsable: false
+	Armament:
+		Weapon: bunker_aircraft_ufo
+		PauseOnCondition: abducting
+	AttackAircraft:
+		AttackType: Hover
+		FacingTolerance: 512
+	GrantConditionOnAttack:
+		Condition: beam
+		RevokeDelay: 18
+	WithIdleOverlay@beam:
+		Sequence: beam
+		RequiresCondition: beam
+		Palette: T_UFO
+	WithIdleOverlay@abduction:
+		Sequence: abduction
+		RequiresCondition: abducting
+		Palette: T_UFO
+	Abductor:
+		Image: bunker_aircraft_ufo
+		Palette: T_UFO
+		KillDamageTypes: Explosion
+		KillSound: sound.spk|147.wav
+	RenderSprites:
+		PlayerPalette: T_UFO_player
+	# Falls straight down.
+	-CrashesOnDeath:
+	SpawnActorOnDeath:
+		Actor: bunker_aircraft_ufo_wreck
+
+bunker_aircraft_ufo_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: bunker_aircraft_ufo
+		PlayerPalette: T_UFO_player
+	-WithShadow:
+	PlaneWreck:
+		FallVelocity: 250
+
+^Palettes:
+	PaletteFromMobd@T_UFO:
+		Name: T_UFO
+		Filename: sprites.lpk|T_UFO.mobd
+		PlayerBaseName: T_UFO_player

@@ -30,6 +30,9 @@ public sealed class SidebarWidget : Widget
 	private const string VehiclesTooltip = "button-sidebar-vehicles-tooltip";
 
 	[FluentReference]
+	private const string ConstructiblesTooltip = "button-sidebar-constructibles-tooltip";
+
+	[FluentReference]
 	private const string AircraftsTooltip = "button-sidebar-aircrafts-tooltip";
 
 	[FluentReference]
@@ -47,16 +50,17 @@ public sealed class SidebarWidget : Widget
 	public readonly Rectangle ButtonArea;
 
 	// The production categories a mod can list in its SidebarCategories metric: the queue types each one shows, whether
-	// its hotkey and tooltip. KKnD and
+	// it shows the constructible slots of those queues instead of their other items, its hotkey and tooltip. KKnD and
 	// KKnD2 show different categories, each in the order of the original game.
-	private static readonly Dictionary<string, (string[] Queues, string Hotkey, string Tooltip)> Categories = new()
+	private static readonly Dictionary<string, (string[] Queues, bool Constructibles, string Hotkey, string Tooltip)> Categories = new()
 	{
-		{ "infantry", (new[] { "infantry" }, "Infantry", SidebarWidget.InfantryTooltip) },
-		{ "vehicle", (new[] { "vehicle", "beast" }, "Vehicles", SidebarWidget.VehiclesTooltip) },
-		{ "aircraft", (new[] { "aircraft" }, "Aircrafts", SidebarWidget.AircraftsTooltip) },
-		{ "building", (new[] { "building" }, "Buildings", SidebarWidget.BuildingsTooltip) },
-		{ "tower", (new[] { "tower" }, "Towers", SidebarWidget.TowersTooltip) },
-		{ "wall", (new[] { "wall" }, "Walls", SidebarWidget.WallsTooltip) }
+		{ "infantry", (new[] { "infantry" }, false, "Infantry", SidebarWidget.InfantryTooltip) },
+		{ "vehicle", (new[] { "vehicle", "beast" }, false, "Vehicles", SidebarWidget.VehiclesTooltip) },
+		{ "constructible", (new[] { "vehicle" }, true, "Constructibles", SidebarWidget.ConstructiblesTooltip) },
+		{ "aircraft", (new[] { "aircraft" }, false, "Aircrafts", SidebarWidget.AircraftsTooltip) },
+		{ "building", (new[] { "building" }, false, "Buildings", SidebarWidget.BuildingsTooltip) },
+		{ "tower", (new[] { "tower" }, false, "Towers", SidebarWidget.TowersTooltip) },
+		{ "wall", (new[] { "wall" }, false, "Walls", SidebarWidget.WallsTooltip) }
 	};
 
 	private readonly int categories;
@@ -82,8 +86,8 @@ public sealed class SidebarWidget : Widget
 
 		for (var i = 0; i < categories.Length; i++)
 		{
-			var (queues, hotkey, tooltip) = SidebarWidget.Categories[categories[i]];
-			this.AddChild(new ProductionCategoryButtonWidget(this, i, categories[i], queues, hotkey, tooltip));
+			var (queues, constructibles, hotkey, tooltip) = SidebarWidget.Categories[categories[i]];
+			this.AddChild(new ProductionCategoryButtonWidget(this, i, categories[i], queues, constructibles, hotkey, tooltip));
 		}
 
 		this.AddChild(this.bomber = new(this));
@@ -155,7 +159,9 @@ public sealed class SidebarWidget : Widget
 
 	public void SelectFactory(Actor factory, string category)
 	{
-		if (this.Children.FirstOrDefault(child => child is ProductionCategoryButtonWidget button && button.Categories.Contains(category)) is not
+		if (this.Children.FirstOrDefault(
+				child => child is ProductionCategoryButtonWidget { Constructibles: false } button && button.Categories.Contains(category)
+			) is not
 			ProductionCategoryButtonWidget categoryButton)
 			return;
 
