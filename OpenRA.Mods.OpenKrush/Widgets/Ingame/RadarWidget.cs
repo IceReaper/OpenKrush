@@ -18,8 +18,8 @@ using Common.Widgets;
 using Graphics;
 using OpenRA.Widgets;
 using Primitives;
-using Traits;
 using System.Numerics;
+using Traits;
 
 public class RadarWidget : Widget
 {

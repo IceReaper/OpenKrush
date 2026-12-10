@@ -21,7 +21,7 @@ using OpenRA.Widgets;
 [UsedImplicitly]
 public class GameNotFoundLogic : ChromeLogic
 {
-	[ObjectCreator.UseCtorAttribute]
+	[ObjectCreator.UseCtor]
 	public GameNotFoundLogic(Widget widget)
 	{
 		widget.Get<ButtonWidget>("QUIT_BUTTON").OnClick = Game.Exit;

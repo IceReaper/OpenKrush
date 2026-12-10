@@ -22,7 +22,7 @@ using Veterancy.Traits;
 public class AttackNotificationInfo : TraitInfo
 {
 	[Desc("The audio notification type to play.")]
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	public string[] Notifications = Array.Empty<string>();
 
 	public bool RadarPings = true;

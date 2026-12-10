@@ -2,3 +2,5 @@ Metrics:
 	ClickSound: ClickSound
 	ClickDisabledSound: ClickSound
 	ChatLineSound: ChatLine
+	# The production categories of the sidebar, top to bottom, see SidebarWidget.
+	SidebarCategories: infantry, vehicle, building, tower, wall

@@ -13,9 +13,9 @@
 
 namespace OpenRA.Mods.OpenKrush.Assets.VideoLoaders;
 
-using System.Globalization;
 using FileFormats;
 using JetBrains.Annotations;
+using System.Globalization;
 using Video;
 
 [UsedImplicitly]

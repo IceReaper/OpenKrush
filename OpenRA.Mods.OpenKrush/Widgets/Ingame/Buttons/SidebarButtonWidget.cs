@@ -39,7 +39,7 @@ public abstract class SidebarButtonWidget : Widget
 
 	public override void MouseEntered()
 	{
-		if (!this.IsUsable())
+		if (!this.IsUsable() || (this.TooltipTitle == null && this.TooltipText == null))
 			return;
 
 		this.Sidebar.IngameUi.Tooltip.TooltipTitle = this.TooltipTitle;

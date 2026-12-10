@@ -13,14 +13,14 @@
 
 namespace OpenRA.Mods.OpenKrush.Mechanics.AI;
 
-using Common;
-using Docking.Traits;
 using Common.Traits;
+using Docking.Traits;
 using Managers;
 using Oil.Traits;
 using OpenRA.Traits;
-using Traits;
 using System.Collections.Immutable;
+using Traits;
+using Veterancy.Traits;
 
 // What the managers share, rebuilt every think cycle: the bot's own actors, its money and what the managers tell each
 // other. What it knows about everyone else is in Intel, the danger it reads from that in ThreatMap.
@@ -238,7 +238,7 @@ public sealed class BotContext
 
 	public bool IsPrecious(Actor unit)
 	{
-		return this.IsIrreplaceable(unit) || unit.TraitOrDefault<Veterancy.Traits.Veterancy>() is { Level: > 0 };
+		return this.IsIrreplaceable(unit) || unit.TraitOrDefault<Veterancy>() is { Level: > 0 };
 	}
 
 	// Losses are cheap to replace and money waits to be spent.

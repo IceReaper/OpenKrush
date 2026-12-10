@@ -59,8 +59,9 @@ public class SelfConstructing : WithMakeAnimation, ITick, INotifyRemovedFromWorl
 		if (!string.IsNullOrEmpty(this.Info.Condition) && this.token == Actor.InvalidConditionToken)
 			this.token = init.Self.GrantCondition(this.Info.Condition);
 
+		// Only a mobile base unfolds, other buildings spawned outside of placement (map, scripts) are complete at once.
 		this.spawnType = init.Contains<PlaceBuildingInit>(null) ? SpawnType.PlaceBuilding :
-			init.Contains<SpawnedByMapInit>() ? SpawnType.Other : SpawnType.Deploy;
+			!init.Contains<SpawnedByMapInit>() && this.wsb.DefaultAnimation.HasSequence("deploy") ? SpawnType.Deploy : SpawnType.Other;
 
 		for (this.Steps = 0;; this.Steps++)
 		{

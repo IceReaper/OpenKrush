@@ -16,8 +16,8 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.Accuracy.Warheads;
 using Common.Warheads;
 using GameRules;
 using JetBrains.Annotations;
-using Traits;
 using OpenRA.Traits;
+using Traits;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 [Desc("Damages the target only if the firing actor's HitChance roll succeeds. A miss deals no damage at all.")]

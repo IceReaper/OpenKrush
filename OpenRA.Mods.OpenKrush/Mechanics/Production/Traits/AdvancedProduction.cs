@@ -43,6 +43,11 @@ public class AdvancedProduction : ResearchableProduction
 		var mobileInfo = producee.TraitInfoOrDefault<MobileInfo>();
 
 		var exit = base.SelectExit(self, producee, productionType, null);
+
+		// Aircraft take off from the exit: they need no free ground cell.
+		if (mobileInfo == null)
+			return exit;
+
 		var spawn = self.World.Map.CellContaining(self.CenterPosition + exit.Info.SpawnOffset);
 
 		for (var y = 1; y <= this.info.MaximumDistance; y++)

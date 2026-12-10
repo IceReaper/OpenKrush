@@ -19,11 +19,13 @@ using Common.Widgets;
 public class ProductionCategoryButtonWidget : SidebarButtonWidget
 {
 	public readonly string[] Categories;
+	private readonly string sequence;
 	private readonly Hotkey hotkey;
 
-	public ProductionCategoryButtonWidget(SidebarWidget sidebar, int index, string[] categories, string hotkeyType, string tooltip)
+	public ProductionCategoryButtonWidget(SidebarWidget sidebar, int index, string sequence, string[] categories, string hotkeyType, string tooltip)
 		: base(sidebar, "unit")
 	{
+		this.sequence = sequence;
 		this.Categories = categories;
 		this.Bounds = new(0, index * SidebarButtonWidget.Size, SidebarButtonWidget.Size, SidebarButtonWidget.Size);
 		this.TooltipTitle = FluentProvider.GetMessage(tooltip);
@@ -136,7 +138,7 @@ public class ProductionCategoryButtonWidget : SidebarButtonWidget
 
 	protected override void DrawContents()
 	{
-		this.Sidebar.Buttons.PlayFetchIndex(this.Categories[0], () => 0);
+		this.Sidebar.Buttons.PlayFetchIndex(this.sequence, () => 0);
 		WidgetUtils.DrawSpriteCentered(this.Sidebar.Buttons.Image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 	}
 

@@ -80,3 +80,7 @@ label-production-tooltip-time = Time: { $time }
 description-terrain-attributes-overlay = toggles visibility of the tile attributes: cliffs and blocking tiles.
 checkbox-debug-panel-show-terrain-attributes = Show Tile Attributes
 checkbox-editor-overlay-terrain-attributes = Tile Attributes
+
+## SwitchGameLogic
+button-switch-game-gen1 = KKnD Xtreme
+button-switch-game-gen2 = KKnD 2 Krossfire

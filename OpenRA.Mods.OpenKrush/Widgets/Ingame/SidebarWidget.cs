@@ -30,6 +30,9 @@ public sealed class SidebarWidget : Widget
 	private const string VehiclesTooltip = "button-sidebar-vehicles-tooltip";
 
 	[FluentReference]
+	private const string AircraftsTooltip = "button-sidebar-aircrafts-tooltip";
+
+	[FluentReference]
 	private const string BuildingsTooltip = "button-sidebar-buildings-tooltip";
 
 	[FluentReference]
@@ -43,6 +46,20 @@ public sealed class SidebarWidget : Widget
 	public readonly Animation Font;
 	public readonly Rectangle ButtonArea;
 
+	// The production categories a mod can list in its SidebarCategories metric: the queue types each one shows, whether
+	// its hotkey and tooltip. KKnD and
+	// KKnD2 show different categories, each in the order of the original game.
+	private static readonly Dictionary<string, (string[] Queues, string Hotkey, string Tooltip)> Categories = new()
+	{
+		{ "infantry", (new[] { "infantry" }, "Infantry", SidebarWidget.InfantryTooltip) },
+		{ "vehicle", (new[] { "vehicle", "beast" }, "Vehicles", SidebarWidget.VehiclesTooltip) },
+		{ "aircraft", (new[] { "aircraft" }, "Aircrafts", SidebarWidget.AircraftsTooltip) },
+		{ "building", (new[] { "building" }, "Buildings", SidebarWidget.BuildingsTooltip) },
+		{ "tower", (new[] { "tower" }, "Towers", SidebarWidget.TowersTooltip) },
+		{ "wall", (new[] { "wall" }, "Walls", SidebarWidget.WallsTooltip) }
+	};
+
+	private readonly int categories;
 	private readonly BomberButtonWidget bomber;
 	private readonly SellButtonWidget sell;
 	private readonly ResearchButtonWidget research;
@@ -60,11 +77,14 @@ public sealed class SidebarWidget : Widget
 
 		ChromeMetrics.TryGet($"ButtonArea-{this.IngameUi.World.LocalPlayer.Faction.InternalName}", out this.ButtonArea);
 
-		this.AddChild(new ProductionCategoryButtonWidget(this, 0, new[] { "infantry" }, "Infantry", SidebarWidget.InfantryTooltip));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 1, new[] { "vehicle", "beast" }, "Vehicles", SidebarWidget.VehiclesTooltip));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 2, new[] { "building" }, "Buildings", SidebarWidget.BuildingsTooltip));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 3, new[] { "tower" }, "Towers", SidebarWidget.TowersTooltip));
-		this.AddChild(new ProductionCategoryButtonWidget(this, 4, new[] { "wall" }, "Walls", SidebarWidget.WallsTooltip));
+		var categories = ChromeMetrics.Get<string[]>("SidebarCategories");
+		this.categories = categories.Length;
+
+		for (var i = 0; i < categories.Length; i++)
+		{
+			var (queues, hotkey, tooltip) = SidebarWidget.Categories[categories[i]];
+			this.AddChild(new ProductionCategoryButtonWidget(this, i, categories[i], queues, hotkey, tooltip));
+		}
 
 		this.AddChild(this.bomber = new(this));
 
@@ -90,23 +110,26 @@ public sealed class SidebarWidget : Widget
 
 	public override void Tick()
 	{
-		if (this.Bounds.Height < 14 * SidebarButtonWidget.Size)
+		// Below the categories, the other buttons come in groups, separated by a gap when there is room for it.
+		var n = this.categories;
+
+		if (this.Bounds.Height < (n + 9) * SidebarButtonWidget.Size)
 		{
-			this.bomber.Bounds.Y = 5 * SidebarButtonWidget.Size;
-			this.sell.Bounds.Y = 6 * SidebarButtonWidget.Size;
-			this.research.Bounds.Y = 7 * SidebarButtonWidget.Size;
-			this.repair.Bounds.Y = 8 * SidebarButtonWidget.Size;
-			this.radar.Bounds.Y = 9 * SidebarButtonWidget.Size;
-			this.options.Bounds.Y = 10 * SidebarButtonWidget.Size;
+			this.bomber.Bounds.Y = n * SidebarButtonWidget.Size;
+			this.sell.Bounds.Y = (n + 1) * SidebarButtonWidget.Size;
+			this.research.Bounds.Y = (n + 2) * SidebarButtonWidget.Size;
+			this.repair.Bounds.Y = (n + 3) * SidebarButtonWidget.Size;
+			this.radar.Bounds.Y = (n + 4) * SidebarButtonWidget.Size;
+			this.options.Bounds.Y = (n + 5) * SidebarButtonWidget.Size;
 		}
 		else
 		{
-			this.bomber.Bounds.Y = 6 * SidebarButtonWidget.Size;
-			this.sell.Bounds.Y = 8 * SidebarButtonWidget.Size;
-			this.research.Bounds.Y = 9 * SidebarButtonWidget.Size;
-			this.repair.Bounds.Y = 10 * SidebarButtonWidget.Size;
-			this.radar.Bounds.Y = 12 * SidebarButtonWidget.Size;
-			this.options.Bounds.Y = 13 * SidebarButtonWidget.Size;
+			this.bomber.Bounds.Y = (n + 1) * SidebarButtonWidget.Size;
+			this.sell.Bounds.Y = (n + 3) * SidebarButtonWidget.Size;
+			this.research.Bounds.Y = (n + 4) * SidebarButtonWidget.Size;
+			this.repair.Bounds.Y = (n + 5) * SidebarButtonWidget.Size;
+			this.radar.Bounds.Y = (n + 7) * SidebarButtonWidget.Size;
+			this.options.Bounds.Y = (n + 8) * SidebarButtonWidget.Size;
 		}
 	}
 

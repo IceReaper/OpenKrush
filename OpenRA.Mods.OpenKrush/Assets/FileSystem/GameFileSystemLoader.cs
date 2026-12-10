@@ -15,6 +15,7 @@ namespace OpenRA.Mods.OpenKrush.Assets.FileSystem;
 
 using Common.FileSystem;
 using JetBrains.Annotations;
+using OpenRA.FileSystem;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 [Desc("Loads the game assets straight from an installation of the original game.")]
@@ -56,7 +57,7 @@ public class GameFileSystemLoader : IFileSystemLoader, IFileSystemExternalConten
 		return FieldLoader.Load<GameInstallation>(yaml.NodeWithKey(nameof(GameFileSystemLoader.Installation)).Value);
 	}
 
-	public void Mount(Manifest manifest, OpenRA.FileSystem.FileSystem fileSystem, ObjectCreator objectCreator)
+	public void Mount(Manifest manifest, FileSystem fileSystem, ObjectCreator objectCreator)
 	{
 		foreach (var (name, explicitName) in this.SystemPackages)
 			fileSystem.Mount(name, explicitName);

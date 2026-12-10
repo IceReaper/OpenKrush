@@ -15,7 +15,6 @@ namespace OpenRA.Mods.OpenKrush.Mechanics.Terrain.Traits;
 
 using Common.Traits;
 using JetBrains.Annotations;
-using OpenRA.Traits;
 
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 [Desc("Reveals shroud, except behind cliffs looking uphill and behind blocking tiles. See " + nameof(TerrainAttributes) + ".")]

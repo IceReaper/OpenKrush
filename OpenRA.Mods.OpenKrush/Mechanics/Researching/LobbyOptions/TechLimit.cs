@@ -45,7 +45,7 @@ public class TechLimitInfo : TraitInfo, ILobbyOptions, IRulesetLoaded
 		// Maps with custom rules get a player actor from a minimal loader that never runs RulesetLoaded.
 		var maxTechLevel = this.MaxTechLevel > 0
 			? this.MaxTechLevel
-			: Game.ModData.DefaultRules.Actors[SystemActors.Player].TraitInfo<TechLimitInfo>().MaxTechLevel;
+			: Game.ModData.DefaultRules.Actors[SystemActors.World].TraitInfo<TechLimitInfo>().MaxTechLevel;
 
 		var values = new Dictionary<string, string>();
 

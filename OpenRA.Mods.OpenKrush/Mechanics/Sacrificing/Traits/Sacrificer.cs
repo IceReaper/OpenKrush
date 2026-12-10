@@ -31,7 +31,7 @@ public class SacrificerInfo : AdvancedProductionInfo, Requires<RenderSpritesInfo
 	[Desc("Duration of the sacrifice.")]
 	public readonly int Duration = 50;
 
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	[Desc("The unit which is granted upon sacrificing.")]
 	public readonly string Summon = "";
 

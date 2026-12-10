@@ -25,7 +25,7 @@ public class DeploysOnActorInfo : TraitInfo
 {
 	[Desc("Actor to transform into.")]
 	[ActorReference]
-	[FieldLoader.RequireAttribute]
+	[FieldLoader.Require]
 	public readonly string? IntoActor;
 
 	[Desc("Cursor to display when hovering target actor.")]
