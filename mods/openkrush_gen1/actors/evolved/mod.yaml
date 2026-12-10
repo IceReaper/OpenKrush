@@ -114,3 +114,6 @@ ChromeMetrics:
 
 Music:
 	openkrush_gen1|actors/evolved/music.yaml
+
+FluentMessages:
+	openkrush_gen1|actors/evolved/rules.ftl

@@ -21,3 +21,6 @@ Weapons:
 Voices:
 	openkrush_gen1|actors/bunker/vehicles/voices.yaml
 	openkrush_gen1|actors/bunker/vehicles/gorttherobot/voices.yaml
+
+FluentMessages:
+	openkrush_gen1|actors/bunker/rules.ftl

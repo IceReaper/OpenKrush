@@ -15,3 +15,6 @@ Sequences:
 	openkrush_gen1|actors/neutral/buildings/skullonstick/sequences.yaml
 	openkrush_gen1|actors/neutral/buildings/skulls/sequences.yaml
 	openkrush_gen1|actors/neutral/buildings/beach/sequences.yaml
+
+FluentMessages:
+	openkrush_gen1|actors/neutral/rules.ftl
