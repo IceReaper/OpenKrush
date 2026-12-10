@@ -1,0 +1,31 @@
+survivors_infantry_rocketeer:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Rocketeer.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 3
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 3
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 64
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 112
+		Length: 29
+		Tick: 80
+	die-1:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 60
+		Length: 8
+		Tick: 133
+	icon:
+		Filename: actors/survivors/infantry/rocketeer/icon.png

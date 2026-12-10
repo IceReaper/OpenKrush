@@ -1,0 +1,34 @@
+survivors_building_researchlab:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^researches_buildings
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-survivors-building-researchlab.name
+	Valued:
+		Cost: 700
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 604
+		Prerequisites: survivors_buildings
+		BuildDuration: 900
+		BuildLimit: 1
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: === xxx xxx
+	Selectable:
+		Bounds: 2464, 2016, 112, 592
+	RenderSprites:
+		PlayerPalette: S_B_Researchlab_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Researchlab:
+		Name: S_B_Researchlab
+		Filename: sprites.lpk|S_B_Researchlab.mobd
+		PlayerBaseName: S_B_Researchlab_player

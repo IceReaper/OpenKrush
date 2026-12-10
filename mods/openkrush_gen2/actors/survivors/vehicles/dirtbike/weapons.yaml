@@ -1,0 +1,16 @@
+survivors_vehicle_dirtbike:
+	Inherits: ^weapon_bullet
+	Range: 4c0
+	Burst: 2
+	BurstDelays: 25
+	ReloadDelay: 75
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 35
+			vehicle: 75
+			building: 15
+			aircraft: 75
+	Warhead@Effect:
+		ImpactSounds: sound.spk|148.wav

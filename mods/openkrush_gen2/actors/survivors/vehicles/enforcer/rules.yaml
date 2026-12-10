@@ -1,0 +1,42 @@
+survivors_vehicle_enforcer:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-survivors-vehicle-enforcer.name
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 3000
+	Mobile:
+		Speed: 35
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 143
+		Prerequisites: survivors_vehicles
+		BuildDuration: 1050
+		Level: 4
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_enforcer
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: S_V_TAutocannonTank_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_V_AutocannonTank_player
+
+^Palettes:
+	PaletteFromMobd@S_V_AutocannonTank:
+		Name: S_V_AutocannonTank
+		Filename: sprites.lpk|S_V_AutocannonTank.mobd
+		PlayerBaseName: S_V_AutocannonTank_player
+	PaletteFromMobd@S_V_TAutocannonTank:
+		Name: S_V_TAutocannonTank
+		Filename: sprites.lpk|S_V_TAutocannonTank.mobd
+		PlayerBaseName: S_V_TAutocannonTank_player

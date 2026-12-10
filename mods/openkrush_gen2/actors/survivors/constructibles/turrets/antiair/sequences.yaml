@@ -1,0 +1,15 @@
+^survivors_constructible_turret_antiair:
+	turret-antiair:
+		Filename: sprites.lpk|S_C_TAntiAir.mobd
+		Facings: -16
+	shoot-antiair:
+		Filename: sprites.lpk|S_C_TAntiAir.mobd
+		Start: 16
+		Length: 4
+		Tick: 132
+		Facings: -16
+	icon-antiair:
+		Filename: actors/survivors/constructibles/turrets/antiair/icon.png
+	designer-antiair:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 7

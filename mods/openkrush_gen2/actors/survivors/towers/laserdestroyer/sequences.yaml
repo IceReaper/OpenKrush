@@ -1,0 +1,32 @@
+survivors_tower_laserdestroyer:
+	Defaults:
+		Filename: sprites.lpk|S_Tower4.mobd
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	turret:
+		Filename: sprites.lpk|S_Tower4Turret.mobd
+		Start: 160
+		Length: 4
+		Tick: 120
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|S_Tower4Turret.mobd
+		Length: 10
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/survivors/towers/laserdestroyer/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 20
+		ZOffset: -1048576

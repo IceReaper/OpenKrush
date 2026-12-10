@@ -1,0 +1,15 @@
+^survivors_constructible_turret_artillery:
+	turret-artillery:
+		Filename: sprites.lpk|S_C_TArtillery.mobd
+		Facings: -16
+	shoot-artillery:
+		Filename: sprites.lpk|S_C_TArtillery.mobd
+		Start: 16
+		Length: 3
+		Tick: 132
+		Facings: -16
+	icon-artillery:
+		Filename: actors/survivors/constructibles/turrets/artillery/icon.png
+	designer-artillery:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 6

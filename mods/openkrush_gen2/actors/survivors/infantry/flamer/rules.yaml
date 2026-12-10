@@ -1,0 +1,33 @@
+survivors_infantry_flamer:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^survivors_infantry
+	Tooltip:
+		Name: actor-survivors-infantry-flamer.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 320
+		Prerequisites: survivors_infantry
+		BuildDuration: 420
+		Level: 2
+	OffsetsArmament:
+		Weapon: survivors_infantry_flamer
+		FireSequence: shoot
+		MuzzleSequence: muzzle
+		MuzzlePalette: P_Fire
+	WithMuzzleOverlay:
+	RenderSprites:
+		PlayerPalette: S_I_Flamer_player
+
+^Palettes:
+	PaletteFromMobd@S_I_Flamer:
+		Name: S_I_Flamer
+		Filename: sprites.lpk|S_I_Flamer.mobd
+		PlayerBaseName: S_I_Flamer_player

@@ -1,0 +1,42 @@
+survivors_vehicle_atv:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 4
+	Tooltip:
+		Name: actor-survivors-vehicle-atv.name
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1250
+	Mobile:
+		Speed: 75
+		TurnSpeed: 24
+	TechLevelBuildable:
+		BuildPaletteOrder: 101
+		Prerequisites: survivors_vehicles
+		BuildDuration: 450
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_atv
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: S_V_TATV_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_V_ATV_player
+
+^Palettes:
+	PaletteFromMobd@S_V_ATV:
+		Name: S_V_ATV
+		Filename: sprites.lpk|S_V_ATV.mobd
+		PlayerBaseName: S_V_ATV_player
+	PaletteFromMobd@S_V_TATV:
+		Name: S_V_TATV
+		Filename: sprites.lpk|S_V_TATV.mobd
+		PlayerBaseName: S_V_TATV_player

@@ -55,6 +55,7 @@ Notifications:
 Include: core/mod.yaml
 Include: actors/bunker/mod.yaml
 Include: actors/series9/mod.yaml
+Include: actors/survivors/mod.yaml
 Include: tilesets/desert/mod.yaml
 Include: tilesets/highland/mod.yaml
 Include: tilesets/urban/mod.yaml
@@ -129,6 +130,7 @@ FluentMessages:
 	common|fluent/rules.ftl
 	openkrush|fluent/mod.ftl
 	openkrush_gen2|fluent/mod.ftl
+	openkrush_gen2|fluent/rules.ftl
 	openkrush|fluent/chrome.ftl
 	openkrush|fluent/hotkeys.ftl
 	openkrush|fluent/rules.ftl

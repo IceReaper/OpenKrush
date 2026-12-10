@@ -1,0 +1,112 @@
+# KKnD2 constructibles: a chassis carrying one turret and any options, see ConstructibleDesign. Every part is a
+# ConstructiblePart granting a condition, and its effects are the traits requiring that condition. This assembles the
+# parts from turrets/ and modifiers/, the chassis in bases/ inherit it. Values are KKnD2's at its ~30 ticks per
+# second (see GameSpeeds in mod.yaml), build time is the original time x 30.
+^survivors_constructible:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^survivors_voice
+	Inherits@sapc: ^survivors_constructible_turret_sapc
+	Inherits@lapc: ^survivors_constructible_turret_lapc
+	Inherits@repair: ^survivors_constructible_turret_repair
+	Inherits@radar: ^survivors_constructible_turret_radar
+	Inherits@artillery: ^survivors_constructible_turret_artillery
+	Inherits@antiair: ^survivors_constructible_turret_antiair
+	Inherits@plasma: ^survivors_constructible_turret_plasma
+	Inherits@stealth: ^survivors_constructible_turret_stealth
+	Inherits@emp: ^survivors_constructible_turret_emp
+	Inherits@sonicboom: ^survivors_constructible_turret_sonicboom
+	Inherits@lta: ^survivors_constructible_turret_lta
+	Inherits@speed: ^survivors_constructible_modifier_speed
+	Inherits@armour: ^survivors_constructible_modifier_armour
+	Inherits@selfrepair: ^survivors_constructible_modifier_selfrepair
+	Inherits@radarjam: ^survivors_constructible_modifier_radarjam
+	Inherits@destruct: ^survivors_constructible_modifier_destruct
+	-TechLevelBuildable:
+	Tooltip:
+		Name: actor-survivors-constructible.name
+		RequiresCondition: !sapc && !lapc && !repair && !radar && !artillery && !antiair && !plasma && !stealth && !emp && !sonicboom && !lta
+	TerrainRevealsShroud:
+		Range: 12c0
+	Turreted:
+		TurnSpeed: 12
+	RenderSprites:
+		Image: survivors_constructible
+	AppearsOnRadar:
+		RequiresCondition: !radarjam && !stealthed
+	AppearsOnRadar@Jammed:
+		ValidRelationships: Ally
+		RequiresCondition: radarjam || stealthed
+	ExternalCondition@Stealthed:
+		Condition: stealthed
+	-WithOffsetsSpriteTurret:
+	Cargo:
+		Types: Infantry, Vehicle
+		MaxWeight: 10
+		RequiresCondition: sapc || lapc
+	CargoCapacityMultiplier@sapc:
+		Modifier: 50
+		RequiresCondition: sapc
+
+^survivors_constructible_slot:
+	Interactable:
+	Tooltip:
+		Name: actor-survivors-constructible.name
+	RenderSprites:
+		Image: survivors_constructible_slot
+	ConstructibleSlot:
+		Chassis: survivors_constructible_small, survivors_constructible_medium, survivors_constructible_huge
+	Buildable:
+		Queue: vehicle
+		IconPalette:
+		Prerequisites: survivors_vehicles
+
+survivors_constructible_slot1:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 1
+
+survivors_constructible_slot2:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 2
+
+survivors_constructible_slot3:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 3
+
+survivors_constructible_slot4:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 4
+
+survivors_constructible_slot5:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 5
+
+survivors_constructible_slot6:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 6
+
+survivors_constructible_slot7:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 7
+
+survivors_constructible_slot8:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 8
+
+survivors_constructible_slot9:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 9
+
+survivors_constructible_slot10:
+	Inherits: ^survivors_constructible_slot
+	Buildable:
+		BuildPaletteOrder: 10

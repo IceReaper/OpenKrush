@@ -1,0 +1,13 @@
+survivors_vehicle_mobileoutpost:
+	Defaults:
+		Filename: sprites.lpk|S_V_MobileOutpost.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 4
+		Tick: 120
+		Facings: -8
+	icon:
+		Filename: actors/survivors/vehicles/mobileoutpost/icon.png

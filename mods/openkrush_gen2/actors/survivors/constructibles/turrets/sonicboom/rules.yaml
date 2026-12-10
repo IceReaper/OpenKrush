@@ -1,0 +1,27 @@
+^survivors_constructible_turret_sonicboom:
+	ConstructiblePart@sonicboom:
+		Kind: Turret
+		Name: constructible-part-sonicboom
+		Points: 8
+		Cost: 800
+		BuildDuration: 1800
+		Condition: sonicboom
+		Icon: icon-sonicboom
+		DesignerIcon: designer-sonicboom
+		Level: 5
+	WithOffsetsSpriteTurret@sonicboom:
+		Sequence: turret-sonicboom
+		Palette: S_C_TSonicBoom_player
+		IsPlayerPalette: true
+		RequiresCondition: sonicboom
+	OffsetsArmament@sonicboom:
+		MuzzlePalette:
+		Weapon: survivors_constructible_sonicboom
+		FireSequence: shoot-sonicboom
+		RequiresCondition: sonicboom
+
+^Palettes:
+	PaletteFromMobd@S_C_TSonicBoom:
+		Name: S_C_TSonicBoom
+		Filename: sprites.lpk|S_C_TSonicBoom.mobd
+		PlayerBaseName: S_C_TSonicBoom_player

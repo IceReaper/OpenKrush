@@ -1,0 +1,32 @@
+survivors_vehicle_mobiledrillrig:
+	Inherits@1: ^oil_derrick
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-survivors-vehicle-mobiledrillrig.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 5000
+	Mobile:
+		Speed: 30
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 302
+		Prerequisites: survivors_vehicles
+		BuildDuration: 1500
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	DeploysOnActor:
+		IntoActor: survivors_building_drillrig
+		Offset: -1,0
+	RenderSprites:
+		PlayerPalette: S_V_MobileDrillrig_player
+
+^Palettes:
+	PaletteFromMobd@S_V_MobileDrillrig:
+		Name: S_V_MobileDrillrig
+		Filename: sprites.lpk|S_V_MobileDrillrig.mobd
+		PlayerBaseName: S_V_MobileDrillrig_player

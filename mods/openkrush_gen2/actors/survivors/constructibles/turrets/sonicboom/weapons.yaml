@@ -1,0 +1,24 @@
+survivors_constructible_sonicboom:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|158.wav
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 90
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 4c0
+		Versus:
+			infantry: 700
+			vehicle: 150
+			building: 100
+			aircraft: 150
+	Warhead@Effect:
+		Image: projectiles
+		Explosions: sonicboom_hit
+		ExplosionPalette: P_Special

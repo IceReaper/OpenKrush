@@ -1,0 +1,26 @@
+survivors_vehicle_atv:
+	Inherits: ^weapon_bullet
+	Report: sound.spk|149.wav
+	Range: 5c0
+	Burst: 8
+	BurstDelays: 1
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_RedProjectiles
+		Sequences: red_bullet
+		Speed: 128
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 100
+			vehicle: 40
+			building: 7
+			aircraft: 40
+	Warhead@Effect:
+		ImpactSounds: sound.spk|149.wav
+		Image: projectiles
+		Explosions: red_bullet_hit
+		ExplosionPalette: P_RedProjectiles

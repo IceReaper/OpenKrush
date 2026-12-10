@@ -1,0 +1,43 @@
+survivors_infantry_laserrifleman:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Sniper.mobd
+	idle:
+		Start: 16
+		Facings: -8
+	aim:
+		Start: 32
+		Stride: 3
+		Facings: -16
+	shoot:
+		Start: 32
+		Length: 3
+		Tick: 120
+		Facings: -16
+	move:
+		Start: 104
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 152
+		Length: 33
+		Tick: 80
+	projectile:
+		Facings: -16
+	hit:
+		Start: 185
+		Length: 8
+		BlendMode: Additive
+	die-1:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 68
+		Length: 9
+		Tick: 71
+	die-2:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 77
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/survivors/infantry/laserrifleman/icon.png

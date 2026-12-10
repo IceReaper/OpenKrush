@@ -1,0 +1,32 @@
+survivors_wall_forcewall:
+	Inherits: ^CoreWall
+	Inherits@plate: ^ground_plate
+	Tooltip:
+		Name: actor-survivors-wall-forcewall.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 7500
+	TechLevelBuildable:
+		BuildPaletteOrder: 240
+		Prerequisites: survivors_walls
+		BuildDuration: 450
+		Level: 4
+		BuildLimit: 20
+	TerrainRevealsShroud:
+		Range: 10c0
+	-WithWallSpriteBody:
+	-LineBuild:
+	-LineBuildNode:
+	WithSpriteBody:
+	LaserFence:
+		Weapon: survivors_wall_forcewall_beam
+		RequiresCondition: !selfconstructing && !deconstructing
+	RenderSprites:
+		PlayerPalette: S_Wall2_player
+
+^Palettes:
+	PaletteFromMobd@S_Wall2:
+		Name: S_Wall2
+		Filename: sprites.lpk|S_Wall2.mobd
+		PlayerBaseName: S_Wall2_player

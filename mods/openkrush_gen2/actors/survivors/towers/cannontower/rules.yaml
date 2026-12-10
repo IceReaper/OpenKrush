@@ -1,0 +1,39 @@
+survivors_tower_cannontower:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-survivors-tower-cannontower.name
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 200
+		Prerequisites: survivors_towers
+		BuildDuration: 900
+		Level: 2
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: survivors_tower_cannontower
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: S_Tower2Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_Tower2_player
+
+^Palettes:
+	PaletteFromMobd@S_Tower2:
+		Name: S_Tower2
+		Filename: sprites.lpk|S_Tower2.mobd
+		PlayerBaseName: S_Tower2_player
+	PaletteFromMobd@S_Tower2Turret:
+		Name: S_Tower2Turret
+		Filename: sprites.lpk|S_Tower2Turret.mobd
+		PlayerBaseName: S_Tower2Turret_player

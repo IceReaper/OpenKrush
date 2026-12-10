@@ -1,0 +1,55 @@
+survivors_building_machineshop:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_vehicles
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	AdvancedProduction:
+		Produces: vehicle, aircraft
+	AdvancedProductionQueue@aircraft:
+		Type: aircraft
+		InfiniteBuildLimit: 10
+	-AdvancedProductionQueue:
+	ConstructibleProductionQueue:
+		Type: vehicle
+		InfiniteBuildLimit: 10
+	ConstructibleDesigns:
+	ResearchesConstructibles:
+		Actors: survivors_constructible_small, survivors_constructible_medium, survivors_constructible_huge
+		Chassis: true
+		Parts: Option
+		RequiresCondition: !selfconstructing && !deconstructing
+	Tooltip:
+		Name: actor-survivors-building-machineshop.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 6000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 302
+		Prerequisites: survivors_buildings
+		BuildDuration: 900
+	ProvidesPrerequisite:
+		Prerequisite: survivors_vehicles
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,5
+		Footprint: ==== xxxx xxxx ==== ====
+		LocalCenterOffset: 0,-1024,0
+	Selectable:
+		Bounds: 3968, 3744, 0, 272
+	Exit:
+		SpawnOffset: -768,1120,0
+		ExitCell: -1,2
+		Facing: 300
+	RenderSprites:
+		PlayerPalette: S_B_Machineshop_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Machineshop:
+		Name: S_B_Machineshop
+		Filename: sprites.lpk|S_B_Machineshop.mobd
+		PlayerBaseName: S_B_Machineshop_player

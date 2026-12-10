@@ -1,0 +1,39 @@
+survivors_building_outpost:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_buildings
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-survivors-building-outpost.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 10000
+	TerrainRevealsShroud:
+		Range: 20c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: survivors_base
+		BuildDuration: 1800
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@buildings:
+		Prerequisite: survivors_buildings
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@walls:
+		Prerequisite: survivors_walls
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,5
+		Footprint: ==== ==== xxxx xxxx ====
+	Selectable:
+		Bounds: 3904, 4192, -64, -208
+	RenderSprites:
+		PlayerPalette: S_B_Outpost_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Outpost:
+		Name: S_B_Outpost
+		Filename: sprites.lpk|S_B_Outpost.mobd
+		PlayerBaseName: S_B_Outpost_player

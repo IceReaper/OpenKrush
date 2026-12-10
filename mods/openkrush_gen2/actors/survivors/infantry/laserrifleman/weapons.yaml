@@ -1,0 +1,27 @@
+survivors_infantry_laserrifleman:
+	Report: sound.spk|158.wav
+	Burst: 1
+	Range: 7c512
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: survivors_infantry_laserrifleman
+		Sequences: projectile
+		Palette: S_I_Sniper_player
+		IsPlayerPalette: true
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		Spread: 128
+		Falloff: 100, 100
+		Versus:
+			aircraft: 60
+			infantry: 600
+			vehicle: 60
+			building: 18
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|146.wav
+		Image: survivors_infantry_laserrifleman
+		Explosions: hit
+		ExplosionPalette: S_I_Sniper_player
+		UsePlayerPalette: true

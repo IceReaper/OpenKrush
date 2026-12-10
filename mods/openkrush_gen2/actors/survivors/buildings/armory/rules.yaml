@@ -1,0 +1,43 @@
+survivors_building_armory:
+	Inherits@1: ^CoreBuilding
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-survivors-building-armory.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 403
+		Prerequisites: survivors_buildings
+		BuildDuration: 1350
+		BuildLimit: 1
+	ResearchableProduction:
+		Produces: building, tower
+	ResearchesConstructibles:
+		Actors: survivors_constructible_small, survivors_constructible_medium, survivors_constructible_huge
+		Parts: Turret
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite:
+		Prerequisite: survivors_towers
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,4
+		Footprint: === xxx xxx xxx
+		LocalCenterOffset: 0,512,0
+	Selectable:
+		Bounds: 3008, 2976, 32, 112
+	RenderSprites:
+		PlayerPalette: S_B_Armory_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Armory:
+		Name: S_B_Armory
+		Filename: sprites.lpk|S_B_Armory.mobd
+		PlayerBaseName: S_B_Armory_player

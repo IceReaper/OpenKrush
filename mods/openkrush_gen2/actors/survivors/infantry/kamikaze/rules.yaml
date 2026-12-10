@@ -1,0 +1,42 @@
+survivors_infantry_kamikaze:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^survivors_infantry
+	# Abducted by the Gemini XII, it destroys the UFO.
+	Abductable:
+		Outcome: KillAbductor
+	Tooltip:
+		Name: actor-survivors-infantry-kamikaze.name
+	Valued:
+		Cost: 250
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 50
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 740
+		Prerequisites: survivors_infantry
+		BuildDuration: 750
+		Level: 4
+	OffsetsArmament:
+		Weapon: survivors_infantry_kamikaze
+		FireSequence: arm
+	RenderSprites:
+		PlayerPalette: S_I_Kamikaze_player
+	GrantConditionOnAttack:
+		Condition: detonated
+	KillsSelf:
+		RequiresCondition: detonated
+		Delay: 28
+	-WithDeathAnimation:
+	FireWarheadsOnDeath@Kamikaze:
+		Weapon: survivors_infantry_kamikaze_explosion
+		EmptyWeapon: survivors_infantry_kamikaze_explosion
+
+^Palettes:
+	PaletteFromMobd@S_I_Kamikaze:
+		Name: S_I_Kamikaze
+		Filename: sprites.lpk|S_I_Kamikaze.mobd
+		PlayerBaseName: S_I_Kamikaze_player

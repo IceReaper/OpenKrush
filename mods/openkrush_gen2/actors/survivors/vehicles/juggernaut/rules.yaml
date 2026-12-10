@@ -1,0 +1,46 @@
+survivors_vehicle_juggernaut:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-survivors-vehicle-juggernaut.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 3500
+	Mobile:
+		Speed: 35
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 153
+		Prerequisites: survivors_vehicles
+		BuildDuration: 1200
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_juggernaut
+		FireSequence: shoot
+	OffsetsArmament@secondary:
+		Weapon: survivors_vehicle_juggernaut_rocket
+		FireSequence: shoot
+		FirePoint: 1
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: S_V_TJuggernaut_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_V_Juggernaut_player
+
+^Palettes:
+	PaletteFromMobd@S_V_Juggernaut:
+		Name: S_V_Juggernaut
+		Filename: sprites.lpk|S_V_Juggernaut.mobd
+		PlayerBaseName: S_V_Juggernaut_player
+	PaletteFromMobd@S_V_TJuggernaut:
+		Name: S_V_TJuggernaut
+		Filename: sprites.lpk|S_V_TJuggernaut.mobd
+		PlayerBaseName: S_V_TJuggernaut_player

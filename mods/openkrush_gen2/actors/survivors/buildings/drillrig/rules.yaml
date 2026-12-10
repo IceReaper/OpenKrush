@@ -1,0 +1,32 @@
+survivors_building_drillrig:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^animated_building
+	Inherits@3: ^extracts_oil
+	Tooltip:
+		Name: actor-survivors-building-drillrig.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		Prerequisites: survivors_buildings
+		BuildDuration: 240
+		Level: -1
+	Building:
+		Dimensions: 3,2
+		Footprint: xxx ===
+		LocalCenterOffset: 0,-512,0
+	Selectable:
+		Bounds: 2976, 2304, 16, 160
+	Dock:
+		Position: -640,384,0
+	RenderSprites:
+		PlayerPalette: S_B_Drillrig_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Drillrig:
+		Name: S_B_Drillrig
+		Filename: sprites.lpk|S_B_Drillrig.mobd
+		PlayerBaseName: S_B_Drillrig_player

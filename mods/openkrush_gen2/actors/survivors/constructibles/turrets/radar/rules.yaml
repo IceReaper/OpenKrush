@@ -1,0 +1,25 @@
+^survivors_constructible_turret_radar:
+	ConstructiblePart@radar:
+		Kind: Turret
+		Name: constructible-part-radar
+		Points: 3
+		Cost: 200
+		BuildDuration: 300
+		Condition: radar
+		Icon: icon-radar
+		DesignerIcon: designer-radar
+		Level: 1
+	WithOffsetsSpriteTurret@radar:
+		Sequence: turret-radar
+		Palette: S_C_TRadar_player
+		IsPlayerPalette: true
+		RequiresCondition: radar
+	RevealsShroud@radar:
+		Range: 35c0
+		RequiresCondition: radar
+
+^Palettes:
+	PaletteFromMobd@S_C_TRadar:
+		Name: S_C_TRadar
+		Filename: sprites.lpk|S_C_TRadar.mobd
+		PlayerBaseName: S_C_TRadar_player

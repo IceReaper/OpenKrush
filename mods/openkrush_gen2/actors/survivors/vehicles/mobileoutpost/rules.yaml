@@ -1,0 +1,32 @@
+survivors_vehicle_mobileoutpost:
+	Inherits@1: ^mobile_base
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-survivors-vehicle-mobileoutpost.name
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 25
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 354
+		Prerequisites: survivors_vehicles
+		BuildDuration: 8100
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 15c0
+	Transforms:
+		IntoActor: survivors_building_outpost
+		Offset: -2,-2
+	RenderSprites:
+		PlayerPalette: S_V_MobileOutpost_player
+
+^Palettes:
+	PaletteFromMobd@S_V_MobileOutpost:
+		Name: S_V_MobileOutpost
+		Filename: sprites.lpk|S_V_MobileOutpost.mobd
+		PlayerBaseName: S_V_MobileOutpost_player

@@ -1,0 +1,27 @@
+survivors_vehicle_enforcer:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|158.wav
+	MinRange: 2c0
+	Range: 9c0
+	Burst: 2
+	BurstDelays: 2
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma
+		Speed: 256
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 300
+			vehicle: 125
+			building: 34
+			aircraft: 125
+	Warhead@Effect:
+		ImpactSounds: sound.spk|149.wav
+		Image: projectiles
+		Explosions: plasma_hit
+		ExplosionPalette: P_Laser

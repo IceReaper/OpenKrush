@@ -1,0 +1,42 @@
+survivors_vehicle_juggernaut:
+	Inherits: ^weapon_bullet
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 10
+	BurstDelays: 1
+	ReloadDelay: 10
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 30
+			vehicle: 70
+			building: 10
+			aircraft: 70
+	Warhead@Effect:
+		ImpactSounds: sound.spk|148.wav
+
+survivors_vehicle_juggernaut_rocket:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|153.wav
+	MinRange: 2c0
+	Range: 10c0
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: medium_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		Blockable: false
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 30
+			vehicle: 70
+			building: 10
+			aircraft: 70
+	Warhead@Effect:
+		ImpactSounds: sound.spk|146.wav

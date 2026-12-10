@@ -1,0 +1,33 @@
+survivors_vehicle_dirtbike:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreArmedSelf
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 3
+	Tooltip:
+		Name: actor-survivors-vehicle-dirtbike.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 750
+	Mobile:
+		Speed: 100
+		TurnSpeed: 32
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: survivors_vehicles
+		BuildDuration: 300
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_dirtbike
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: S_V_DirtBike_player
+
+^Palettes:
+	PaletteFromMobd@S_V_DirtBike:
+		Name: S_V_DirtBike
+		Filename: sprites.lpk|S_V_DirtBike.mobd
+		PlayerBaseName: S_V_DirtBike_player

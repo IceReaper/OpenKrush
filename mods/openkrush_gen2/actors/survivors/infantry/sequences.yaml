@@ -1,0 +1,7 @@
+^survivors_infantry_death:
+	Defaults:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Tick: 120
+	die-burn:
+		Length: 14
+		Tick: 70

@@ -1,0 +1,42 @@
+survivors_vehicle_hoverbuggy:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-survivors-vehicle-hoverbuggy.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 70
+		TurnSpeed: 24
+	TechLevelBuildable:
+		BuildPaletteOrder: 110
+		Prerequisites: survivors_vehicles
+		BuildDuration: 600
+		Level: 1
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_hoverbuggy
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: S_V_TAHoverBike_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_V_AHoverBike_player
+
+^Palettes:
+	PaletteFromMobd@S_V_AHoverBike:
+		Name: S_V_AHoverBike
+		Filename: sprites.lpk|S_V_AHoverBike.mobd
+		PlayerBaseName: S_V_AHoverBike_player
+	PaletteFromMobd@S_V_TAHoverBike:
+		Name: S_V_TAHoverBike
+		Filename: sprites.lpk|S_V_TAHoverBike.mobd
+		PlayerBaseName: S_V_TAHoverBike_player

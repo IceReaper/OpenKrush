@@ -1,0 +1,40 @@
+survivors_building_barracks:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_infantry
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-survivors-building-barracks.name
+	Valued:
+		Cost: 400
+	Health:
+		HP: 4000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 201
+		BuildDuration: 900
+		Prerequisites: survivors_buildings
+	ProvidesPrerequisite:
+		Prerequisite: survivors_infantry
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: xxx xxx ===
+		LocalCenterOffset: 0,-1024,0
+	Selectable:
+		Bounds: 3008, 2752, 0, 416
+	Exit:
+		SpawnOffset: -1120,1024,0
+		ExitCell: -1,2
+		Facing: 256
+	RenderSprites:
+		PlayerPalette: S_B_Barracks_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Barracks:
+		Name: S_B_Barracks
+		Filename: sprites.lpk|S_B_Barracks.mobd
+		PlayerBaseName: S_B_Barracks_player

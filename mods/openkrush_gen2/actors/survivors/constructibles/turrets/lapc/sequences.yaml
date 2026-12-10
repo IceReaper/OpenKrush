@@ -1,0 +1,9 @@
+^survivors_constructible_turret_lapc:
+	turret-lapc:
+		Filename: sprites.lpk|S_C_TLAPC.mobd
+		Facings: -16
+	icon-lapc:
+		Filename: actors/survivors/constructibles/turrets/lapc/icon.png
+	designer-lapc:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 3

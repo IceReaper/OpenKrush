@@ -1,0 +1,25 @@
+survivors_tower_cannontower:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|178.wav
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 8
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Laser
+		Sequences: plasma_large
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 55
+			vehicle: 136
+			building: 26
+			aircraft: 136
+	Warhead@Effect:
+		ImpactSounds: sound.spk|152.wav
+		Image: projectiles
+		Explosions: plasma_hit
+		ExplosionPalette: P_Laser

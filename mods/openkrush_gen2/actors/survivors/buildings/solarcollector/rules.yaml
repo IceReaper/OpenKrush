@@ -1,0 +1,37 @@
+survivors_building_solarcollector:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_resources
+	Inherits@3: ^animated_building
+	Tooltip:
+		Name: actor-survivors-building-solarcollector.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 830
+		Prerequisites: survivors_buildings
+		BuildDuration: 900
+		Level: 3
+	TerrainRevealsShroud:
+		Range: 10c0
+	CashTrickler:
+		Interval: 180
+		Amount: 7
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+	# TODO bounds are not verified against KKnD2.
+	Selectable:
+		Bounds: 1248, 1600, 80, 96
+	RenderSprites:
+		PlayerPalette: S_B_Collector_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Collector:
+		Name: S_B_Collector
+		Filename: sprites.lpk|S_B_Collector.mobd
+		PlayerBaseName: S_B_Collector_player

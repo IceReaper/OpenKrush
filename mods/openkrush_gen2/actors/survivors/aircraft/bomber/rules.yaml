@@ -1,0 +1,70 @@
+survivors_aircraft_bomber:
+	Inherits@1: ^CoreAircraft
+	Inherits@voice: ^survivors_voice
+	Tooltip:
+		Name: actor-survivors-aircraft-bomber.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 151
+		Prerequisites: survivors_vehicles
+		BuildDuration: 4500
+		Level: 5
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 8c0
+	Aircraft:
+		Speed: 90
+		TurnSpeed: 8
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		AltitudeVelocity: 22
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+		AirborneCondition: airborne
+	WithAircraftAnimation:
+	WithShadow:
+		Offset: 0,96,0
+		ZOffset: -1024
+	OffsetsArmament:
+		Weapon: survivors_aircraft_bomber
+		FireSequence: idle
+		PauseOnCondition: !ammo
+		MinimumAltitude: 4096
+	AttackAircraft:
+		AttackType: Strafe
+		FacingTolerance: 64
+	AutoTarget:
+	AmmoPool:
+		Ammo: 6
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 301
+		Count: 6
+		RequiresCondition: !airborne
+	ReturnsHome:
+	RenderSprites:
+		PlayerPalette: S_A_Bomber_player
+	SpawnActorOnDeath:
+		Actor: survivors_aircraft_bomber_wreck
+
+survivors_aircraft_bomber_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: survivors_aircraft_bomber
+		PlayerPalette: S_A_Bomber_player
+	PlaneWreck:
+		FallVelocity: 28
+
+^Palettes:
+	PaletteFromMobd@S_A_Bomber:
+		Name: S_A_Bomber
+		Filename: sprites.lpk|S_A_Bomber.mobd
+		PlayerBaseName: S_A_Bomber_player

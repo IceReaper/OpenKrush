@@ -1,0 +1,59 @@
+survivors_aircraft_airlifter:
+	Inherits@1: ^CoreAircraft
+	Inherits@voice: ^survivors_voice
+	Tooltip:
+		Name: actor-survivors-aircraft-airlifter.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 2500
+	TechLevelBuildable:
+		BuildPaletteOrder: 140
+		Prerequisites: survivors_vehicles
+		BuildDuration: 4050
+		Level: 4
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 70
+		TurnSpeed: 4
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		LandingFacings: 640, 384
+		AltitudeVelocity: 18
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+	WithAircraftAnimation:
+	WithAircraftShadow:
+		Offset: 0,512,0
+		Sequence: idle
+		GroundSequences: parked, takeoff, landing
+		ZOffset: -1024
+	Cargo:
+		Types: Infantry, Vehicle
+		MaxWeight: 10
+	RenderSprites:
+		PlayerPalette: S_A_Transport_player
+	SpawnActorOnDeath:
+		Actor: survivors_aircraft_airlifter_wreck
+
+survivors_aircraft_airlifter_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: survivors_aircraft_airlifter
+		PlayerPalette: S_A_Transport_player
+	PlaneWreck:
+		FallVelocity: 22
+		Explosion: diePlaneLarge
+
+^Palettes:
+	PaletteFromMobd@S_A_Transport:
+		Name: S_A_Transport
+		Filename: sprites.lpk|S_A_Transport.mobd
+		PlayerBaseName: S_A_Transport_player

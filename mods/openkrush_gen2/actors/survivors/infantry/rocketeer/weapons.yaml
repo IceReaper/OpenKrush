@@ -1,0 +1,28 @@
+survivors_infantry_rocketeer:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|153.wav
+	ValidTargets: Ground, Air
+	Burst: 1
+	MinRange: 1c512
+	Range: 7c0
+	ReloadDelay: 75
+	Projectile: Missile
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: small_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		ValidTargets: Ground, Air
+		Spread: 768
+		Versus:
+			aircraft: 107
+			infantry: 50
+			vehicle: 50
+			building: 20
+	Warhead@Effect:
+		ImpactSounds: sound.spk|149.wav

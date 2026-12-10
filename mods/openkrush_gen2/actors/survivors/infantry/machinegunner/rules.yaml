@@ -1,0 +1,38 @@
+survivors_infantry_machinegunner:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^survivors_infantry
+	Tooltip:
+		Name: actor-survivors-infantry-machinegunner.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: survivors_infantry
+		BuildDuration: 300
+		Level: 0
+	OffsetsArmament:
+		Weapon: survivors_infantry_machinegunner
+		FireSequence: shoot
+	WithDeathAnimation:
+		DeathTypes:
+			Bullet: -1, -2, -3, -4
+			Crush: -1, -2, -3, -4
+			Explosion: -1, -2, -3, -4
+			Acid: -1, -2, -3, -4
+			Electricity: -1, -2, -3, -4
+			Laser: -1, -2, -3, -4
+	RenderSprites:
+		PlayerPalette: S_I_Gunner_player
+
+^Palettes:
+	PaletteFromMobd@S_I_Gunner:
+		Name: S_I_Gunner
+		Filename: sprites.lpk|S_I_Gunner.mobd
+		PlayerBaseName: S_I_Gunner_player

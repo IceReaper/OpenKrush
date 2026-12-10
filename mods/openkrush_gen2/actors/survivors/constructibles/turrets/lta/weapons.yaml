@@ -1,0 +1,20 @@
+survivors_constructible_lta:
+	Report: sound.spk|173.wav
+	Range: 12c0
+	Burst: 1
+	ReloadDelay: 300
+	Projectile: InstantHit
+	ValidTargets: TemporalAnomaly
+	Warhead@TemporalAnomaly: TemporalAnomaly
+		Range: 12c0
+		Damage: 100
+		DamageTypes: Explosion
+		ValidTargets: TemporalAnomaly
+		Image: weapon_explosions
+		Sequence: temporal-anomaly
+		Palette: B_Special
+		Versus:
+			infantry: 200
+			vehicle: 400
+			building: 0
+			aircraft: 400

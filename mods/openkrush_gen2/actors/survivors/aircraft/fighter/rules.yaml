@@ -1,0 +1,61 @@
+survivors_aircraft_fighter:
+	Inherits@1: ^CoreAircraft
+	Inherits@voice: ^survivors_voice
+	Tooltip:
+		Name: actor-survivors-aircraft-fighter.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 1000
+	TechLevelBuildable:
+		BuildPaletteOrder: 150
+		Prerequisites: survivors_vehicles
+		BuildDuration: 3600
+		Level: 5
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 120
+		TurnSpeed: 16
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		LandingFacings: 640, 384
+		AltitudeVelocity: 30
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+	WithAircraftAnimation:
+	WithShadow:
+		Offset: 0,96,0
+		ZOffset: -1024
+	OffsetsArmament:
+		Weapon: survivors_aircraft_fighter
+		FireSequence: shoot
+		MinimumAltitude: 1024
+	AttackAircraft:
+		AttackType: Strafe
+		FacingTolerance: 64
+	AutoTarget:
+	RenderSprites:
+		PlayerPalette: S_A_Fighter_player
+	SpawnActorOnDeath:
+		Actor: survivors_aircraft_fighter_wreck
+
+survivors_aircraft_fighter_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: survivors_aircraft_fighter
+		PlayerPalette: S_A_Fighter_player
+	PlaneWreck:
+		FallVelocity: 38
+
+^Palettes:
+	PaletteFromMobd@S_A_Fighter:
+		Name: S_A_Fighter
+		Filename: sprites.lpk|S_A_Fighter.mobd
+		PlayerBaseName: S_A_Fighter_player

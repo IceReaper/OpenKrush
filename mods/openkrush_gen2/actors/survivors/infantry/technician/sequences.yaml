@@ -1,0 +1,22 @@
+survivors_infantry_technician:
+	Inherits@death: ^survivors_infantry_death
+	Defaults:
+		Filename: sprites.lpk|S_I_Technician.mobd
+	idle:
+		Facings: -8
+	move:
+		Start: 16
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 64
+		Length: 23
+		Tick: 80
+	die-1:
+		Filename: sprites.lpk|S_I_Death.mobd
+		Start: 85
+		Length: 7
+		Tick: 80
+	icon:
+		Filename: actors/survivors/infantry/technician/icon.png

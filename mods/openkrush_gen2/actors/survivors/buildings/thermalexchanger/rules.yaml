@@ -1,0 +1,37 @@
+survivors_building_thermalexchanger:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_resources
+	Inherits@3: ^animated_building
+	Tooltip:
+		Name: actor-survivors-building-thermalexchanger.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 5000
+	TechLevelBuildable:
+		BuildPaletteOrder: 950
+		Prerequisites: survivors_buildings
+		BuildDuration: 1800
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 15c0
+	CashTrickler:
+		Interval: 180
+		Amount: 21
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+	# TODO bounds are not verified against KKnD2.
+	Selectable:
+		Bounds: 3008, 2592, 96, 144
+	RenderSprites:
+		PlayerPalette: S_B_Converter_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Converter:
+		Name: S_B_Converter
+		Filename: sprites.lpk|S_B_Converter.mobd
+		PlayerBaseName: S_B_Converter_player

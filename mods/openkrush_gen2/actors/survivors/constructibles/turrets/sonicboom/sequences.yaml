@@ -1,0 +1,17 @@
+^survivors_constructible_turret_sonicboom:
+	turret-sonicboom:
+		Filename: sprites.lpk|S_C_TSonicBoom.mobd
+		Facings: -16
+		Length: 10
+		Tick: 100
+	shoot-sonicboom:
+		Filename: sprites.lpk|S_C_TSonicBoom.mobd
+		Start: 160
+		Length: 4
+		Tick: 132
+		Facings: -16
+	icon-sonicboom:
+		Filename: actors/survivors/constructibles/turrets/sonicboom/icon.png
+	designer-sonicboom:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 11

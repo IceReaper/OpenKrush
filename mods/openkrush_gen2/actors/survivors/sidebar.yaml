@@ -1,0 +1,59 @@
+sidebar-survivors:
+	Inherits: sidebar
+	infantry:
+		Filename: actors/survivors/sidebar.png
+		Start: 0
+	vehicle:
+		Filename: actors/survivors/sidebar.png
+		Start: 1
+	constructible:
+		Filename: actors/survivors/sidebar.png
+		Start: 2
+	aircraft:
+		Filename: actors/survivors/sidebar.png
+		Start: 3
+	building:
+		Filename: actors/survivors/sidebar.png
+		Start: 4
+	tower:
+		Filename: actors/survivors/sidebar.png
+		Start: 5
+	wall:
+		Filename: actors/survivors/sidebar.png
+		Start: 6
+	button:
+		Filename: actors/survivors/sidebar.png
+		Start: 7
+	unit:
+		Filename: actors/survivors/sidebar.png
+		Start: 7
+	button-down:
+		Filename: actors/survivors/sidebar.png
+		Start: 8
+	unit-down:
+		Filename: actors/survivors/sidebar.png
+		Start: 8
+	button-small:
+		Filename: actors/survivors/sidebar.png
+		Start: 9
+	radar:
+		Filename: actors/survivors/sidebar.png
+		Start: 10
+	options:
+		Filename: actors/survivors/sidebar.png
+		Start: 11
+	sell:
+		Filename: actors/survivors/sidebar.png
+		Start: 12
+	research:
+		Filename: actors/survivors/sidebar.png
+		Start: 13
+	repair:
+		Filename: actors/survivors/sidebar.png
+		Start: 14
+	constructible-designer:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 0
+	constructible-arrow:
+		Filename: actors/survivors/constructibles/designer.png
+		Start: 1

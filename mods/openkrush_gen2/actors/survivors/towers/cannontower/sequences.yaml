@@ -1,0 +1,30 @@
+survivors_tower_cannontower:
+	Defaults:
+		Filename: sprites.lpk|S_Tower2.mobd
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	turret:
+		Filename: sprites.lpk|S_Tower2Turret.mobd
+		Start: 64
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|S_Tower2Turret.mobd
+		Length: 4
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/survivors/towers/cannontower/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 19
+		ZOffset: -1048576

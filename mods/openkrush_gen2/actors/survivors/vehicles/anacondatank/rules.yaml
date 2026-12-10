@@ -1,0 +1,42 @@
+survivors_vehicle_anacondatank:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-survivors-vehicle-anacondatank.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 2000
+	Mobile:
+		Speed: 50
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 121
+		Prerequisites: survivors_vehicles
+		BuildDuration: 750
+		Level: 2
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: survivors_vehicle_anacondatank
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: S_V_TAnacondaTank_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: S_V_AnacondaTank_player
+
+^Palettes:
+	PaletteFromMobd@S_V_AnacondaTank:
+		Name: S_V_AnacondaTank
+		Filename: sprites.lpk|S_V_AnacondaTank.mobd
+		PlayerBaseName: S_V_AnacondaTank_player
+	PaletteFromMobd@S_V_TAnacondaTank:
+		Name: S_V_TAnacondaTank
+		Filename: sprites.lpk|S_V_TAnacondaTank.mobd
+		PlayerBaseName: S_V_TAnacondaTank_player

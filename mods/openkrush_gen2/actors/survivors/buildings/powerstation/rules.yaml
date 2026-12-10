@@ -1,0 +1,42 @@
+survivors_building_powerstation:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^processes_oil
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-survivors-building-powerstation.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 6000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 705
+		Prerequisites: survivors_buildings
+		BuildDuration: 2400
+		BuildLimit: 8
+	ProvidesPrerequisite@base:
+		Prerequisite: survivors_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,3
+		Footprint: xxxx xxxx ====
+		LocalCenterOffset: 0,-1024,0
+	Selectable:
+		Bounds: 3648, 3200, 32, 448
+	FreeActor:
+		Actor: survivors_vehicle_oiltanker
+		SpawnOffset: 1,2
+		Facing: 384
+		RequiresCondition: !selfconstructing && !deconstructing
+	Dock:
+		Position: -480,704,0
+	RenderSprites:
+		PlayerPalette: S_B_Powerstation_player
+
+^Palettes:
+	PaletteFromMobd@S_B_Powerstation:
+		Name: S_B_Powerstation
+		Filename: sprites.lpk|S_B_Powerstation.mobd
+		PlayerBaseName: S_B_Powerstation_player

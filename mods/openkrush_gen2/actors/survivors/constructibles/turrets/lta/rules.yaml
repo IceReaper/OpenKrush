@@ -1,0 +1,26 @@
+^survivors_constructible_turret_lta:
+	ConstructiblePart@lta:
+		Kind: Turret
+		Name: constructible-part-lta
+		Points: 10
+		Cost: 1500
+		BuildDuration: 2700
+		Condition: lta
+		Icon: icon-lta
+		DesignerIcon: designer-lta
+		Level: 5
+	WithOffsetsSpriteTurret@lta:
+		Sequence: turret-lta
+		Palette: S_C_TSpecial_player
+		IsPlayerPalette: true
+		RequiresCondition: lta
+	OffsetsArmament@lta:
+		MuzzlePalette:
+		Weapon: survivors_constructible_lta
+		RequiresCondition: lta
+
+^Palettes:
+	PaletteFromMobd@S_C_TSpecial:
+		Name: S_C_TSpecial
+		Filename: sprites.lpk|S_C_TSpecial.mobd
+		PlayerBaseName: S_C_TSpecial_player

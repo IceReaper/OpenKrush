@@ -1,0 +1,30 @@
+survivors_vehicle_oiltanker:
+	Inherits@1: ^oil_tanker
+	Inherits@voice: ^survivors_voice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-survivors-vehicle-oiltanker.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 20
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 220
+		Prerequisites: survivors_vehicles
+		BuildDuration: 3000
+		Level: 2
+	TerrainRevealsShroud:
+		Range: 12c0
+	RenderSprites:
+		PlayerPalette: S_V_Tanker_player
+
+^Palettes:
+	PaletteFromMobd@S_V_Tanker:
+		Name: S_V_Tanker
+		Filename: sprites.lpk|S_V_Tanker.mobd
+		PlayerBaseName: S_V_Tanker_player
+		ColorPickerName: S_V_Tanker_colorpicker

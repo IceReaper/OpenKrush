@@ -1,0 +1,13 @@
+^survivors_constructible_modifier_speed:
+	ConstructiblePart@speed:
+		Kind: Option
+		Name: constructible-part-speed
+		Points: 1
+		Cost: 100
+		BuildDuration: 150
+		Condition: speed
+		DesignerIcon: designer-speed
+		Level: 1
+	SpeedMultiplier@speed:
+		Modifier: 150
+		RequiresCondition: speed

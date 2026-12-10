@@ -1,0 +1,30 @@
+survivors_tower_sentrygun:
+	Defaults:
+		Filename: sprites.lpk|S_Tower1.mobd
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	turret:
+		Filename: sprites.lpk|S_Tower1Turret.mobd
+		Start: 144
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|S_Tower1Turret.mobd
+		Length: 9
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/survivors/towers/sentrygun/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 18
+		ZOffset: -1048576

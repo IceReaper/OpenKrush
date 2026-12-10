@@ -1,0 +1,25 @@
+survivors_wall_forcewall:
+	Defaults:
+		Filename: sprites.lpk|S_Wall2.mobd
+	idle:
+		Start: 4
+		Length: 8
+		Tick: 120
+	linked:
+		Start: 12
+		Length: 8
+		Tick: 120
+	make0:
+		Start: 0
+	make1:
+		Start: 1
+	make2:
+		Start: 2
+	make3:
+		Start: 3
+	icon:
+		Filename: actors/survivors/walls/forcewall/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 22
+		ZOffset: -1048576
