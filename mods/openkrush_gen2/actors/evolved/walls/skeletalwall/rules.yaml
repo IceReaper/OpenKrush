@@ -1,0 +1,26 @@
+evolved_wall_skeletalwall:
+	Inherits: ^CoreWall
+	Tooltip:
+		Name: actor-evolved-wall-skeletalwall.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 500
+	TechLevelBuildable:
+		BuildPaletteOrder: 120
+		Prerequisites: evolved_walls
+		BuildDuration: 150
+		Level: 2
+		BuildLimit: 100
+	TerrainRevealsShroud:
+		Range: 10c0
+	WithWallSpriteBody:
+		Type: evolved_wall_skeletalwall
+	RenderSprites:
+		PlayerPalette: M_Wall1_player
+
+^Palettes:
+	PaletteFromMobd@M_Wall1:
+		Name: M_Wall1
+		Filename: sprites.lpk|M_Wall1.mobd
+		PlayerBaseName: M_Wall1_player

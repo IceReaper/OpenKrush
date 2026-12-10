@@ -51,6 +51,12 @@
 	PaletteFromMobd@P_SmallProjectiles:
 		Name: P_SmallProjectiles
 		Filename: sprites.lpk|P_SmallProjectiles.mobd
+	PaletteFromMobd@P_GreenProjectiles:
+		Name: P_GreenProjectiles
+		Filename: sprites.lpk|P_GreenProjectiles.mobd
+	PaletteFromMobd@P_Ballistics:
+		Name: P_Ballistics
+		Filename: sprites.lpk|P_Ballistics.mobd
 	PaletteFromMobd@P_RedProjectiles:
 		Name: P_RedProjectiles
 		Filename: sprites.lpk|P_RedProjectiles.mobd

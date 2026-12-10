@@ -1,0 +1,39 @@
+evolved_tower_touchofdeath:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-evolved-tower-touchofdeath.name
+	Valued:
+		Cost: 3500
+	Health:
+		HP: 2000
+	TechLevelBuildable:
+		BuildPaletteOrder: 400
+		Prerequisites: evolved_towers
+		BuildDuration: 1800
+		Level: 4
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: evolved_tower_touchofdeath
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: M_Tower4Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_Tower4_player
+
+^Palettes:
+	PaletteFromMobd@M_Tower4:
+		Name: M_Tower4
+		Filename: sprites.lpk|M_Tower4.mobd
+		PlayerBaseName: M_Tower4_player
+	PaletteFromMobd@M_Tower4Turret:
+		Name: M_Tower4Turret
+		Filename: sprites.lpk|M_Tower4Turret.mobd
+		PlayerBaseName: M_Tower4Turret_player

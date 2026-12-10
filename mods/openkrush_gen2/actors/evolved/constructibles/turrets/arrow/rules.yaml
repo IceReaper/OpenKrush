@@ -1,0 +1,27 @@
+^evolved_constructible_turret_arrow:
+	ConstructiblePart@arrow:
+		Kind: Turret
+		Name: constructible-part-arrow
+		Points: 8
+		Cost: 700
+		BuildDuration: 1500
+		Condition: arrow
+		Icon: icon-arrow
+		DesignerIcon: designer-arrow
+		Level: 4
+	WithOffsetsSpriteTurret@arrow:
+		Sequence: turret-arrow
+		Palette: M_C_TBallista_player
+		IsPlayerPalette: true
+		RequiresCondition: arrow
+	OffsetsArmament@arrow:
+		MuzzlePalette:
+		Weapon: evolved_constructible_arrow
+		FireSequence: shoot-arrow
+		RequiresCondition: arrow
+
+^Palettes:
+	PaletteFromMobd@M_C_TBallista:
+		Name: M_C_TBallista
+		Filename: sprites.lpk|M_C_TBallista.mobd
+		PlayerBaseName: M_C_TBallista_player

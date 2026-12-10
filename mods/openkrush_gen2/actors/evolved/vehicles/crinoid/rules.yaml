@@ -1,0 +1,43 @@
+evolved_vehicle_crinoid:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	VeterancyVoiced:
+		VoiceSets: EvolvedPitScorpionVoice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-evolved-vehicle-crinoid.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 70
+		TurnSpeed: 512
+	TechLevelBuildable:
+		BuildPaletteOrder: 110
+		Prerequisites: evolved_vehicles
+		BuildDuration: 600
+		Level: 1
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_crinoid
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: M_V_TACrinoid_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_V_ACrinoid_player
+
+^Palettes:
+	PaletteFromMobd@M_V_ACrinoid:
+		Name: M_V_ACrinoid
+		Filename: sprites.lpk|M_V_ACrinoid.mobd
+		PlayerBaseName: M_V_ACrinoid_player
+	PaletteFromMobd@M_V_TACrinoid:
+		Name: M_V_TACrinoid
+		Filename: sprites.lpk|M_V_TACrinoid.mobd
+		PlayerBaseName: M_V_TACrinoid_player

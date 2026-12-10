@@ -1,0 +1,21 @@
+evolved_infantry_martyr:
+	Inherits@death: ^evolved_infantry_death
+	Defaults:
+		Filename: sprites.lpk|M_I_Kamikaze.mobd
+	idle:
+		Facings: -8
+	move:
+		Start: 48
+		Length: 6
+		Tick: 120
+		Facings: -8
+	arm:
+		Start: 24
+		Length: 2
+		Tick: 133
+	bored:
+		Start: 96
+		Length: 11
+		Tick: 105
+	icon:
+		Filename: actors/evolved/infantry/martyr/icon.png

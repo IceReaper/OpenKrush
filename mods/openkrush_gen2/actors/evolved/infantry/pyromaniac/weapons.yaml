@@ -1,0 +1,17 @@
+evolved_infantry_pyromaniac:
+	Report: sound.spk|157.wav
+	Burst: 1
+	Range: 2c0
+	ReloadDelay: 40
+	Projectile: Bullet
+		Speed: 83
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Fire
+		Spread: 1024
+		Falloff: 100, 100
+		Versus:
+			aircraft: 150
+			infantry: 50
+			vehicle: 150
+			building: 46

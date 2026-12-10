@@ -1,0 +1,39 @@
+evolved_tower_kneecapper:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-evolved-tower-kneecapper.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 1000
+	TechLevelBuildable:
+		BuildPaletteOrder: 110
+		Prerequisites: evolved_towers
+		BuildDuration: 450
+		Level: 1
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: evolved_tower_kneecapper
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: M_Tower1Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_Tower1_player
+
+^Palettes:
+	PaletteFromMobd@M_Tower1:
+		Name: M_Tower1
+		Filename: sprites.lpk|M_Tower1.mobd
+		PlayerBaseName: M_Tower1_player
+	PaletteFromMobd@M_Tower1Turret:
+		Name: M_Tower1Turret
+		Filename: sprites.lpk|M_Tower1Turret.mobd
+		PlayerBaseName: M_Tower1Turret_player

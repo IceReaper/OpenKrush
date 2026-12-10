@@ -1,0 +1,34 @@
+evolved_vehicle_direwolf:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreArmedSelf
+	VeterancyVoiced:
+		VoiceSets: EvolvedDireWolfVoice
+	Passenger:
+		Weight: 3
+	Tooltip:
+		Name: actor-evolved-vehicle-direwolf.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 750
+	Mobile:
+		Speed: 100
+		TurnSpeed: 32
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: evolved_vehicles
+		BuildDuration: 300
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_direwolf
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: M_V_DireWolf_player
+
+^Palettes:
+	PaletteFromMobd@M_V_DireWolf:
+		Name: M_V_DireWolf
+		Filename: sprites.lpk|M_V_DireWolf.mobd
+		PlayerBaseName: M_V_DireWolf_player

@@ -1,0 +1,26 @@
+evolved_vehicle_missilecrab:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|153.wav
+	MinRange: 2c0
+	Range: 9c0
+	Burst: 1
+	ReloadDelay: 80
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: medium_rocket
+		Speed: 160
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 1c0
+		Versus:
+			infantry: 590
+			vehicle: 250
+			building: 65
+			aircraft: 250
+	Warhead@Effect:
+		ImpactSounds: sound.spk|146.wav

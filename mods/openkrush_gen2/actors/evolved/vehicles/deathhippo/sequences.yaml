@@ -1,0 +1,22 @@
+evolved_vehicle_deathhippo:
+	Defaults:
+		Filename: sprites.lpk|M_V_AHippo.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 6
+		Tick: 133
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|M_V_TAHippo.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|M_V_TAHippo.mobd
+		Start: 16
+		Length: 3
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/evolved/vehicles/deathhippo/icon.png

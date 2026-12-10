@@ -1,0 +1,15 @@
+^evolved_constructible_turret_artillery:
+	turret-artillery:
+		Filename: sprites.lpk|M_C_TCatapult.mobd
+		Facings: -16
+	shoot-artillery:
+		Filename: sprites.lpk|M_C_TCatapult.mobd
+		Start: 16
+		Length: 3
+		Tick: 132
+		Facings: -16
+	icon-artillery:
+		Filename: actors/evolved/constructibles/turrets/artillery/icon.png
+	designer-artillery:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 6

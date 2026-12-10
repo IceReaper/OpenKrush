@@ -54,6 +54,7 @@ Notifications:
 
 Include: core/mod.yaml
 Include: actors/bunker/mod.yaml
+Include: actors/evolved/mod.yaml
 Include: actors/series9/mod.yaml
 Include: actors/survivors/mod.yaml
 Include: tilesets/desert/mod.yaml

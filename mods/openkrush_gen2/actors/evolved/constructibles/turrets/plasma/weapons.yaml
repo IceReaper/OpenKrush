@@ -1,0 +1,23 @@
+evolved_constructible_plasma:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|157.wav
+	ValidTargets: Ground
+	Range: 2c512
+	Burst: 1
+	ReloadDelay: 51
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_GreenProjectiles
+		Sequences: acid
+		Speed: 80
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		ValidTargets: Ground
+		DamageTypes: Acid
+		Versus:
+			infantry: 96
+			vehicle: 96
+			building: 360
+			aircraft: 0

@@ -1,0 +1,71 @@
+evolved_aircraft_waspbomber:
+	Inherits@1: ^CoreAircraft
+	VeterancyVoiced:
+		VoiceSets: EvolvedMissileCrabVoice
+	Tooltip:
+		Name: actor-evolved-aircraft-waspbomber.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 151
+		Prerequisites: evolved_vehicles
+		BuildDuration: 4500
+		Level: 5
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 90
+		TurnSpeed: 16
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		AltitudeVelocity: 22
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+		AirborneCondition: airborne
+	WithAircraftAnimation:
+	WithShadow:
+		Offset: 0,96,0
+		ZOffset: -1024
+	OffsetsArmament:
+		Weapon: evolved_aircraft_waspbomber
+		FireSequence: idle
+		PauseOnCondition: !ammo
+		MinimumAltitude: 4096
+	AttackAircraft:
+		AttackType: Strafe
+		FacingTolerance: 64
+	AutoTarget:
+	AmmoPool:
+		Ammo: 6
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 301
+		Count: 6
+		RequiresCondition: !airborne
+	ReturnsHome:
+	RenderSprites:
+		PlayerPalette: M_A_Bomber_player
+	SpawnActorOnDeath:
+		Actor: evolved_aircraft_waspbomber_wreck
+
+evolved_aircraft_waspbomber_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: evolved_aircraft_waspbomber
+		PlayerPalette: M_A_Bomber_player
+	PlaneWreck:
+		FallVelocity: 28
+
+^Palettes:
+	PaletteFromMobd@M_A_Bomber:
+		Name: M_A_Bomber
+		Filename: sprites.lpk|M_A_Bomber.mobd
+		PlayerBaseName: M_A_Bomber_player

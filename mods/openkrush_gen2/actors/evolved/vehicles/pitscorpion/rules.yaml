@@ -1,0 +1,34 @@
+evolved_vehicle_pitscorpion:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreArmedSelf
+	VeterancyVoiced:
+		VoiceSets: EvolvedPitScorpionVoice
+	Passenger:
+		Weight: 4
+	Tooltip:
+		Name: actor-evolved-vehicle-pitscorpion.name
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1250
+	Mobile:
+		Speed: 75
+		TurnSpeed: 24
+	TechLevelBuildable:
+		BuildPaletteOrder: 101
+		Prerequisites: evolved_vehicles
+		BuildDuration: 450
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_pitscorpion
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: M_V_Scorpion_player
+
+^Palettes:
+	PaletteFromMobd@M_V_Scorpion:
+		Name: M_V_Scorpion
+		Filename: sprites.lpk|M_V_Scorpion.mobd
+		PlayerBaseName: M_V_Scorpion_player

@@ -1,0 +1,59 @@
+sidebar-evolved:
+	Inherits: sidebar
+	infantry:
+		Filename: actors/evolved/sidebar.png
+		Start: 0
+	vehicle:
+		Filename: actors/evolved/sidebar.png
+		Start: 1
+	constructible:
+		Filename: actors/evolved/sidebar.png
+		Start: 2
+	aircraft:
+		Filename: actors/evolved/sidebar.png
+		Start: 3
+	building:
+		Filename: actors/evolved/sidebar.png
+		Start: 4
+	tower:
+		Filename: actors/evolved/sidebar.png
+		Start: 5
+	wall:
+		Filename: actors/evolved/sidebar.png
+		Start: 6
+	button:
+		Filename: actors/evolved/sidebar.png
+		Start: 7
+	unit:
+		Filename: actors/evolved/sidebar.png
+		Start: 7
+	button-down:
+		Filename: actors/evolved/sidebar.png
+		Start: 8
+	unit-down:
+		Filename: actors/evolved/sidebar.png
+		Start: 8
+	button-small:
+		Filename: actors/evolved/sidebar.png
+		Start: 9
+	radar:
+		Filename: actors/evolved/sidebar.png
+		Start: 10
+	options:
+		Filename: actors/evolved/sidebar.png
+		Start: 11
+	sell:
+		Filename: actors/evolved/sidebar.png
+		Start: 12
+	research:
+		Filename: actors/evolved/sidebar.png
+		Start: 13
+	repair:
+		Filename: actors/evolved/sidebar.png
+		Start: 14
+	constructible-designer:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 0
+	constructible-arrow:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 1

@@ -1,0 +1,21 @@
+evolved_wall_thunderfence:
+	Defaults:
+		Filename: sprites.lpk|M_Wall2.mobd
+	idle:
+		Start: 4
+	linked:
+		Start: 5
+	make0:
+		Start: 0
+	make1:
+		Start: 1
+	make2:
+		Start: 2
+	make3:
+		Start: 3
+	icon:
+		Filename: actors/evolved/walls/thunderfence/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 27
+		ZOffset: -1048576

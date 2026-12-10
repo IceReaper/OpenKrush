@@ -1,0 +1,31 @@
+evolved_constructible_medium:
+	Inherits: ^evolved_constructible
+	VeterancyVoiced:
+		VoiceSets: EvolvedPitScorpionVoice
+	Passenger:
+		Weight: 7
+	ConstructibleChassis:
+		Name: constructible-chassis-medium
+		Points: 7
+		BuildDuration: 600
+		Level: 3
+	Valued:
+		Cost: 700
+	Health:
+		HP: 2000
+	Mobile:
+		Speed: 45
+		TurnSpeed: 16
+	RenderSprites:
+		Image: evolved_constructible_medium
+		PlayerPalette: M_C_Medium_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: evolved_constructible_destruct_large
+		EmptyWeapon: evolved_constructible_destruct_large
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@M_C_Medium:
+		Name: M_C_Medium
+		Filename: sprites.lpk|M_C_Medium.mobd
+		PlayerBaseName: M_C_Medium_player

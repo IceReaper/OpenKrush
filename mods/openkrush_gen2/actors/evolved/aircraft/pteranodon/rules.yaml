@@ -1,0 +1,71 @@
+evolved_aircraft_pteranodon:
+	Inherits@1: ^CoreAircraft
+	VeterancyVoiced:
+		VoiceSets: EvolvedPitScorpionVoice
+	Tooltip:
+		Name: actor-evolved-aircraft-pteranodon.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 1000
+	TechLevelBuildable:
+		BuildPaletteOrder: 150
+		Prerequisites: evolved_vehicles
+		BuildDuration: 3600
+		Level: 5
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 120
+		TurnSpeed: 24
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		LandingFacings: 640, 384
+		AltitudeVelocity: 30
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+	WithAircraftAnimation:
+	WithShadow:
+		Offset: 0,96,0
+		ZOffset: -1024
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: M_A_FighterTurret_player
+		IsPlayerPalette: true
+	OffsetsArmament:
+		Weapon: evolved_aircraft_pteranodon
+		FireSequence: shoot
+		MinimumAltitude: 1024
+	AttackAircraft:
+		AttackType: Strafe
+		FacingTolerance: 64
+	AutoTarget:
+	RenderSprites:
+		PlayerPalette: M_A_Fighter_player
+	SpawnActorOnDeath:
+		Actor: evolved_aircraft_pteranodon_wreck
+
+evolved_aircraft_pteranodon_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: evolved_aircraft_pteranodon
+		PlayerPalette: M_A_Fighter_player
+	PlaneWreck:
+		FallVelocity: 38
+
+^Palettes:
+	PaletteFromMobd@M_A_Fighter:
+		Name: M_A_Fighter
+		Filename: sprites.lpk|M_A_Fighter.mobd
+		PlayerBaseName: M_A_Fighter_player
+	PaletteFromMobd@M_A_FighterTurret:
+		Name: M_A_FighterTurret
+		Filename: sprites.lpk|M_A_FighterTurret.mobd
+		PlayerBaseName: M_A_FighterTurret_player

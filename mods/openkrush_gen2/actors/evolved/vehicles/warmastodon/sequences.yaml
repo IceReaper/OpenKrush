@@ -1,0 +1,22 @@
+evolved_vehicle_warmastodon:
+	Defaults:
+		Filename: sprites.lpk|M_V_Mastodon.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 6
+		Tick: 125
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|M_V_TMastodon.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|M_V_TMastodon.mobd
+		Start: 16
+		Length: 3
+		Tick: 132
+		Facings: -16
+	icon:
+		Filename: actors/evolved/vehicles/warmastodon/icon.png

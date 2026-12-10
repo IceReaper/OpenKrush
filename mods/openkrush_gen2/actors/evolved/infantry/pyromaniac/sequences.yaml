@@ -1,0 +1,37 @@
+evolved_infantry_pyromaniac:
+	Inherits@death: ^evolved_infantry_death
+	Defaults:
+		Filename: sprites.lpk|M_I_Flamer.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 4
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 4
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 80
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 128
+		Length: 11
+		Tick: 133
+	muzzle:
+		Filename: sprites.lpk|P_Fire.mobd
+		Length: 10
+		Tick: 80
+		Facings: -16
+		ZOffset: 1000
+	die-1:
+		Filename: sprites.lpk|M_I_Death.mobd
+		Start: 11
+		Length: 8
+		Tick: 71
+	icon:
+		Filename: actors/evolved/infantry/pyromaniac/icon.png

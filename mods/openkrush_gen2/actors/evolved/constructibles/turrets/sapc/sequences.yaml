@@ -1,0 +1,9 @@
+^evolved_constructible_turret_sapc:
+	turret-sapc:
+		Filename: sprites.lpk|M_C_TSAPC.mobd
+		Facings: -16
+	icon-sapc:
+		Filename: actors/evolved/constructibles/turrets/sapc/icon.png
+	designer-sapc:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 2

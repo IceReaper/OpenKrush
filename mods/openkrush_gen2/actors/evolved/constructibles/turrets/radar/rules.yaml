@@ -1,0 +1,25 @@
+^evolved_constructible_turret_radar:
+	ConstructiblePart@radar:
+		Kind: Turret
+		Name: constructible-part-radar
+		Points: 3
+		Cost: 200
+		BuildDuration: 300
+		Condition: radar
+		Icon: icon-radar
+		DesignerIcon: designer-radar
+		Level: 1
+	WithOffsetsSpriteTurret@radar:
+		Sequence: turret-radar
+		Palette: M_C_TRadar_player
+		IsPlayerPalette: true
+		RequiresCondition: radar
+	RevealsShroud@radar:
+		Range: 35c0
+		RequiresCondition: radar
+
+^Palettes:
+	PaletteFromMobd@M_C_TRadar:
+		Name: M_C_TRadar
+		Filename: sprites.lpk|M_C_TRadar.mobd
+		PlayerBaseName: M_C_TRadar_player

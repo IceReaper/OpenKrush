@@ -1,0 +1,43 @@
+evolved_vehicle_deathhippo:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	VeterancyVoiced:
+		VoiceSets: EvolvedDireWolfVoice
+	Passenger:
+		Weight: 8
+	Tooltip:
+		Name: actor-evolved-vehicle-deathhippo.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 2500
+	Mobile:
+		Speed: 40
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 131
+		Prerequisites: evolved_vehicles
+		BuildDuration: 900
+		Level: 3
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_deathhippo
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: M_V_TAHippo_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_V_AHippo_player
+
+^Palettes:
+	PaletteFromMobd@M_V_AHippo:
+		Name: M_V_AHippo
+		Filename: sprites.lpk|M_V_AHippo.mobd
+		PlayerBaseName: M_V_AHippo_player
+	PaletteFromMobd@M_V_TAHippo:
+		Name: M_V_TAHippo
+		Filename: sprites.lpk|M_V_TAHippo.mobd
+		PlayerBaseName: M_V_TAHippo_player

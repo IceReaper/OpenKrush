@@ -1,0 +1,38 @@
+evolved_building_bigpig:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_resources
+	Inherits@3: ^animated_building
+	Tooltip:
+		Name: actor-evolved-building-bigpig.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 830
+		Prerequisites: evolved_buildings
+		BuildDuration: 900
+		Level: 3
+	TerrainRevealsShroud:
+		Range: 10c0
+	CashTrickler:
+		Interval: 180
+		Amount: 7
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 2,2
+		Footprint: xx xx
+		LocalCenterOffset: 0,512,0
+	# TODO bounds are not verified against KKnD2.
+	Selectable:
+		Bounds: 1632, 1888, -48, -16
+	RenderSprites:
+		PlayerPalette: M_B_Collector_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Collector:
+		Name: M_B_Collector
+		Filename: sprites.lpk|M_B_Collector.mobd
+		PlayerBaseName: M_B_Collector_player

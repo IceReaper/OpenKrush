@@ -1,0 +1,26 @@
+evolved_vehicle_megabeetle:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|169.wav
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 75
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_GreenProjectiles
+		Sequences: beetle_spit
+		Speed: 160
+		Blockable: false
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 300
+			vehicle: 425
+			building: 75
+			aircraft: 425
+	Warhead@Effect:
+		ImpactSounds: sound.spk|162.wav
+		Image: projectiles
+		Explosions: beetle_hit
+		ExplosionPalette: P_GreenProjectiles

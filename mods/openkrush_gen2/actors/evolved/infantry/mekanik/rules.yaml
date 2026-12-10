@@ -1,0 +1,28 @@
+evolved_infantry_mekanik:
+	Inherits@1: ^CoreInfantry
+	Inherits@3: ^evolved_infantry
+	Inherits@4: ^technician
+	-Sacrificable:
+	Tooltip:
+		Name: actor-evolved-infantry-mekanik.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 500
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 601
+		Prerequisites: evolved_infantry
+		BuildDuration: 210
+		Level: 0
+	RenderSprites:
+		PlayerPalette: M_I_Technician_player
+
+^Palettes:
+	PaletteFromMobd@M_I_Technician:
+		Name: M_I_Technician
+		Filename: sprites.lpk|M_I_Technician.mobd
+		PlayerBaseName: M_I_Technician_player

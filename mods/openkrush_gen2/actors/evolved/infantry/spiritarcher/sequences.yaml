@@ -1,0 +1,36 @@
+evolved_infantry_spiritarcher:
+	Inherits@death: ^evolved_infantry_death
+	Defaults:
+		Filename: sprites.lpk|M_I_Sniper.mobd
+	idle:
+		Start: 48
+		Facings: -8
+	aim:
+		Start: 64
+		Stride: 2
+		Facings: -8
+	shoot:
+		Start: 64
+		Length: 2
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 96
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 144
+		Length: 24
+		Tick: 125
+	projectile:
+		Length: 3
+		Tick: 133
+		Facings: -16
+	die-1:
+		Filename: sprites.lpk|M_I_Death.mobd
+		Start: 45
+		Length: 9
+		Tick: 71
+	icon:
+		Filename: actors/evolved/infantry/spiritarcher/icon.png

@@ -1,0 +1,27 @@
+^evolved_constructible_turret_antiair:
+	ConstructiblePart@antiair:
+		Kind: Turret
+		Name: constructible-part-antiair
+		Points: 6
+		Cost: 1000
+		BuildDuration: 900
+		Condition: antiair
+		Icon: icon-antiair
+		DesignerIcon: designer-antiair
+		Level: 3
+	WithOffsetsSpriteTurret@antiair:
+		Sequence: turret-antiair
+		Palette: M_C_TArtillery_player
+		IsPlayerPalette: true
+		RequiresCondition: antiair
+	OffsetsArmament@antiair:
+		MuzzlePalette:
+		Weapon: evolved_constructible_antiair
+		FireSequence: shoot-antiair
+		RequiresCondition: antiair
+
+^Palettes:
+	PaletteFromMobd@M_C_TArtillery:
+		Name: M_C_TArtillery
+		Filename: sprites.lpk|M_C_TArtillery.mobd
+		PlayerBaseName: M_C_TArtillery_player

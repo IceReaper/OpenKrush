@@ -1,0 +1,13 @@
+^evolved_constructible_modifier_armour:
+	ConstructiblePart@armour:
+		Kind: Option
+		Name: constructible-part-armour
+		Points: 1
+		Cost: 200
+		BuildDuration: 150
+		Condition: armour
+		DesignerIcon: designer-armour
+		Level: 2
+	DamageMultiplier@armour:
+		Modifier: 85
+		RequiresCondition: armour

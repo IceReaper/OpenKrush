@@ -1,0 +1,11 @@
+^evolved_constructible_turret_radar:
+	turret-radar:
+		Filename: sprites.lpk|M_C_TRadar.mobd
+		Facings: -16
+		Length: 8
+		Tick: 100
+	icon-radar:
+		Filename: actors/evolved/constructibles/turrets/radar/icon.png
+	designer-radar:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 5

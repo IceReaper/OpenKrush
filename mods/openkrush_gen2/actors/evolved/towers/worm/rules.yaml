@@ -1,0 +1,39 @@
+evolved_tower_worm:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-evolved-tower-worm.name
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 200
+		Prerequisites: evolved_towers
+		BuildDuration: 900
+		Level: 2
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: evolved_tower_worm
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: M_Tower2Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_Tower2_player
+
+^Palettes:
+	PaletteFromMobd@M_Tower2:
+		Name: M_Tower2
+		Filename: sprites.lpk|M_Tower2.mobd
+		PlayerBaseName: M_Tower2_player
+	PaletteFromMobd@M_Tower2Turret:
+		Name: M_Tower2Turret
+		Filename: sprites.lpk|M_Tower2Turret.mobd
+		PlayerBaseName: M_Tower2Turret_player

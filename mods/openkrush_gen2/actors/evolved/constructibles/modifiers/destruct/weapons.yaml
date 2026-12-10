@@ -1,0 +1,20 @@
+evolved_constructible_destruct_small:
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 1c512
+		Damage: 100
+		Versus:
+			infantry: 1000
+			vehicle: 1000
+			building: 1000
+			aircraft: 2500
+evolved_constructible_destruct_large:
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 2c512
+		Damage: 100
+		Versus:
+			infantry: 2500
+			vehicle: 2500
+			building: 2500
+			aircraft: 2500

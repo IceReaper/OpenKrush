@@ -1,0 +1,43 @@
+evolved_vehicle_missilecrab:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	VeterancyVoiced:
+		VoiceSets: EvolvedMissileCrabVoice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-evolved-vehicle-missilecrab.name
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 3000
+	Mobile:
+		Speed: 35
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 143
+		Prerequisites: evolved_vehicles
+		BuildDuration: 1050
+		Level: 4
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_missilecrab
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: M_V_TMissileCrab_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_V_MissileCrab_player
+
+^Palettes:
+	PaletteFromMobd@M_V_MissileCrab:
+		Name: M_V_MissileCrab
+		Filename: sprites.lpk|M_V_MissileCrab.mobd
+		PlayerBaseName: M_V_MissileCrab_player
+	PaletteFromMobd@M_V_TMissileCrab:
+		Name: M_V_TMissileCrab
+		Filename: sprites.lpk|M_V_TMissileCrab.mobd
+		PlayerBaseName: M_V_TMissileCrab_player

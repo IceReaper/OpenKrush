@@ -1,0 +1,40 @@
+evolved_building_clanhall:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_buildings
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-clanhall.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 10000
+	TerrainRevealsShroud:
+		Range: 20c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: evolved_base
+		BuildDuration: 1800
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@buildings:
+		Prerequisite: evolved_buildings
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@walls:
+		Prerequisite: evolved_walls
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 5,4
+		Footprint: ===== xxxxx xxxxx xxxxx
+		LocalCenterOffset: 0,512,0
+	Selectable:
+		Bounds: 4640, 4192, -48, 240
+	RenderSprites:
+		PlayerPalette: M_B_Outpost_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Outpost:
+		Name: M_B_Outpost
+		Filename: sprites.lpk|M_B_Outpost.mobd
+		PlayerBaseName: M_B_Outpost_player

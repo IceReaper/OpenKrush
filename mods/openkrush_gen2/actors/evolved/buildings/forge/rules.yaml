@@ -1,0 +1,42 @@
+evolved_building_forge:
+	Inherits@1: ^CoreBuilding
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-forge.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 403
+		Prerequisites: evolved_buildings
+		BuildDuration: 1350
+		BuildLimit: 1
+	ResearchableProduction:
+		Produces: building, tower
+	ResearchesConstructibles:
+		Actors: evolved_constructible_small, evolved_constructible_medium, evolved_constructible_huge
+		Parts: Turret
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite:
+		Prerequisite: evolved_towers
+		RequiresCondition: !selfconstructing && !deconstructing
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+	Selectable:
+		Bounds: 3360, 3040, -80, -176
+	RenderSprites:
+		PlayerPalette: M_B_Armory_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Armory:
+		Name: M_B_Armory
+		Filename: sprites.lpk|M_B_Armory.mobd
+		PlayerBaseName: M_B_Armory_player

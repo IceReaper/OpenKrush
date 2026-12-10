@@ -1,0 +1,30 @@
+evolved_infantry_berzerker:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^evolved_infantry
+	Tooltip:
+		Name: actor-evolved-infantry-berzerker.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 100
+		Prerequisites: evolved_infantry
+		BuildDuration: 300
+		Level: 0
+	OffsetsArmament:
+		Weapon: evolved_infantry_berzerker
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: M_I_Gunner_player
+
+^Palettes:
+	PaletteFromMobd@M_I_Gunner:
+		Name: M_I_Gunner
+		Filename: sprites.lpk|M_I_Gunner.mobd
+		PlayerBaseName: M_I_Gunner_player

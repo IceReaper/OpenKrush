@@ -1,0 +1,10 @@
+^evolved_constructible_modifier_radarjam:
+	ConstructiblePart@radarjam:
+		Kind: Option
+		Name: constructible-part-radarjam
+		Points: 1
+		Cost: 200
+		BuildDuration: 150
+		Condition: radarjam
+		DesignerIcon: designer-radarjam
+		Level: 2

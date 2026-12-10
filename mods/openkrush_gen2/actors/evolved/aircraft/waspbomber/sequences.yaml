@@ -1,0 +1,32 @@
+evolved_aircraft_waspbomber:
+	Defaults:
+		Filename: sprites.lpk|M_A_Bomber.mobd
+	idle:
+		Start: 8
+		Length: 4
+		Tick: 133
+		Facings: -8
+	takeoff:
+		Start: 8
+		Length: 4
+		Tick: 133
+		Facings: -8
+	landing:
+		Start: 8
+		Length: 4
+		Tick: 133
+		Facings: -8
+	bank-left:
+		Start: 8
+		Length: 4
+		Tick: 133
+		Facings: -8
+	bank-right:
+		Start: 8
+		Length: 4
+		Tick: 133
+		Facings: -8
+	parked:
+		Facings: -8
+	icon:
+		Filename: actors/evolved/aircraft/waspbomber/icon.png

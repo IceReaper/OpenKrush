@@ -1,0 +1,22 @@
+evolved_vehicle_crinoid:
+	Defaults:
+		Filename: sprites.lpk|M_V_ACrinoid.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 5
+		Tick: 133
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|M_V_TACrinoid.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|M_V_TACrinoid.mobd
+		Start: 16
+		Length: 2
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/evolved/vehicles/crinoid/icon.png

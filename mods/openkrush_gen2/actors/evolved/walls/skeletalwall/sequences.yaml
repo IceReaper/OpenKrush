@@ -1,0 +1,18 @@
+evolved_wall_skeletalwall:
+	Defaults:
+		Filename: sprites.lpk|M_Wall1.mobd
+	idle:
+		Start: 16
+		Length: 16
+	damaged-idle:
+		Length: 16
+	make0:
+		Start: 32
+	make1:
+		Start: 33
+	make2:
+		Start: 34
+	make3:
+		Start: 35
+	icon:
+		Filename: actors/evolved/walls/skeletalwall/icon.png

@@ -1,0 +1,27 @@
+evolved_tower_bazookabattery:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|153.wav
+	ValidTargets: Air
+	MinRange: 2c0
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 75
+	Projectile: Missile
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: large_rocket
+		Speed: 192
+		TrailImage: projectiles
+		TrailPalette: B_Explosions
+		TrailSequences: small_rocket_trail
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		ValidTargets: Air
+		Versus:
+			infantry: 0
+			vehicle: 0
+			building: 0
+			aircraft: 120
+	Warhead@Effect:
+		ImpactSounds: sound.spk|149.wav

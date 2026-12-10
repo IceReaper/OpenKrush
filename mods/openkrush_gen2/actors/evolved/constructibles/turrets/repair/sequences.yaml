@@ -1,0 +1,15 @@
+^evolved_constructible_turret_repair:
+	turret-repair:
+		Filename: sprites.lpk|M_C_TRepair.mobd
+		Facings: -16
+	shoot-repair:
+		Filename: sprites.lpk|M_C_TRepair.mobd
+		Start: 16
+		Length: 10
+		Tick: 132
+		Facings: -16
+	icon-repair:
+		Filename: actors/evolved/constructibles/turrets/repair/icon.png
+	designer-repair:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 4

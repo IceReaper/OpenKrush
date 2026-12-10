@@ -1,0 +1,23 @@
+evolved_infantry_rioter:
+	Inherits: ^weapon_explosion
+	Burst: 1
+	MinRange: 1c0
+	Range: 5c512
+	ReloadDelay: 75
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_SmallProjectiles
+		Sequences: molotov
+		Speed: 96
+		Blockable: false
+		LaunchAngle: 62
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 640
+		Versus:
+			aircraft: 375
+			infantry: 125
+			vehicle: 375
+			building: 35
+	Warhead@Effect:
+		ImpactSounds: sound.spk|150.wav

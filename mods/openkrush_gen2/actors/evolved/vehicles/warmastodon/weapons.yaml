@@ -1,0 +1,27 @@
+evolved_vehicle_warmastodon:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|178.wav
+	MinRange: 1c0
+	Range: 7c0
+	Burst: 2
+	BurstDelays: 5
+	ReloadDelay: 50
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_SmallProjectiles
+		Sequences: mastodon_shell
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 768
+		Versus:
+			infantry: 145
+			vehicle: 400
+			building: 48
+			aircraft: 400
+	Warhead@Effect:
+		ImpactSounds: sound.spk|152.wav
+		Image: projectiles
+		Explosions: shell_hit
+		ExplosionPalette: P_Projectiles

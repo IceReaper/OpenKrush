@@ -1,0 +1,7 @@
+^evolved_infantry_death:
+	Defaults:
+		Filename: sprites.lpk|M_I_Death.mobd
+		Tick: 120
+	die-burn:
+		Length: 11
+		Tick: 71

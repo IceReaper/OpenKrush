@@ -1,0 +1,43 @@
+evolved_vehicle_warmastodon:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreTurret
+	VeterancyVoiced:
+		VoiceSets: EvolvedWarMastodonVoice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-evolved-vehicle-warmastodon.name
+	Valued:
+		Cost: 800
+	Health:
+		HP: 2000
+	Mobile:
+		Speed: 50
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 121
+		Prerequisites: evolved_vehicles
+		BuildDuration: 750
+		Level: 2
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_warmastodon
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		Palette: M_V_TMastodon_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_V_Mastodon_player
+
+^Palettes:
+	PaletteFromMobd@M_V_Mastodon:
+		Name: M_V_Mastodon
+		Filename: sprites.lpk|M_V_Mastodon.mobd
+		PlayerBaseName: M_V_Mastodon_player
+	PaletteFromMobd@M_V_TMastodon:
+		Name: M_V_TMastodon
+		Filename: sprites.lpk|M_V_TMastodon.mobd
+		PlayerBaseName: M_V_TMastodon_player

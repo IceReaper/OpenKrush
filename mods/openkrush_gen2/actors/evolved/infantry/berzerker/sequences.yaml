@@ -1,0 +1,34 @@
+evolved_infantry_berzerker:
+	Inherits@death: ^evolved_infantry_death
+	Defaults:
+		Filename: sprites.lpk|M_I_Gunner.mobd
+	idle:
+		Start: 16
+		Facings: -8
+	aim:
+		Start: 32
+		Stride: 3
+		Facings: -8
+	shoot:
+		Start: 32
+		Length: 3
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 80
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 128
+		Length: 9
+		Tick: 133
+	die-1:
+		Filename: sprites.lpk|M_I_Death.mobd
+		Start: 26
+		Length: 10
+		Tick: 71
+	projectile:
+		Facings: -16
+	icon:
+		Filename: actors/evolved/infantry/berzerker/icon.png

@@ -1,0 +1,41 @@
+evolved_aircraft_pteranodon:
+	Defaults:
+		Filename: sprites.lpk|M_A_Fighter.mobd
+	idle:
+		Start: 24
+		Length: 6
+		Tick: 133
+		Facings: -8
+	bank-left:
+		Start: 24
+		Length: 6
+		Tick: 133
+		Facings: -8
+	bank-right:
+		Start: 24
+		Length: 6
+		Tick: 133
+		Facings: -8
+	parked:
+		Frames: 22, 22, 22, 22, 22, 22, 22, 22, 23, 23, 23, 23, 23, 23, 23, 23
+		Length: 1
+		Facings: -16
+	takeoff:
+		Frames: 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21
+		Length: 7
+		Facings: -16
+	landing:
+		Frames: 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21, 15, 16, 17, 18, 19, 20, 21
+		Length: 7
+		Facings: -16
+	turret:
+		Filename: sprites.lpk|M_A_FighterTurret.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|M_A_FighterTurret.mobd
+		Start: 16
+		Length: 3
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/evolved/aircraft/pteranodon/icon.png

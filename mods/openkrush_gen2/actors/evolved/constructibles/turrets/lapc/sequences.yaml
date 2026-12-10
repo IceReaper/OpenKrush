@@ -1,0 +1,9 @@
+^evolved_constructible_turret_lapc:
+	turret-lapc:
+		Filename: sprites.lpk|M_C_TLAPC.mobd
+		Facings: -16
+	icon-lapc:
+		Filename: actors/evolved/constructibles/turrets/lapc/icon.png
+	designer-lapc:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 3

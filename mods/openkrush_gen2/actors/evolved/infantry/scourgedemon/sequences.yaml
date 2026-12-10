@@ -1,0 +1,25 @@
+evolved_infantry_scourgedemon:
+	Defaults:
+		Filename: sprites.lpk|M_I_Demon.mobd
+	idle:
+		Facings: -8
+	aim:
+		Start: 16
+		Stride: 3
+		Facings: -8
+	shoot:
+		Start: 16
+		Length: 3
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 64
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 112
+		Length: 13
+		Tick: 80
+	icon:
+		Filename: actors/evolved/infantry/scourgedemon/icon.png

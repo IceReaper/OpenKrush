@@ -1,0 +1,15 @@
+^evolved_constructible_turret_arrow:
+	turret-arrow:
+		Filename: sprites.lpk|M_C_TBallista.mobd
+		Facings: -16
+	shoot-arrow:
+		Filename: sprites.lpk|M_C_TBallista.mobd
+		Start: 16
+		Length: 2
+		Tick: 132
+		Facings: -16
+	icon-arrow:
+		Filename: actors/evolved/constructibles/turrets/arrow/icon.png
+	designer-arrow:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 9

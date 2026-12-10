@@ -1,0 +1,15 @@
+^evolved_constructible_turret_antiair:
+	turret-antiair:
+		Filename: sprites.lpk|M_C_TArtillery.mobd
+		Facings: -16
+	shoot-antiair:
+		Filename: sprites.lpk|M_C_TArtillery.mobd
+		Start: 16
+		Length: 2
+		Tick: 132
+		Facings: -16
+	icon-antiair:
+		Filename: actors/evolved/constructibles/turrets/antiair/icon.png
+	designer-antiair:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 7

@@ -1,0 +1,26 @@
+evolved_tower_kneecapper:
+	Inherits: ^weapon_bullet
+	Report: sound.spk|178.wav
+	Range: 8c0
+	Burst: 5
+	BurstDelays: 1
+	ReloadDelay: 75
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: bullet
+		Speed: 192
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 236
+			vehicle: 115
+			building: 57
+			aircraft: 115
+	Warhead@Effect:
+		ImpactSounds: sound.spk|152.wav
+		Image: projectiles
+		Explosions: bullet_hit
+		ExplosionPalette: P_Projectiles

@@ -1,0 +1,32 @@
+evolved_vehicle_mobileclanhall:
+	Inherits@1: ^mobile_base
+	Inherits@voice: ^evolved_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-evolved-vehicle-mobileclanhall.name
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 25
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 354
+		Prerequisites: evolved_vehicles
+		BuildDuration: 8100
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 15c0
+	Transforms:
+		IntoActor: evolved_building_clanhall
+		Offset: -2,-2
+	RenderSprites:
+		PlayerPalette: M_V_MobileOutpost_player
+
+^Palettes:
+	PaletteFromMobd@M_V_MobileOutpost:
+		Name: M_V_MobileOutpost
+		Filename: sprites.lpk|M_V_MobileOutpost.mobd
+		PlayerBaseName: M_V_MobileOutpost_player

@@ -1,0 +1,50 @@
+^evolved_constructible_turret_repair:
+	ConstructiblePart@repair:
+		Kind: Turret
+		Name: constructible-part-repair
+		Points: 7
+		Cost: 1500
+		BuildDuration: 1200
+		Condition: repair
+		Icon: icon-repair
+		DesignerIcon: designer-repair
+		Level: 3
+	WithOffsetsSpriteTurret@repair:
+		Sequence: turret-repair
+		Palette: M_C_TRepair_player
+		IsPlayerPalette: true
+		RequiresCondition: repair && !repairing
+	WithOffsetsSpriteTurret@repairing:
+		Sequence: shoot-repair
+		Palette: M_C_TRepair_player
+		IsPlayerPalette: true
+		RequiresCondition: repairing
+	OffsetsArmament@repair:
+		MuzzlePalette:
+		Weapon: evolved_constructible_repair
+		TargetRelationships: Ally
+		ForceTargetRelationships: Ally
+		Cursor: repair
+		OutsideRangeCursor: repair
+		RequiresCondition: repair
+	AutoTargetPriority@repair:
+		ValidTargets: TurretRepairable
+		ValidRelationships: Ally
+		RequiresCondition: repair
+	GrantConditionOnAttack@repairing:
+		Condition: repairing
+		ArmamentNames: primary
+		RevokeDelay: 2
+		RequiresCondition: repair
+	ChangesHealth@repair:
+		Step: 4
+		Delay: 1
+		StartIfBelow: 100
+		DamageCooldown: 0
+		RequiresCondition: repair && !repairing
+
+^Palettes:
+	PaletteFromMobd@M_C_TRepair:
+		Name: M_C_TRepair
+		Filename: sprites.lpk|M_C_TRepair.mobd
+		PlayerBaseName: M_C_TRepair_player

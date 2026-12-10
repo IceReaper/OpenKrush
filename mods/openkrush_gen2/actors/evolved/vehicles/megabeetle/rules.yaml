@@ -1,0 +1,34 @@
+evolved_vehicle_megabeetle:
+	Inherits@1: ^CoreVehicle
+	Inherits@2: ^CoreArmedSelf
+	VeterancyVoiced:
+		VoiceSets: EvolvedMegaBeetleVoice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-evolved-vehicle-megabeetle.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 3500
+	Mobile:
+		Speed: 35
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 153
+		Prerequisites: evolved_vehicles
+		BuildDuration: 1200
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 12c0
+	OffsetsArmament:
+		Weapon: evolved_vehicle_megabeetle
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: M_V_Beetle_player
+
+^Palettes:
+	PaletteFromMobd@M_V_Beetle:
+		Name: M_V_Beetle
+		Filename: sprites.lpk|M_V_Beetle.mobd
+		PlayerBaseName: M_V_Beetle_player

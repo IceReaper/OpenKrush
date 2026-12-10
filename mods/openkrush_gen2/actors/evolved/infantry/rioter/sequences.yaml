@@ -1,0 +1,33 @@
+evolved_infantry_rioter:
+	Inherits@death: ^evolved_infantry_death
+	Defaults:
+		Filename: sprites.lpk|M_I_Grenadier.mobd
+	idle:
+		Length: 3
+		Tick: 133
+		Facings: -8
+	aim:
+		Start: 48
+		Stride: 3
+		Facings: -8
+	shoot:
+		Start: 48
+		Length: 3
+		Tick: 120
+		Facings: -8
+	move:
+		Start: 96
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 144
+		Length: 3
+		Tick: 133
+	die-1:
+		Filename: sprites.lpk|M_I_Death.mobd
+		Start: 19
+		Length: 7
+		Tick: 80
+	icon:
+		Filename: actors/evolved/infantry/rioter/icon.png

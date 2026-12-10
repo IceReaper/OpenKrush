@@ -1,0 +1,22 @@
+evolved_vehicle_missilecrab:
+	Defaults:
+		Filename: sprites.lpk|M_V_MissileCrab.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 24
+		Length: 6
+		Tick: 133
+		Facings: -8
+	turret:
+		Filename: sprites.lpk|M_V_TMissileCrab.mobd
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|M_V_TMissileCrab.mobd
+		Start: 16
+		Length: 4
+		Tick: 132
+		Facings: -16
+	icon:
+		Filename: actors/evolved/vehicles/missilecrab/icon.png

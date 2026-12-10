@@ -1,0 +1,21 @@
+# Chassis and turrets have the layout of the other KKnD2 vehicles: 16 idle facings (the first 8 frames are unused)
+# and 8 moving facings, turrets 16 facings followed by the fire frames.
+^evolved_constructible:
+	Inherits@sapc: ^evolved_constructible_turret_sapc
+	Inherits@lapc: ^evolved_constructible_turret_lapc
+	Inherits@repair: ^evolved_constructible_turret_repair
+	Inherits@radar: ^evolved_constructible_turret_radar
+	Inherits@artillery: ^evolved_constructible_turret_artillery
+	Inherits@antiair: ^evolved_constructible_turret_antiair
+	Inherits@plasma: ^evolved_constructible_turret_plasma
+	Inherits@arrow: ^evolved_constructible_turret_arrow
+	Inherits@frenzy: ^evolved_constructible_turret_frenzy
+	Inherits@speed: ^evolved_constructible_modifier_speed
+	Inherits@armour: ^evolved_constructible_modifier_armour
+	Inherits@selfrepair: ^evolved_constructible_modifier_selfrepair
+	Inherits@radarjam: ^evolved_constructible_modifier_radarjam
+	Inherits@destruct: ^evolved_constructible_modifier_destruct
+
+evolved_constructible_slot:
+	icon:
+		Filename: actors/evolved/vehicles/warmastodon/icon.png

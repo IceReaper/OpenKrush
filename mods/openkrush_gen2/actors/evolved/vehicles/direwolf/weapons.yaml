@@ -1,0 +1,15 @@
+evolved_vehicle_direwolf:
+	Inherits: ^weapon_bullet
+	Range: 4c0
+	Burst: 1
+	ReloadDelay: 38
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 71
+			vehicle: 152
+			building: 31
+			aircraft: 152
+	Warhead@Effect:
+		ImpactSounds: sound.spk|154.wav

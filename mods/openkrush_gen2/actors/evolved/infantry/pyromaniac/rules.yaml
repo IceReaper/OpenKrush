@@ -1,0 +1,33 @@
+evolved_infantry_pyromaniac:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^evolved_infantry
+	Tooltip:
+		Name: actor-evolved-infantry-pyromaniac.name
+	Valued:
+		Cost: 200
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 320
+		Prerequisites: evolved_infantry
+		BuildDuration: 420
+		Level: 2
+	OffsetsArmament:
+		Weapon: evolved_infantry_pyromaniac
+		FireSequence: shoot
+		MuzzleSequence: muzzle
+		MuzzlePalette: P_Fire
+	WithMuzzleOverlay:
+	RenderSprites:
+		PlayerPalette: M_I_Flamer_player
+
+^Palettes:
+	PaletteFromMobd@M_I_Flamer:
+		Name: M_I_Flamer
+		Filename: sprites.lpk|M_I_Flamer.mobd
+		PlayerBaseName: M_I_Flamer_player

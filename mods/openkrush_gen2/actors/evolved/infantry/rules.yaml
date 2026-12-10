@@ -1,0 +1,7 @@
+# The deaths of all evolved infantry share one sprite, with its own palette.
+^evolved_infantry:
+	Inherits@voice: ^evolved_voice
+	WithDeathAnimation:
+		DeathSequencePalette: M_I_Death_player
+		CrushedSequencePalette: M_I_Death_player
+		CrushedPaletteIsPlayerPalette: true

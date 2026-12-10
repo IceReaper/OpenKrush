@@ -1,0 +1,32 @@
+evolved_building_derrick:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^animated_building
+	Inherits@3: ^extracts_oil
+	Tooltip:
+		Name: actor-evolved-building-derrick.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		Prerequisites: evolved_buildings
+		BuildDuration: 240
+		Level: -1
+	Building:
+		Dimensions: 3,4
+		Footprint: =x= xxx xxx ===
+		LocalCenterOffset: 0,512,0
+	Selectable:
+		Bounds: 3296, 4064, -16, -176
+	Dock:
+		Position: -1024,928,0
+	RenderSprites:
+		PlayerPalette: M_B_Drillrig_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Drillrig:
+		Name: M_B_Drillrig
+		Filename: sprites.lpk|M_B_Drillrig.mobd
+		PlayerBaseName: M_B_Drillrig_player

@@ -1,0 +1,22 @@
+evolved_tower_worm:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|169.wav
+	Range: 10c0
+	Burst: 1
+	ReloadDelay: 8
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_GreenProjectiles
+		Sequences: green_spit
+		Speed: 160
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 105
+			vehicle: 261
+			building: 50
+			aircraft: 261
+	Warhead@Effect:
+		ImpactSounds: sound.spk|162.wav

@@ -1,0 +1,33 @@
+evolved_building_altar:
+	Defaults:
+		Filename: sprites.lpk|B_Temple.mobd
+		ZOffset: -500
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	critical-idle:
+		Start: 1
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	charge:
+		Start: 8
+		ZOffset: 1
+	summon:
+		Start: 9
+		Length: 8
+		Tick: 125
+		ZOffset: 1
+	icon:
+		Filename: actors/evolved/buildings/altar/icon.png
+		ZOffset: 0
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 38
+		ZOffset: -1048576

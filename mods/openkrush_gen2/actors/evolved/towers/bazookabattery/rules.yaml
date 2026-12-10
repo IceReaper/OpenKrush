@@ -1,0 +1,39 @@
+evolved_tower_bazookabattery:
+	Inherits: ^CoreTower
+	Tooltip:
+		Name: actor-evolved-tower-bazookabattery.name
+	Valued:
+		Cost: 2500
+	Health:
+		HP: 1500
+	TechLevelBuildable:
+		BuildPaletteOrder: 300
+		Prerequisites: evolved_towers
+		BuildDuration: 1350
+		Level: 3
+		BuildLimit: 4
+	TerrainRevealsShroud:
+		Range: 15c0
+	Building:
+		Footprint: xx xx
+	OffsetsArmament:
+		Weapon: evolved_tower_bazookabattery
+		FireSequence: shoot
+	Turreted:
+		TurnSpeed: 24
+	WithOffsetsSpriteTurret:
+		HoldFireFrameInBurst: true
+		Palette: M_Tower3Turret_player
+		IsPlayerPalette: true
+	RenderSprites:
+		PlayerPalette: M_Tower3_player
+
+^Palettes:
+	PaletteFromMobd@M_Tower3:
+		Name: M_Tower3
+		Filename: sprites.lpk|M_Tower3.mobd
+		PlayerBaseName: M_Tower3_player
+	PaletteFromMobd@M_Tower3Turret:
+		Name: M_Tower3Turret
+		Filename: sprites.lpk|M_Tower3Turret.mobd
+		PlayerBaseName: M_Tower3Turret_player

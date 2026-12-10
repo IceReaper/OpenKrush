@@ -1,0 +1,30 @@
+^evolved_constructible_turret_frenzy:
+	ConstructiblePart@frenzy:
+		Kind: Turret
+		Name: constructible-part-frenzy
+		Points: 8
+		Cost: 800
+		BuildDuration: 1800
+		Condition: frenzy
+		Icon: icon-frenzy
+		DesignerIcon: designer-frenzy
+		Level: 5
+	WithOffsetsSpriteTurret@frenzy:
+		Sequence: turret-frenzy
+		Palette: M_C_TFrenzy_player
+		IsPlayerPalette: true
+		RequiresCondition: frenzy
+	ProximityExternalCondition@frenzy:
+		Condition: frenzied
+		Range: 4c0
+		ValidRelationships: Ally
+		RequiresCondition: frenzy
+	WithRangeCircle@frenzy:
+		Range: 4c0
+		RequiresCondition: frenzy
+
+^Palettes:
+	PaletteFromMobd@M_C_TFrenzy:
+		Name: M_C_TFrenzy
+		Filename: sprites.lpk|M_C_TFrenzy.mobd
+		PlayerBaseName: M_C_TFrenzy_player

@@ -1,0 +1,32 @@
+evolved_aircraft_floater:
+	Defaults:
+		Filename: sprites.lpk|M_A_Transport.mobd
+	idle:
+		Start: 10
+		Length: 4
+		Tick: 133
+		Facings: -8
+	bank-left:
+		Start: 10
+		Length: 4
+		Tick: 133
+		Facings: -8
+	bank-right:
+		Start: 10
+		Length: 4
+		Tick: 133
+		Facings: -8
+	parked:
+		Frames: 8, 8, 8, 8, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 9, 9
+		Length: 1
+		Facings: -16
+	takeoff:
+		Frames: 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3
+		Length: 2
+		Facings: -16
+	landing:
+		Frames: 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 4, 5, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7, 6, 7
+		Length: 2
+		Facings: -16
+	icon:
+		Filename: actors/evolved/aircraft/floater/icon.png

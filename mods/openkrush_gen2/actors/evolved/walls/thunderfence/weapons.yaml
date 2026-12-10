@@ -1,0 +1,10 @@
+evolved_wall_thunderfence_beam:
+	ValidTargets: Ground
+	Warhead@Damage: TargetDamage
+		Damage: 100
+		ValidTargets: Ground
+		Versus:
+			infantry: 1125
+			vehicle: 3750
+			building: 125
+			aircraft: 3750

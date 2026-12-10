@@ -1,0 +1,46 @@
+evolved_building_altar:
+	Inherits@1: ^CoreBuilding
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-altar.name
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 4000
+	TechLevelBuildable:
+		BuildPaletteOrder: 605
+		Prerequisites: evolved_buildings
+		BuildDuration: 1800
+		Level: 5
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,5
+		Footprint: === xxx xxx xxx ===
+	Selectable:
+		Bounds: 3072, 3072, 0, 0
+	Sacrificer:
+		Summon: evolved_infantry_scourgedemon
+		Produces: summoning
+		Duration: 100
+		SequenceEnter: charge
+		SequenceSummon: summon
+		RequiresCondition: !selfconstructing && !deconstructing
+	Exit:
+		SpawnOffset: -480,1216,0
+		ExitCell: 1,4
+		Facing: 512
+	RallyPoint:
+		Cursor: move
+		Image:
+	GrantExternalConditionToProduced:
+		Condition: produced
+	RenderSprites:
+		PlayerPalette: B_Temple_player
+
+^Palettes:
+	PaletteFromMobd@B_Temple:
+		Name: B_Temple
+		Filename: sprites.lpk|B_Temple.mobd
+		PlayerBaseName: B_Temple_player

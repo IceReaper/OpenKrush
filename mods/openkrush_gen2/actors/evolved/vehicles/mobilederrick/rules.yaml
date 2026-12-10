@@ -1,0 +1,32 @@
+evolved_vehicle_mobilederrick:
+	Inherits@1: ^oil_derrick
+	Inherits@voice: ^evolved_voice
+	Passenger:
+		Weight: 10
+	Tooltip:
+		Name: actor-evolved-vehicle-mobilederrick.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 5000
+	Mobile:
+		Speed: 30
+		TurnSpeed: 8
+	TechLevelBuildable:
+		BuildPaletteOrder: 302
+		Prerequisites: evolved_vehicles
+		BuildDuration: 1500
+		Level: 0
+	TerrainRevealsShroud:
+		Range: 12c0
+	DeploysOnActor:
+		IntoActor: evolved_building_derrick
+		Offset: -1,0
+	RenderSprites:
+		PlayerPalette: M_V_MobileDrillrig_player
+
+^Palettes:
+	PaletteFromMobd@M_V_MobileDrillrig:
+		Name: M_V_MobileDrillrig
+		Filename: sprites.lpk|M_V_MobileDrillrig.mobd
+		PlayerBaseName: M_V_MobileDrillrig_player

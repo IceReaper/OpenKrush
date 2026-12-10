@@ -1,0 +1,38 @@
+World:
+	Faction@Evolved:
+		Name: faction-evolved.name
+		InternalName: evolved
+	StartingUnits@evolved0:
+		Class: none
+		ClassName: options-starting-units.mobile-base
+		BaseActor: evolved_vehicle_mobileclanhall
+		Factions: evolved
+	StartingUnits@evolved1:
+		Class: support
+		ClassName: options-starting-units.with-derrick
+		BaseActor: evolved_vehicle_mobileclanhall
+		SupportActors: evolved_vehicle_mobilederrick
+		InnerSupportRadius: 4
+		OuterSupportRadius: 6
+		Factions: evolved
+
+^Palettes:
+	PaletteFromMobd@M_I_Death:
+		Name: M_I_Death
+		Filename: sprites.lpk|M_I_Death.mobd
+		PlayerBaseName: M_I_Death_player
+
+# Every evolved unit speaks with the same voice, see voices.yaml.
+^evolved_voice:
+	VeterancyVoiced:
+		VoiceSets: EvolvedVoice, EvolvedVeteranVoice
+
+evolved.colorpicker:
+	Inherits: evolved_vehicle_bullanttanker
+	Mobile:
+		InitialFacing: 512
+	RenderSprites:
+		Image: evolved_vehicle_bullanttanker
+		Palette: M_V_Tanker_colorpicker
+	-TechLevelBuildable:
+	-MapEditorData:

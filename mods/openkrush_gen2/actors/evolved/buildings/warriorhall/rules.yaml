@@ -1,0 +1,40 @@
+evolved_building_warriorhall:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_infantry
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-warriorhall.name
+	Valued:
+		Cost: 400
+	Health:
+		HP: 4000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 201
+		BuildDuration: 900
+		Prerequisites: evolved_buildings
+	ProvidesPrerequisite:
+		Prerequisite: evolved_infantry
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,4
+		Footprint: xxx xxx xxx ===
+		LocalCenterOffset: 0,512,0
+	Selectable:
+		Bounds: 3328, 3104, -96, -144
+	Exit:
+		SpawnOffset: -1152,928,0
+		ExitCell: -1,2
+		Facing: 256
+	RenderSprites:
+		PlayerPalette: M_B_Barracks_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Barracks:
+		Name: M_B_Barracks
+		Filename: sprites.lpk|M_B_Barracks.mobd
+		PlayerBaseName: M_B_Barracks_player

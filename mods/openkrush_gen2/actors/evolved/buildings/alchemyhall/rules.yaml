@@ -1,0 +1,34 @@
+evolved_building_alchemyhall:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^researches_buildings
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-alchemyhall.name
+	Valued:
+		Cost: 700
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 604
+		Prerequisites: evolved_buildings
+		BuildDuration: 900
+		BuildLimit: 1
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,3
+		Footprint: xxx xxx xxx
+	Selectable:
+		Bounds: 3424, 3136, -48, 160
+	RenderSprites:
+		PlayerPalette: M_B_Researchlab_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Researchlab:
+		Name: M_B_Researchlab
+		Filename: sprites.lpk|M_B_Researchlab.mobd
+		PlayerBaseName: M_B_Researchlab_player

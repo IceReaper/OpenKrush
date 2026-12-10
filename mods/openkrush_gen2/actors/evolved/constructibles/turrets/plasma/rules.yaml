@@ -1,0 +1,27 @@
+^evolved_constructible_turret_plasma:
+	ConstructiblePart@plasma:
+		Kind: Turret
+		Name: constructible-part-plasma
+		Points: 5
+		Cost: 1000
+		BuildDuration: 1350
+		Condition: plasma
+		Icon: icon-plasma
+		DesignerIcon: designer-plasma
+		Level: 2
+	WithOffsetsSpriteTurret@plasma:
+		Sequence: turret-plasma
+		Palette: M_C_TAcid_player
+		IsPlayerPalette: true
+		RequiresCondition: plasma
+	OffsetsArmament@plasma:
+		MuzzlePalette:
+		Weapon: evolved_constructible_plasma
+		FireSequence: shoot-plasma
+		RequiresCondition: plasma
+
+^Palettes:
+	PaletteFromMobd@M_C_TAcid:
+		Name: M_C_TAcid
+		Filename: sprites.lpk|M_C_TAcid.mobd
+		PlayerBaseName: M_C_TAcid_player

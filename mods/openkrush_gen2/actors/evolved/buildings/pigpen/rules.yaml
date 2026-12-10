@@ -1,0 +1,38 @@
+evolved_building_pigpen:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^produces_resources
+	Inherits@3: ^animated_building
+	Tooltip:
+		Name: actor-evolved-building-pigpen.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 5000
+	TechLevelBuildable:
+		BuildPaletteOrder: 950
+		Prerequisites: evolved_buildings
+		BuildDuration: 1800
+		Level: 5
+	TerrainRevealsShroud:
+		Range: 15c0
+	CashTrickler:
+		Interval: 180
+		Amount: 21
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,4
+		Footprint: =x= xxx xxx xxx
+		LocalCenterOffset: 0,512,0
+	# TODO bounds are not verified against KKnD2.
+	Selectable:
+		Bounds: 3168, 3424, -16, 80
+	RenderSprites:
+		PlayerPalette: M_B_Converter_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Converter:
+		Name: M_B_Converter
+		Filename: sprites.lpk|M_B_Converter.mobd
+		PlayerBaseName: M_B_Converter_player

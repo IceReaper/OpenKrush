@@ -1,0 +1,73 @@
+# TODO id 64, "we need reinforcements" when the attackers around a unit outnumber its side, has no mechanic yet.
+EvolvedVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|65.wav, sound.spk|66.wav, sound.spk|67.wav, sound.spk|68.wav
+		Select: sound.spk|65.wav, sound.spk|66.wav, sound.spk|67.wav, sound.spk|68.wav
+		Action: sound.spk|60.wav, sound.spk|61.wav, sound.spk|62.wav, sound.spk|63.wav
+		Attack: sound.spk|54.wav, sound.spk|55.wav, sound.spk|56.wav, sound.spk|57.wav
+		Die: sound.spk|133.wav, sound.spk|134.wav, sound.spk|135.wav, sound.spk|136.wav, sound.spk|137.wav
+		Crush: openkrush_gen2|core/crush1.wav, openkrush_gen2|core/crush2.wav
+		Zapped: openkrush_gen2|core/zapped1.wav, openkrush_gen2|core/zapped2.wav, openkrush_gen2|core/zapped3.wav
+
+EvolvedVeteranVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|65.wav, sound.spk|66.wav, sound.spk|67.wav, sound.spk|68.wav
+		Select: sound.spk|77.wav, sound.spk|78.wav, sound.spk|79.wav, sound.spk|80.wav
+		Action: sound.spk|73.wav, sound.spk|74.wav, sound.spk|75.wav, sound.spk|76.wav
+		Attack: sound.spk|69.wav, sound.spk|70.wav, sound.spk|71.wav
+		Die: sound.spk|133.wav, sound.spk|134.wav, sound.spk|135.wav, sound.spk|136.wav, sound.spk|137.wav
+		Crush: openkrush_gen2|core/crush1.wav, openkrush_gen2|core/crush2.wav
+		Zapped: openkrush_gen2|core/zapped1.wav, openkrush_gen2|core/zapped2.wav, openkrush_gen2|core/zapped3.wav
+
+EvolvedDireWolfVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|126.wav
+		Select: sound.spk|126.wav
+		Action: sound.spk|125.wav
+		Attack: sound.spk|125.wav
+
+EvolvedPitScorpionVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|131.wav
+		Select: sound.spk|131.wav
+		Action: sound.spk|132.wav
+		Attack: sound.spk|132.wav
+
+EvolvedWarMastodonVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|124.wav
+		Select: sound.spk|124.wav
+		Action: sound.spk|123.wav
+		Attack: sound.spk|123.wav
+
+EvolvedMissileCrabVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|129.wav
+		Select: sound.spk|129.wav
+		Action: sound.spk|130.wav
+		Attack: sound.spk|130.wav
+
+EvolvedMegaBeetleVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|127.wav
+		Select: sound.spk|127.wav
+		Action: sound.spk|128.wav
+		Attack: sound.spk|128.wav
+
+EvolvedScourgeDemonVoice:
+	DefaultVariant: # TODO remove .aud as default from engine!
+	Voices:
+		Create: sound.spk|181.wav
+		Select: sound.spk|181.wav
+		Action: sound.spk|182.wav
+		Attack: sound.spk|181.wav
+		Die: sound.spk|133.wav, sound.spk|134.wav, sound.spk|135.wav, sound.spk|136.wav, sound.spk|137.wav
+		Crush: openkrush_gen2|core/crush1.wav, openkrush_gen2|core/crush2.wav
+		Zapped: openkrush_gen2|core/zapped1.wav, openkrush_gen2|core/zapped2.wav, openkrush_gen2|core/zapped3.wav

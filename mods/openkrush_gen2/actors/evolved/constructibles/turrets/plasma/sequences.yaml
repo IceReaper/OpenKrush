@@ -1,0 +1,17 @@
+^evolved_constructible_turret_plasma:
+	turret-plasma:
+		Filename: sprites.lpk|M_C_TAcid.mobd
+		Length: 4
+		Tick: 133
+		Facings: -16
+	shoot-plasma:
+		Filename: sprites.lpk|M_C_TAcid.mobd
+		Start: 64
+		Length: 4
+		Tick: 99
+		Facings: -16
+	icon-plasma:
+		Filename: actors/evolved/constructibles/turrets/plasma/icon.png
+	designer-plasma:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 8

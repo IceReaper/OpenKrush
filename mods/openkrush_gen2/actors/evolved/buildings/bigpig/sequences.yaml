@@ -1,0 +1,29 @@
+evolved_building_bigpig:
+	Defaults:
+		Filename: sprites.lpk|M_B_Collector.mobd
+		ZOffset: -500
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	critical-idle:
+		Start: 1
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	animation:
+		Start: 7
+		Length: 10
+		Tick: 120
+	icon:
+		Filename: actors/evolved/buildings/bigpig/icon.png
+		ZOffset: 0
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 30
+		ZOffset: -1048576

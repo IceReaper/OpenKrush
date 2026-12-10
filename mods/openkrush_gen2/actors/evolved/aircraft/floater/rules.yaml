@@ -1,0 +1,60 @@
+evolved_aircraft_floater:
+	Inherits@1: ^CoreAircraft
+	VeterancyVoiced:
+		VoiceSets: EvolvedMegaBeetleVoice
+	Tooltip:
+		Name: actor-evolved-aircraft-floater.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 2500
+	TechLevelBuildable:
+		BuildPaletteOrder: 140
+		Prerequisites: evolved_vehicles
+		BuildDuration: 4050
+		Level: 4
+		Queue: aircraft
+	TerrainRevealsShroud:
+		Range: 12c0
+	Aircraft:
+		Speed: 70
+		TurnSpeed: 8
+		TakeOffAltitude: 1024
+		LandingApproachAltitude: 512
+		LandingApproachRange: 4c0
+		LandingFacings: 640, 384
+		AltitudeVelocity: 18
+		CruiseAltitude: 4096
+		MaximumPitch: 40
+		CanHover: false
+		VTOL: true
+		IdleBehavior: Land
+		LandableTerrainTypes: Dirt
+	WithAircraftAnimation:
+	WithAircraftShadow:
+		Offset: 0,512,0
+		Sequence: idle
+		GroundSequences: parked, takeoff, landing
+		ZOffset: -1024
+	Cargo:
+		Types: Infantry, Vehicle
+		MaxWeight: 10
+	RenderSprites:
+		PlayerPalette: M_A_Transport_player
+	SpawnActorOnDeath:
+		Actor: evolved_aircraft_floater_wreck
+
+evolved_aircraft_floater_wreck:
+	Inherits: ^CorePlaneWreck
+	RenderSprites:
+		Image: evolved_aircraft_floater
+		PlayerPalette: M_A_Transport_player
+	PlaneWreck:
+		FallVelocity: 22
+		Explosion: diePlaneLarge
+
+^Palettes:
+	PaletteFromMobd@M_A_Transport:
+		Name: M_A_Transport
+		Filename: sprites.lpk|M_A_Transport.mobd
+		PlayerBaseName: M_A_Transport_player

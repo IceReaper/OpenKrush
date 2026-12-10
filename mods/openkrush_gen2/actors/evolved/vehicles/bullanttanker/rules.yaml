@@ -1,0 +1,31 @@
+evolved_vehicle_bullanttanker:
+	Inherits@1: ^oil_tanker
+	VeterancyVoiced:
+		VoiceSets: EvolvedPitScorpionVoice
+	Passenger:
+		Weight: 5
+	Tooltip:
+		Name: actor-evolved-vehicle-bullanttanker.name
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 10000
+	Mobile:
+		Speed: 20
+		TurnSpeed: 16
+	TechLevelBuildable:
+		BuildPaletteOrder: 220
+		Prerequisites: evolved_vehicles
+		BuildDuration: 3000
+		Level: 2
+	TerrainRevealsShroud:
+		Range: 12c0
+	RenderSprites:
+		PlayerPalette: M_V_Tanker_player
+
+^Palettes:
+	PaletteFromMobd@M_V_Tanker:
+		Name: M_V_Tanker
+		Filename: sprites.lpk|M_V_Tanker.mobd
+		PlayerBaseName: M_V_Tanker_player
+		ColorPickerName: M_V_Tanker_colorpicker

@@ -1,0 +1,37 @@
+evolved_building_healingtent:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^repairs_vehicles
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-healingtent.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 5000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 510
+		Prerequisites: evolved_buildings
+		BuildDuration: 1350
+		Level: 2
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 4,5
+		Footprint: xxxx xxxx xxxx ==== ====
+		LocalCenterOffset: 0,-1024,0
+	Dock:
+		Position: 1664,992,0
+	Selectable:
+		Bounds: 4352, 4192, -128, -176
+	RenderSprites:
+		PlayerPalette: M_B_Repairbay_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Repairbay:
+		Name: M_B_Repairbay
+		Filename: sprites.lpk|M_B_Repairbay.mobd
+		PlayerBaseName: M_B_Repairbay_player

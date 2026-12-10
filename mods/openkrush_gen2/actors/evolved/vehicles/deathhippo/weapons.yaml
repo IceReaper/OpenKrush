@@ -1,0 +1,27 @@
+evolved_vehicle_deathhippo:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|178.wav
+	MinRange: 1c0
+	Range: 8c0
+	Burst: 10
+	BurstDelays: 1
+	ReloadDelay: 40
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Projectiles
+		Sequences: bullet
+		Speed: 224
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 512
+		Versus:
+			infantry: 65
+			vehicle: 150
+			building: 18
+			aircraft: 150
+	Warhead@Effect:
+		ImpactSounds: sound.spk|152.wav
+		Image: projectiles
+		Explosions: bullet_hit
+		ExplosionPalette: P_Projectiles

@@ -1,0 +1,31 @@
+evolved_infantry_scourgedemon:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^evolved_infantry
+	VeterancyVoiced:
+		VoiceSets: EvolvedScourgeDemonVoice
+	-Sacrificable:
+	-WithDeathAnimation:
+	Tooltip:
+		Name: actor-evolved-infantry-scourgedemon.name
+	Valued:
+		Cost: 100
+	Health:
+		HP: 1000
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		Prerequisites: ~disabled
+	OffsetsArmament:
+		Weapon: evolved_infantry_scourgedemon
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: M_I_Demon_player
+
+^Palettes:
+	PaletteFromMobd@M_I_Demon:
+		Name: M_I_Demon
+		Filename: sprites.lpk|M_I_Demon.mobd
+		PlayerBaseName: M_I_Demon_player

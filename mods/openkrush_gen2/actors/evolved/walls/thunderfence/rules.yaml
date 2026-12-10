@@ -1,0 +1,33 @@
+evolved_wall_thunderfence:
+	Inherits: ^CoreWall
+	Inherits@plate: ^ground_plate
+	Tooltip:
+		Name: actor-evolved-wall-thunderfence.name
+	Valued:
+		Cost: 500
+	Health:
+		HP: 7500
+	TechLevelBuildable:
+		BuildPaletteOrder: 240
+		Prerequisites: evolved_walls
+		BuildDuration: 450
+		Level: 4
+		BuildLimit: 20
+	TerrainRevealsShroud:
+		Range: 10c0
+	-WithWallSpriteBody:
+	-LineBuild:
+	-LineBuildNode:
+	WithSpriteBody:
+	LaserFence:
+		Weapon: evolved_wall_thunderfence_beam
+		Colors: FFFFFF, 00EF00, 197300
+		RequiresCondition: !selfconstructing && !deconstructing
+	RenderSprites:
+		PlayerPalette: M_Wall2_player
+
+^Palettes:
+	PaletteFromMobd@M_Wall2:
+		Name: M_Wall2
+		Filename: sprites.lpk|M_Wall2.mobd
+		PlayerBaseName: M_Wall2_player

@@ -1,0 +1,25 @@
+evolved_infantry_scourgedemon:
+	Report: sound.spk|168.wav
+	Range: 7c512
+	ReloadDelay: 101
+	Projectile: Laser
+		Blockable: true
+		Duration: 2
+		Radius: 2
+		Color: 0062AC
+		ZOffset: 2500
+	Warhead@Damage: SpreadDamage
+		Damage: 100
+		DamageTypes: Laser
+		Spread: 512
+		Falloff: 100, 100
+		Versus:
+			infantry: 250
+			vehicle: 250
+			building: 25
+			aircraft: 250
+	Warhead@Effect: CreateEffect
+		ImpactSounds: sound.spk|150.wav
+		Image: projectiles
+		Explosions: laser_hit
+		ExplosionPalette: P_SmallProjectiles

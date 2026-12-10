@@ -1,0 +1,26 @@
+evolved_constructible_arrow:
+	Inherits: ^weapon_explosion
+	Report: sound.spk|160.wav
+	Range: 8c0
+	Burst: 5
+	BurstDelays: 3
+	ReloadDelay: 75
+	Projectile: Bullet
+		Image: projectiles
+		Palette: P_Ballistics
+		Sequences: ballista_bolt
+		Speed: 96
+		Blockable: true
+	Warhead@Damage: SpreadDamage
+		Falloff: 100, 100
+		Spread: 128
+		Versus:
+			infantry: 300
+			vehicle: 750
+			building: 50
+			aircraft: 750
+	Warhead@Effect:
+		ImpactSounds: sound.spk|146.wav
+		Image: projectiles
+		Explosions: ballista_hit
+		ExplosionPalette: P_Ballistics

@@ -1,0 +1,31 @@
+evolved_constructible_small:
+	Inherits: ^evolved_constructible
+	VeterancyVoiced:
+		VoiceSets: EvolvedDireWolfVoice
+	Passenger:
+		Weight: 5
+	ConstructibleChassis:
+		Name: constructible-chassis-small
+		Points: 5
+		BuildDuration: 300
+		Level: 1
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1500
+	Mobile:
+		Speed: 60
+		TurnSpeed: 24
+	RenderSprites:
+		Image: evolved_constructible_small
+		PlayerPalette: M_C_Small_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: evolved_constructible_destruct_small
+		EmptyWeapon: evolved_constructible_destruct_small
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@M_C_Small:
+		Name: M_C_Small
+		Filename: sprites.lpk|M_C_Small.mobd
+		PlayerBaseName: M_C_Small_player

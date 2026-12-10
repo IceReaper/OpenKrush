@@ -1,0 +1,42 @@
+evolved_building_powerplant:
+	Inherits@1: ^CoreBuilding
+	Inherits@2: ^processes_oil
+	Inherits@3: ^animated_building
+	Inherits@4: ^researchable
+	Tooltip:
+		Name: actor-evolved-building-powerplant.name
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 6000
+	TerrainRevealsShroud:
+		Range: 15c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 705
+		Prerequisites: evolved_buildings
+		BuildDuration: 2400
+		BuildLimit: 8
+	ProvidesPrerequisite@base:
+		Prerequisite: evolved_base
+		RequiresCondition: !selfconstructing && !deconstructing
+	Building:
+		Dimensions: 3,4
+		Footprint: xxx xxx xxx ===
+		LocalCenterOffset: 0,-512,0
+	Selectable:
+		Bounds: 3200, 3808, 32, 624
+	FreeActor:
+		Actor: evolved_vehicle_bullanttanker
+		SpawnOffset: 1,2
+		Facing: 384
+		RequiresCondition: !selfconstructing && !deconstructing
+	Dock:
+		Position: -224,1472,0
+	RenderSprites:
+		PlayerPalette: M_B_Powerstation_player
+
+^Palettes:
+	PaletteFromMobd@M_B_Powerstation:
+		Name: M_B_Powerstation
+		Filename: sprites.lpk|M_B_Powerstation.mobd
+		PlayerBaseName: M_B_Powerstation_player

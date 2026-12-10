@@ -1,0 +1,21 @@
+evolved_vehicle_pitscorpion:
+	Defaults:
+		Filename: sprites.lpk|M_V_Scorpion.mobd
+	idle:
+		Start: 8
+		Facings: -16
+	move:
+		Start: 88
+		Length: 6
+		Tick: 133
+		Facings: -8
+	aim:
+		Start: 8
+		Facings: -16
+	shoot:
+		Start: 24
+		Length: 4
+		Tick: 133
+		Facings: -8
+	icon:
+		Filename: actors/evolved/vehicles/pitscorpion/icon.png

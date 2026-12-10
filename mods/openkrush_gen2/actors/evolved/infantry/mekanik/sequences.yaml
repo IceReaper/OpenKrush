@@ -1,0 +1,22 @@
+evolved_infantry_mekanik:
+	Inherits@death: ^evolved_infantry_death
+	Defaults:
+		Filename: sprites.lpk|M_I_Technician.mobd
+	idle:
+		Facings: -8
+	move:
+		Start: 16
+		Length: 6
+		Tick: 120
+		Facings: -8
+	bored:
+		Start: 64
+		Length: 15
+		Tick: 133
+	die-1:
+		Filename: sprites.lpk|M_I_Death.mobd
+		Start: 54
+		Length: 9
+		Tick: 71
+	icon:
+		Filename: actors/evolved/infantry/mekanik/icon.png

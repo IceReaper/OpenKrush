@@ -1,0 +1,44 @@
+evolved_infantry_martyr:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^evolved_infantry
+	# Abducted by the Gemini XII, it destroys the UFO.
+	Abductable:
+		Outcome: KillAbductor
+	Tooltip:
+		Name: actor-evolved-infantry-martyr.name
+	Valued:
+		Cost: 250
+	Health:
+		HP: 450
+	Mobile:
+		Speed: 50
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 740
+		Prerequisites: evolved_infantry
+		BuildDuration: 750
+		Level: 4
+	OffsetsArmament:
+		Weapon: evolved_infantry_martyr
+	WithAimAttackAnimation:
+		SequenceFire: arm
+		SequenceAim: idle
+	RenderSprites:
+		PlayerPalette: M_I_Kamikaze_player
+	GrantConditionOnAttack:
+		Condition: detonated
+	KillsSelf:
+		RequiresCondition: detonated
+		Delay: 8
+	-WithDeathAnimation:
+	FireWarheadsOnDeath@Kamikaze:
+		Weapon: evolved_infantry_martyr_explosion
+		EmptyWeapon: evolved_infantry_martyr_explosion
+
+^Palettes:
+	PaletteFromMobd@M_I_Kamikaze:
+		Name: M_I_Kamikaze
+		Filename: sprites.lpk|M_I_Kamikaze.mobd
+		PlayerBaseName: M_I_Kamikaze_player

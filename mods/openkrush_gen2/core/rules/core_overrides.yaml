@@ -26,6 +26,15 @@
 ^CoreTower:
 	Inherits@plate: ^ground_plate
 	-ExplosionOnDamageTransition@Critical:
+	ExternalCondition@frenzied:
+		Condition: frenzied
+		TotalCap: 2
+	FirepowerMultiplier@frenzied:
+		Modifier: 125
+		RequiresCondition: frenzied == 1
+	FirepowerMultiplier@frenzied2:
+		Modifier: 150
+		RequiresCondition: frenzied >= 2
 
 # Only 1 damage state
 ^CoreWall:
@@ -37,6 +46,15 @@
 		DamageRates: 120, 140
 		ReloadRates: 85, 70
 		InaccuracyRates: 100, 100
+	ExternalCondition@frenzied:
+		Condition: frenzied
+		TotalCap: 2
+	FirepowerMultiplier@frenzied:
+		Modifier: 125
+		RequiresCondition: frenzied == 1
+	FirepowerMultiplier@frenzied2:
+		Modifier: 150
+		RequiresCondition: frenzied >= 2
 
 ^CoreInfantry:
 	Abductable:
@@ -85,8 +103,8 @@
 		ShroudPalette: openkrush
 		Index: 0, 15, 3, 6, 12, 9, 11, 7, 14, 13, 1, 2, 4, 8, 10, 5
 	Faction@Random:
-		# TODO evolved and series9, once they have their units.
-		RandomFactionMembers: survivors
+		# TODO series9, once it has its units.
+		RandomFactionMembers: survivors, evolved
 
 World:
 	-LobbyOptionCategory@saboteur:

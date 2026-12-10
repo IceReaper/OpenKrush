@@ -1,0 +1,31 @@
+evolved_constructible_huge:
+	Inherits: ^evolved_constructible
+	VeterancyVoiced:
+		VoiceSets: EvolvedMegaBeetleVoice
+	Passenger:
+		Weight: 10
+	ConstructibleChassis:
+		Name: constructible-chassis-huge
+		Points: 10
+		BuildDuration: 900
+		Level: 4
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 2500
+	Mobile:
+		Speed: 30
+		TurnSpeed: 8
+	RenderSprites:
+		Image: evolved_constructible_huge
+		PlayerPalette: M_C_Large_player
+	FireWarheadsOnDeath@destruct:
+		Weapon: evolved_constructible_destruct_large
+		EmptyWeapon: evolved_constructible_destruct_large
+		RequiresCondition: destruct
+
+^Palettes:
+	PaletteFromMobd@M_C_Large:
+		Name: M_C_Large
+		Filename: sprites.lpk|M_C_Large.mobd
+		PlayerBaseName: M_C_Large_player

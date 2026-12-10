@@ -1,0 +1,30 @@
+evolved_infantry_spiritarcher:
+	Inherits@1: ^CoreInfantry
+	Inherits@2: ^CoreArmedSelf
+	Inherits@3: ^evolved_infantry
+	Tooltip:
+		Name: actor-evolved-infantry-spiritarcher.name
+	Valued:
+		Cost: 250
+	Health:
+		HP: 550
+	Mobile:
+		Speed: 45
+	TerrainRevealsShroud:
+		Range: 12c0
+	TechLevelBuildable:
+		BuildPaletteOrder: 550
+		Prerequisites: evolved_infantry
+		BuildDuration: 660
+		Level: 5
+	OffsetsArmament:
+		Weapon: evolved_infantry_spiritarcher
+		FireSequence: shoot
+	RenderSprites:
+		PlayerPalette: M_I_Sniper_player
+
+^Palettes:
+	PaletteFromMobd@M_I_Sniper:
+		Name: M_I_Sniper
+		Filename: sprites.lpk|M_I_Sniper.mobd
+		PlayerBaseName: M_I_Sniper_player

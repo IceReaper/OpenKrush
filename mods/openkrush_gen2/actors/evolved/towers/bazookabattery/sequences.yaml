@@ -1,0 +1,30 @@
+evolved_tower_bazookabattery:
+	Defaults:
+		Filename: sprites.lpk|M_Tower3.mobd
+	idle:
+		Start: 6
+	damaged-idle:
+		Start: 0
+	make0:
+		Start: 2
+	make1:
+		Start: 3
+	make2:
+		Start: 4
+	make3:
+		Start: 5
+	turret:
+		Filename: sprites.lpk|M_Tower3Turret.mobd
+		Start: 144
+		Facings: -16
+	shoot:
+		Filename: sprites.lpk|M_Tower3Turret.mobd
+		Length: 9
+		Tick: 66
+		Facings: -16
+	icon:
+		Filename: actors/evolved/towers/bazookabattery/icon.png
+	plate:
+		Filename: sprites.lpk|B_Dirt.mobd
+		Start: 41
+		ZOffset: -1048576

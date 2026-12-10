@@ -1,0 +1,9 @@
+^evolved_constructible_turret_frenzy:
+	turret-frenzy:
+		Filename: sprites.lpk|M_C_TFrenzy.mobd
+		Facings: -16
+	icon-frenzy:
+		Filename: actors/evolved/constructibles/turrets/frenzy/icon.png
+	designer-frenzy:
+		Filename: actors/evolved/constructibles/designer.png
+		Start: 10
