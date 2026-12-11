@@ -6,6 +6,10 @@
 	PlayerColorPalette@player:
 		BasePalette: openkrush
 		RemapIndex: 8, 9, 10, 11, 12, 13
+	PlayerColorPalette@icons:
+		BaseName: icons
+		BasePalette: openkrush
+		RemapIndex: 8, 9, 10, 11, 12, 13
 	ColorPickerPalette@colorpicker:
 		Name: colorpicker
 		BasePalette: openkrush

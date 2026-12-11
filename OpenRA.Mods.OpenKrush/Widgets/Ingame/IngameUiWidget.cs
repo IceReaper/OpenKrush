@@ -33,6 +33,9 @@ public sealed class IngameUiWidget : Widget
 
 	public readonly PaletteReference Palette;
 
+	// Production icons can carry more player color shades than the rest of the sidebar.
+	public readonly PaletteReference IconPalette;
+
 	public readonly RadarWidget Radar;
 	public readonly TooltipWidget Tooltip;
 
@@ -49,6 +52,7 @@ public sealed class IngameUiWidget : Widget
 		this.IgnoreMouseOver = true;
 
 		this.Palette = this.WorldRenderer.Palette($"player{this.World.LocalPlayer.InternalName}");
+		this.IconPalette = this.WorldRenderer.Palette($"icons{this.World.LocalPlayer.InternalName}");
 
 		this.AddChild(new StatusWidget(this));
 		this.AddChild(this.Radar = new(this));

@@ -198,7 +198,7 @@ public class ProductionItemButtonWidget : SidebarButtonWidget
 			WidgetUtils.FillRectWithColor(this.RenderBounds, Color.FromArgb(25, 255, 255, 255));
 
 		if (this.image != null)
-			WidgetUtils.DrawSpriteCentered(this.image, this.Sidebar.IngameUi.Palette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
+			WidgetUtils.DrawSpriteCentered(this.image, this.Sidebar.IngameUi.IconPalette, (this.Center + new int2(0, this.Active ? 1 : 0)).ToVector2());
 		else
 		{
 			var previewWidget = this.actorPreviewWidget;
