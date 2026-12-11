@@ -3,8 +3,10 @@ Container@PLAYER_WIDGETS:
 	Children:
 		Container@CHAT_ROOT:
 		LogicKeyListener@PLAYER_KEYHANDLER:
-			Logic: RemoveFromControlGroupHotkeyLogic
+			Logic: RemoveFromControlGroupHotkeyLogic, GameSpeedHotkeyLogic
 				RemoveFromControlGroupKey: RemoveFromControlGroup
+				FasterKey: GameSpeedFaster
+				SlowerKey: GameSpeedSlower
 		ControlGroups@CONTROLGROUPS:
 			SelectGroupKeyPrefix: ControlGroupSelect
 			CreateGroupKeyPrefix: ControlGroupCreate

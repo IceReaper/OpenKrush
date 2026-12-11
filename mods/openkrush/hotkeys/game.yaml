@@ -17,3 +17,13 @@ Resources: N
 	Description: hotkey-description-resources
 	Types: World
 	Contexts: player
+
+GameSpeedFaster: KP_PLUS
+	Description: hotkey-description-gamespeedfaster
+	Types: World
+	Contexts: player
+
+GameSpeedSlower: KP_MINUS
+	Description: hotkey-description-gamespeedslower
+	Types: World
+	Contexts: player
