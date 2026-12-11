@@ -1,8 +1,12 @@
 music/surv1: Survivors 1
 	Extension: wav
+	Factions: survivors
 music/surv2: Survivors 2
 	Extension: wav
+	Factions: survivors
 music/surv3: Survivors 3
 	Extension: wav
+	Factions: survivors
 music/surv4: Survivors 4
 	Extension: wav
+	Factions: survivors

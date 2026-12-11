@@ -59,7 +59,7 @@ EditorPlayer:
 	# Required to cache and query actors on the map.
 	ActorMap:
 	# Implement music playback to the game.
-	MusicPlaylist: # TODO per faction music!
+	MusicPlaylist:
 	# Terrain rendering setup.
 	TerrainRenderer:
 	# Shroud rendering setup.
